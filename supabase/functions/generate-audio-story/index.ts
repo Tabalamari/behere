@@ -64,19 +64,31 @@ serve(async (req: Request) => {
     const locationId = body.location_id || null;
     let memoryIds = body.memory_ids || [];
 
-    // 2. Fetch memory IDs if not supplied in request
+    // 2. Fetch approved public memory IDs if not supplied in request
     if (memoryIds.length === 0 && locationId) {
       const { data: memories } = await supabase
         .from("memories")
         .select("id")
         .eq("location_id", locationId)
         .eq("is_private", false)
+        .eq("moderation_status", "approved")
         .lte("unlock_date", new Date().toISOString())
         .limit(25);
 
       if (memories) {
         memoryIds = memories.map((m: { id: string }) => m.id);
       }
+    } else if (memoryIds.length > 0) {
+      // Strictly filter caller-supplied memory IDs to approved, unlocked public rows
+      const { data: approvedMemories } = await supabase
+        .from("memories")
+        .select("id")
+        .in("id", memoryIds.slice(0, 25))
+        .eq("is_private", false)
+        .eq("moderation_status", "approved")
+        .lte("unlock_date", new Date().toISOString());
+
+      memoryIds = approvedMemories ? approvedMemories.map((m: { id: string }) => m.id) : [];
     }
 
     // 3. Compute deterministic content hash
@@ -124,13 +136,15 @@ serve(async (req: Request) => {
       }
     }
 
-    // Fetch memory snippets to ground the historical narration
+    // Fetch approved memory snippets to ground the historical narration
     let memorySnippets: string[] = [];
     if (memoryIds.length > 0) {
       const { data: memList } = await supabase
         .from("memories")
         .select("title, letter_text, type")
-        .in("id", memoryIds.slice(0, 10));
+        .in("id", memoryIds.slice(0, 10))
+        .eq("is_private", false)
+        .eq("moderation_status", "approved");
 
       if (memList) {
         memorySnippets = memList.map(
