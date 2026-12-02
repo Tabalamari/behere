@@ -10,6 +10,17 @@
 /audio/*
   Cache-Control: public, max-age=31536000, immutable
 
+# MapLibre Web Worker and ESM modules
+/*.mjs
+  Content-Type: application/javascript; charset=utf-8
+  Cache-Control: public, max-age=31536000, immutable
+/maplibre-gl-worker.mjs
+  Content-Type: application/javascript; charset=utf-8
+  Cache-Control: public, max-age=31536000, immutable
+/maplibre-gl-shared.mjs
+  Content-Type: application/javascript; charset=utf-8
+  Cache-Control: public, max-age=31536000, immutable
+
 # HTML should not be cached long-term to ensure immediate version updates
 /index.html
   Cache-Control: public, max-age=0, must-revalidate

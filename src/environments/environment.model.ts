@@ -3,5 +3,6 @@ export interface Environment {
   supabaseUrl: string;
   supabaseAnonKey: string;
   mapboxAccessToken: string;
+  cartoApiKey: string;
   r2PublicBaseUrl: string;
 }

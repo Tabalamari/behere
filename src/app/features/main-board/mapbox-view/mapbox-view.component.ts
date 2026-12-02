@@ -18,33 +18,34 @@ import { BoardStateService } from '../../../core/services/board-state.service';
 import { SupabaseService } from '../../../core/services/supabase.service';
 import { LocationPin } from '../../../core/models/memory.model';
 import { KNOWN_DISTRICT_COORDINATES } from '../../../core/constants/geo-data';
+import { environment } from '../../../../environments/environment';
 
-// Warm, elegant CARTO Voyager tiles matching Be HERE terracotta aesthetic (100% free, zero tokens required)
-const CARTO_VOYAGER_STYLE: maplibregl.StyleSpecification = {
-  version: 8,
-  sources: {
-    'carto-voyager': {
-      type: 'raster',
-      tiles: [
-        'https://a.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}@2x.png',
-        'https://b.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}@2x.png',
-        'https://c.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}@2x.png',
-        'https://d.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}@2x.png'
-      ],
-      tileSize: 256,
-      attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a> contributors, © <a href="https://carto.com/attributions" target="_blank">CARTO</a>'
-    }
-  },
-  layers: [
-    {
-      id: 'carto-voyager-layer',
-      type: 'raster',
-      source: 'carto-voyager',
-      minzoom: 0,
-      maxzoom: 20
-    }
-  ]
-};
+// Warm, elegant CARTO Voyager tiles matching Be HERE terracotta aesthetic (requires CARTO Basemaps API key)
+function createCartoVoyagerStyle(apiKey: string): maplibregl.StyleSpecification {
+  const keyParam = `?key=${encodeURIComponent(apiKey)}`;
+  return {
+    version: 8,
+    sources: {
+      'carto-voyager': {
+        type: 'raster',
+        tiles: [
+          `https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}@2x.png${keyParam}`
+        ],
+        tileSize: 256,
+        attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a> contributors, © <a href="https://carto.com/attributions" target="_blank">CARTO</a>'
+      }
+    },
+    layers: [
+      {
+        id: 'carto-voyager-layer',
+        type: 'raster',
+        source: 'carto-voyager',
+        minzoom: 0,
+        maxzoom: 20
+      }
+    ]
+  };
+}
 
 // OpenStreetMap standard raster style fallback
 const OSM_FALLBACK_STYLE: maplibregl.StyleSpecification = {
@@ -205,10 +206,12 @@ export class MapboxViewComponent implements OnInit, AfterViewInit, OnDestroy {
     this.ngZone.runOutsideAngular(() => {
       try {
         const defaultCenter: [number, number] = [-0.142, 50.835]; // Brighton center
+        const cartoKey = environment.cartoApiKey.trim();
+        const initialStyle = cartoKey ? createCartoVoyagerStyle(cartoKey) : OSM_FALLBACK_STYLE;
 
         const mapInstance = new maplibregl.Map({
           container: this.mapContainer.nativeElement,
-          style: CARTO_VOYAGER_STYLE,
+          style: initialStyle,
           center: defaultCenter,
           zoom: 12
         });
@@ -217,7 +220,7 @@ export class MapboxViewComponent implements OnInit, AfterViewInit, OnDestroy {
 
         mapInstance.addControl(new maplibregl.NavigationControl({ showCompass: true }), 'top-right');
 
-        let fallbackTriggered = false;
+        let fallbackTriggered = !cartoKey;
         mapInstance.on('error', () => {
           if (!fallbackTriggered) {
             fallbackTriggered = true;
