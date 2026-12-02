@@ -137,7 +137,12 @@ export class AuthService {
       });
 
       if (error) {
-        return { user: null, needsConfirmation: false, error: error.message };
+        const rawMsg = error.message || (error as any).msg || (error as any).error_description || '';
+        let cleanMsg = typeof rawMsg === 'string' && rawMsg !== '{}' && rawMsg.trim() ? rawMsg : 'Registration failed';
+        if (cleanMsg.toLowerCase().includes('error sending confirmation')) {
+          cleanMsg = 'Error sending confirmation email. Please verify Custom SMTP settings in Supabase.';
+        }
+        return { user: null, needsConfirmation: false, error: cleanMsg };
       }
 
       this.justSignedUpEmail.set(cleanEmail);
@@ -166,7 +171,15 @@ export class AuthService {
 
       return { user: null, needsConfirmation: true, email: cleanEmail, error: null };
     } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : 'Registration failed';
+      let message = 'Registration failed';
+      if (err instanceof Error) {
+        message = err.message;
+      } else if (typeof err === 'object' && err !== null) {
+        message = (err as any).message || (err as any).msg || (err as any).error_description || '';
+      }
+      if (!message || message === '{}') {
+        message = 'Registration failed. Please check your network or Supabase email settings.';
+      }
       return { user: null, needsConfirmation: false, error: message };
     }
   }
