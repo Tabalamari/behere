@@ -7,7 +7,7 @@ import { AuthModalService } from '../../../core/services/auth-modal.service';
 import { OverpassGeoService } from '../../../core/services/overpass-geo.service';
 import { R2UploadService } from '../../../core/services/r2-upload.service';
 import { MemoryService } from '../../../core/services/memory.service';
-import { LocationPin, MemoryType } from '../../../core/models/memory.model';
+import { LocationPin, MemoryItem, MemoryType } from '../../../core/models/memory.model';
 import { POPULAR_LOCATIONS_SEED } from '../../../core/constants/geo-data';
 
 @Component({
@@ -169,6 +169,24 @@ import { POPULAR_LOCATIONS_SEED } from '../../../core/constants/geo-data';
               (click)="clearDateFilter()"
               class="text-xs font-semibold text-rose-800 hover:underline cursor-pointer">
               Show all dates
+            </button>
+          </div>
+        }
+        @if (moderationToast(); as toast) {
+          <div
+            class="flex items-center justify-between px-3.5 py-2 rounded-xl border text-xs animate-fadeIn"
+            [ngClass]="toast.type === 'approved'
+              ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+              : 'bg-amber-50 border-amber-200 text-amber-900'">
+            <div class="flex items-center gap-1.5">
+              <span>{{ toast.type === 'approved' ? '🛡️' : '⏳' }}</span>
+              <span>{{ toast.message }}</span>
+            </div>
+            <button
+              type="button"
+              (click)="moderationToast.set(null)"
+              class="text-xs font-bold opacity-70 hover:opacity-100 cursor-pointer">
+              ✕
             </button>
           </div>
         }
@@ -566,7 +584,38 @@ import { POPULAR_LOCATIONS_SEED } from '../../../core/constants/geo-data';
                 class="w-full px-2.5 py-1.5 rounded-xl border border-[#D8CEC2] text-xs bg-white focus:outline-none focus:border-[#C85A32]" />
             </div>
 
-            @if (formGeneralError()) {
+            @if (isCheckingSafety()) {
+              <div class="flex items-center gap-2.5 p-3 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-medium">
+                <span class="w-4 h-4 border-2 border-amber-700 border-t-transparent rounded-full animate-spin shrink-0"></span>
+                <div>
+                  <strong class="block">Checking content safety...</strong>
+                  <span class="text-[11px] text-amber-800">Running automated verification before publishing to the board.</span>
+                </div>
+              </div>
+            }
+
+            @if (rejectedMemory(); as rejected) {
+              <div class="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 space-y-2">
+                <div class="flex items-start gap-2">
+                  <span class="text-base shrink-0">🛡️</span>
+                  <div class="space-y-0.5">
+                    <strong class="text-xs font-bold text-rose-900 block">Content could not be published</strong>
+                    <p class="text-xs text-rose-700 leading-relaxed">
+                      {{ formGeneralError() }}
+                    </p>
+                  </div>
+                </div>
+                <div class="flex items-center justify-end gap-2 pt-1">
+                  <button
+                    type="button"
+                    (click)="dismissRejectedMemory()"
+                    [disabled]="isDismissingRejected()"
+                    class="px-3 py-1.5 rounded-lg bg-white border border-rose-200 text-rose-700 hover:bg-rose-100 text-[11px] font-semibold transition cursor-pointer disabled:opacity-50">
+                    {{ isDismissingRejected() ? 'Removing...' : 'Dismiss & remove' }}
+                  </button>
+                </div>
+              </div>
+            } @else if (formGeneralError()) {
               <p class="text-xs text-rose-600 bg-rose-50 p-2.5 rounded-xl border border-rose-200">
                 {{ formGeneralError() }}
               </p>
@@ -577,7 +626,8 @@ import { POPULAR_LOCATIONS_SEED } from '../../../core/constants/geo-data';
               <button 
                 type="button"
                 (click)="closeCreateModal()"
-                class="flex-1 py-3 rounded-xl border border-[#D8CEC2] text-xs font-semibold text-[#6E665F] hover:bg-stone-100 active:scale-95 transition cursor-pointer">
+                [disabled]="isSubmitting()"
+                class="flex-1 py-3 rounded-xl border border-[#D8CEC2] text-xs font-semibold text-[#6E665F] hover:bg-stone-100 active:scale-95 transition cursor-pointer disabled:opacity-50">
                 Cancel
               </button>
 
@@ -585,7 +635,7 @@ import { POPULAR_LOCATIONS_SEED } from '../../../core/constants/geo-data';
                 type="submit"
                 [disabled]="isSubmitting() || (modalType() !== 'letter' && !selectedFile()) || createForm.invalid"
                 class="flex-1 py-3 rounded-xl bg-[#C85A32] hover:bg-[#B24D28] active:scale-95 text-white font-bold text-xs shadow-xs transition cursor-pointer disabled:opacity-50">
-                {{ isSubmitting() ? 'Saving...' : 'Save to Canvas' }}
+                {{ isCheckingSafety() ? 'Checking content safety...' : isSubmitting() ? 'Saving...' : 'Save to Canvas' }}
               </button>
             </div>
           </form>
@@ -651,6 +701,10 @@ export class ControlsFilterBarComponent {
   readonly fileValidationError = signal<string | null>(null);
   readonly formGeneralError = signal<string | null>(null);
   readonly isSubmitting = signal<boolean>(false);
+  readonly isCheckingSafety = signal<boolean>(false);
+  readonly rejectedMemory = signal<MemoryItem | null>(null);
+  readonly isDismissingRejected = signal<boolean>(false);
+  readonly moderationToast = signal<{ type: 'approved' | 'pending'; message: string } | null>(null);
   readonly todayDate = new Date().toISOString().slice(0, 10);
 
   createForm = this.fb.group({
@@ -898,6 +952,8 @@ export class ControlsFilterBarComponent {
     this.previewUrl.set(null);
     this.fileValidationError.set(null);
     this.formGeneralError.set(null);
+    this.rejectedMemory.set(null);
+    this.isCheckingSafety.set(false);
 
     // Set location from current board selection if available
     const curLoc = this.boardState.selectedLocation();
@@ -930,6 +986,8 @@ export class ControlsFilterBarComponent {
     this.previewUrl.set(null);
     this.fileValidationError.set(null);
     this.formGeneralError.set(null);
+    this.rejectedMemory.set(null);
+    this.isCheckingSafety.set(false);
     this.uploadService.resetState();
     if (this.photoGalleryInputRef) this.photoGalleryInputRef.nativeElement.value = '';
     if (this.photoCameraInputRef) this.photoCameraInputRef.nativeElement.value = '';
@@ -989,6 +1047,20 @@ export class ControlsFilterBarComponent {
     }
   }
 
+  async dismissRejectedMemory(): Promise<void> {
+    const rejected = this.rejectedMemory();
+    if (!rejected) return;
+    this.isDismissingRejected.set(true);
+    try {
+      await this.memoryService.deleteUserMemory(rejected.id, rejected.media_url);
+      this.rejectedMemory.set(null);
+      this.formGeneralError.set(null);
+      this.clearSelectedFile();
+    } finally {
+      this.isDismissingRejected.set(false);
+    }
+  }
+
   async submitMemory(): Promise<void> {
     if (this.createForm.invalid) return;
 
@@ -1011,7 +1083,9 @@ export class ControlsFilterBarComponent {
     }
 
     this.isSubmitting.set(true);
+    this.isCheckingSafety.set(false);
     this.formGeneralError.set(null);
+    this.rejectedMemory.set(null);
 
     try {
       let mediaUrl: string | null = null;
@@ -1043,7 +1117,8 @@ export class ControlsFilterBarComponent {
         lng: coords.lng
       };
 
-      // 3. Create memory in Supabase
+      // 3. Create memory in Supabase and run single-pass AI content safety check
+      this.isCheckingSafety.set(true);
       const res = await this.memoryService.createMemory({
         location: loc,
         type: type,
@@ -1057,10 +1132,19 @@ export class ControlsFilterBarComponent {
         capturedAt: formVals.capturedAt || null
       });
 
+      this.isCheckingSafety.set(false);
       this.isSubmitting.set(false);
 
+      if (res.rejected) {
+        this.rejectedMemory.set(res.data || null);
+        this.formGeneralError.set(
+          res.error || 'This submission could not be published because it does not meet our community safety guidelines.'
+        );
+        return;
+      }
+
       if (res.success) {
-        if (res.data && !res.data.is_private) {
+        if (res.data && !res.data.is_private && res.moderationStatus === 'approved') {
           const item = res.data;
           this.boardState.canvasCards.update((current) => [
             item,
@@ -1078,11 +1162,19 @@ export class ControlsFilterBarComponent {
         await this.boardState.refreshLockedLettersCount();
         this.boardState.triggerPinsRefresh();
 
+        this.moderationToast.set(
+          res.moderationStatus === 'approved'
+            ? { type: 'approved', message: 'Safety check passed — your memory has been published!' }
+            : { type: 'pending', message: 'Saved! Your submission is pending safety review and can be tracked in your Cabinet.' }
+        );
+        setTimeout(() => this.moderationToast.set(null), 5000);
+
         this.closeCreateModal();
       } else {
         this.formGeneralError.set(res.error || 'Failed to save memory');
       }
     } catch (err: unknown) {
+      this.isCheckingSafety.set(false);
       this.isSubmitting.set(false);
       this.formGeneralError.set((err as Error).message || 'Failed to complete submission');
     }

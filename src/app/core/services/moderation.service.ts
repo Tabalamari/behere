@@ -40,6 +40,8 @@ export class ModerationService {
   private auth = inject(AuthService);
 
   readonly isModerating = signal<boolean>(false);
+  private reportedDemoKeys = new Set<string>();
+  private readonly uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
   /**
    * Translates a backend moderation category/code into a friendly non-technical message
@@ -132,6 +134,20 @@ export class ModerationService {
     }
 
     const trimmedDetails = details?.trim() ? details.trim().slice(0, 300) : null;
+
+    // Demo fallback items use non-UUID IDs (e.g., 'demo-1', 'f-1'); enforce once-per-user in-session
+    if (!this.uuidRegex.test(targetId)) {
+      const demoKey = `${user.id}:${targetType}:${targetId}`;
+      if (this.reportedDemoKeys.has(demoKey)) {
+        return {
+          success: false,
+          alreadyReported: true,
+          error: 'You have already reported this content.'
+        };
+      }
+      this.reportedDemoKeys.add(demoKey);
+      return { success: true, error: null };
+    }
 
     try {
       const { error } = await this.supabase.client
