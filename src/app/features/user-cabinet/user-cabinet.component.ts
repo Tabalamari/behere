@@ -4,7 +4,8 @@ import { RouterModule } from '@angular/router';
 import { ReactiveFormsModule, FormBuilder, Validators, FormGroup } from '@angular/forms';
 import { AuthService } from '../../core/services/auth.service';
 import { MemoryService, LockedLetterItem } from '../../core/services/memory.service';
-import { MemoryItem } from '../../core/models/memory.model';
+import { ModerationService } from '../../core/services/moderation.service';
+import { MemoryItem, ModerationStatus } from '../../core/models/memory.model';
 
 interface CountdownDisplay {
   days: string;
@@ -271,10 +272,18 @@ interface CountdownDisplay {
                 <article class="bg-[#FBF9F5] rounded-3xl p-6 border border-[#E5DDD3] shadow-sm hover:shadow-md transition space-y-4 relative flex flex-col justify-between">
                   <div>
                     <!-- Badge & Date Header -->
-                    <div class="flex items-center justify-between text-[11px] text-[#6E665F] border-b border-[#E5DDD3] pb-3 mb-3">
-                      <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 font-semibold flex items-center gap-1">
-                        <span>🔓</span> Unlocked
-                      </span>
+                    <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#6E665F] border-b border-[#E5DDD3] pb-3 mb-3">
+                      <div class="flex flex-wrap items-center gap-1.5">
+                        <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 font-semibold flex items-center gap-1">
+                          <span>🔓</span> Unlocked
+                        </span>
+                        @let letterBadge = getModerationBadge(letter.moderation_status);
+                        <span
+                          class="px-2 py-0.5 rounded-full text-[10px] font-semibold border"
+                          [ngClass]="letterBadge.classes">
+                          {{ letterBadge.label }}
+                        </span>
+                      </div>
                       <span>Unlocked: {{ formatReadableDate(letter.unlock_date) }}</span>
                     </div>
 
@@ -343,8 +352,8 @@ interface CountdownDisplay {
                 <article class="bg-white rounded-3xl p-6 border-2 border-amber-200/90 shadow-sm relative space-y-4 flex flex-col justify-between">
                   <div>
                     <!-- Header -->
-                    <div class="flex items-center justify-between text-xs border-b border-amber-100 pb-3 mb-3">
-                      <div class="flex items-center gap-1.5">
+                    <div class="flex flex-wrap items-center justify-between gap-2 text-xs border-b border-amber-100 pb-3 mb-3">
+                      <div class="flex flex-wrap items-center gap-1.5">
                         <span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 font-bold text-[11px] flex items-center gap-1">
                           <span>🔒</span> Sealed
                         </span>
@@ -357,6 +366,12 @@ interface CountdownDisplay {
                             Public District
                           </span>
                         }
+                        @let capsuleBadge = getModerationBadge(capsule.moderation_status);
+                        <span
+                          class="px-2 py-0.5 rounded-full text-[10px] font-semibold border"
+                          [ngClass]="capsuleBadge.classes">
+                          {{ capsuleBadge.label }}
+                        </span>
                       </div>
 
                       <span class="text-[11px] text-[#6E665F]">
@@ -461,7 +476,13 @@ interface CountdownDisplay {
                 <div class="bg-white rounded-3xl overflow-hidden border border-[#E5DDD3] shadow-sm flex flex-col justify-between group">
                   <!-- Media Preview Box -->
                   <div class="relative w-full h-48 bg-stone-200 overflow-hidden">
-                    @if (item.type === 'video') {
+                    @let mediaBadge = getModerationBadge(item.moderation_status);
+                    @if (!item.media_url) {
+                      <div class="w-full h-full bg-stone-100 flex flex-col items-center justify-center p-4 text-center gap-1.5">
+                        <span class="text-2xl">🛡️</span>
+                        <span class="text-xs font-semibold text-[#231F20]">Media removed after safety review</span>
+                      </div>
+                    } @else if (item.type === 'video') {
                       <div class="w-full h-full bg-black flex items-center justify-center relative">
                         <video 
                           [src]="item.media_url" 
@@ -488,6 +509,13 @@ interface CountdownDisplay {
                         PHOTO
                       </span>
                     }
+
+                    <!-- Moderation Status Badge -->
+                    <span
+                      class="absolute top-2 right-2 px-2 py-0.5 rounded-full text-[10px] font-semibold border shadow-2xs backdrop-blur-xs"
+                      [ngClass]="mediaBadge.classes">
+                      {{ mediaBadge.label }}
+                    </span>
                   </div>
 
                   <!-- Details -->
@@ -500,6 +528,11 @@ interface CountdownDisplay {
                         <span>📍</span>
                         <span>{{ item.location?.district || 'District Board' }}</span>
                       </p>
+                      @if (item.moderation_status === 'rejected' || item.moderation_status === 'flagged') {
+                        <p class="mt-2 text-[11px] text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-2.5 py-1.5 leading-snug">
+                          {{ getFriendlyModerationReason(item.moderation_reason) }}
+                        </p>
+                      }
                     </div>
 
                     <div class="pt-3 border-t border-[#E5DDD3] flex items-center justify-between">
@@ -575,6 +608,7 @@ interface CountdownDisplay {
 export class UserCabinetComponent implements OnInit, OnDestroy {
   readonly auth = inject(AuthService);
   private memoryService = inject(MemoryService);
+  private moderationService = inject(ModerationService);
   private fb = inject(FormBuilder);
 
   readonly activeTab = signal<'profile' | 'unlocked-letters' | 'sealed-capsules' | 'media'>('profile');
@@ -769,6 +803,36 @@ export class UserCabinetComponent implements OnInit, OnDestroy {
       this.isDeleting.set(false);
       this.itemToDelete.set(null);
     }
+  }
+
+  getModerationBadge(status?: ModerationStatus): { label: string; classes: string } {
+    switch (status) {
+      case 'pending':
+        return {
+          label: 'Pending',
+          classes: 'bg-amber-50 text-amber-800 border-amber-200'
+        };
+      case 'rejected':
+        return {
+          label: 'Rejected',
+          classes: 'bg-rose-50 text-rose-700 border-rose-200'
+        };
+      case 'flagged':
+        return {
+          label: 'Under Review',
+          classes: 'bg-orange-50 text-orange-800 border-orange-200'
+        };
+      case 'approved':
+      default:
+        return {
+          label: 'Approved',
+          classes: 'bg-emerald-50 text-emerald-700 border-emerald-200'
+        };
+    }
+  }
+
+  getFriendlyModerationReason(reason?: string | null): string {
+    return this.moderationService.formatFriendlyReason(reason);
   }
 
   formattedJoinDate(): string {

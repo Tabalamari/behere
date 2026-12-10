@@ -1,5 +1,9 @@
 export type MemoryType = 'photo' | 'video' | 'letter';
 
+export type ModerationStatus = 'pending' | 'approved' | 'rejected' | 'flagged';
+export type ModerationTargetType = 'memory' | 'comment' | 'wish';
+export type ReportReason = 'illegal' | 'nsfw_gore' | 'hate_harassment' | 'spam' | 'other';
+
 export interface UserProfile {
   id: string;
   nickname: string;
@@ -32,6 +36,9 @@ export interface MemoryItem {
   unlock_date: string;
   created_at: string;
   captured_at?: string | null;
+  moderation_status?: ModerationStatus;
+  moderation_reason?: string | null;
+  moderated_at?: string | null;
   // Joined presentation fields
   author_nickname?: string;
   location?: LocationPin;
@@ -43,6 +50,8 @@ export interface CommentItem {
   user_id: string;
   content: string;
   created_at: string;
+  moderation_status?: ModerationStatus;
+  moderation_reason?: string | null;
   author_nickname?: string;
 }
 
@@ -51,6 +60,8 @@ export interface WishItem {
   user_id: string;
   content: string;
   created_at: string;
+  moderation_status?: ModerationStatus;
+  moderation_reason?: string | null;
   author_nickname?: string;
 }
 
