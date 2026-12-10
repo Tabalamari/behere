@@ -83,11 +83,11 @@ export class R2UploadService {
 
   /**
    * Client-side validation and optional WebP compression for photo files via HTML5 Canvas.
-   * Enforces max 5MB and resizes dimensions to max 2048px for fast loading.
+   * Enforces max 8MB and resizes dimensions to max 2048px for fast loading.
    */
   async validateAndCompressPhoto(file: File, maxDimension = 2048, quality = 0.85): Promise<Blob> {
-    if (file.size > 5 * 1024 * 1024) {
-      throw new Error(`Photo size (${(file.size / (1024 * 1024)).toFixed(1)} MB) exceeds maximum 5 MB limit`);
+    if (file.size > 8 * 1024 * 1024) {
+      throw new Error(`Photo size (${(file.size / (1024 * 1024)).toFixed(1)} MB) exceeds maximum 8 MB limit`);
     }
 
     if (!file.type.startsWith('image/')) {

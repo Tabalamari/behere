@@ -55,11 +55,11 @@ serve(async (req: Request) => {
       );
     }
 
-    // Size limit guard: 5MB for images, 50MB for 60s video
+    // Size limit guard: 8MB for images, 50MB for 60s video
     if (sizeBytes) {
-      if (contentType.startsWith("image/") && sizeBytes > 5 * 1024 * 1024) {
+      if (contentType.startsWith("image/") && sizeBytes > 8 * 1024 * 1024) {
         return new Response(
-          JSON.stringify({ error: "Image file exceeds maximum 5 MB limit" }),
+          JSON.stringify({ error: "Image file exceeds maximum 8 MB limit" }),
           { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
         );
       }
