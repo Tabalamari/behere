@@ -4,11 +4,13 @@ import { FormsModule } from '@angular/forms';
 import { WishService } from '../../../core/services/wish.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { AuthModalService } from '../../../core/services/auth-modal.service';
+import { requireAuth } from '../../../core/guards/guest-prompt.guard';
+import { ReportModalComponent } from '../report-modal/report-modal.component';
 
 @Component({
   selector: 'app-wishes-panel',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, ReportModalComponent],
   template: `
     <section class="bg-white border border-[#E5DDD3] rounded-2xl p-3 sm:p-3.5 shadow-xs transition-all">
       <div class="flex flex-wrap items-center justify-between gap-2.5">
@@ -42,14 +44,14 @@ import { AuthModalService } from '../../../core/services/auth-modal.service';
 
       <!-- Displayed Wish Banner -->
       @if (wishService.isWishOpen() && wishService.currentWish(); as wish) {
-        <div class="mt-3 pt-3 border-t border-dashed border-[#E5DDD3] flex items-start justify-between gap-3 animate-fadeIn">
-          <div class="flex items-start gap-2.5">
-            <span class="text-base select-none mt-0.5">🌿</span>
-            <div>
-              <p class="text-xs font-medium text-[#231F20] italic leading-relaxed">
+        <div class="mt-3 pt-3 border-t border-dashed border-[#E5DDD3] flex flex-col sm:flex-row sm:items-start justify-between gap-2.5 sm:gap-3 animate-fadeIn">
+          <div class="flex items-start gap-2.5 min-w-0">
+            <span class="text-base select-none mt-0.5 shrink-0">🌿</span>
+            <div class="min-w-0">
+              <p class="text-xs font-medium text-[#231F20] italic leading-relaxed break-words">
                 "{{ wish.content }}"
               </p>
-              <p class="text-[11px] text-[#6E665F] mt-1 flex items-center gap-1.5">
+              <p class="text-[11px] text-[#6E665F] mt-1 flex flex-wrap items-center gap-1.5">
                 <span>— {{ wish.author_nickname || 'A fellow traveler' }}</span>
                 <span class="text-stone-300">•</span>
                 <span class="text-[10px]">{{ wish.created_at | date:'mediumDate' }}</span>
@@ -57,7 +59,15 @@ import { AuthModalService } from '../../../core/services/auth-modal.service';
             </div>
           </div>
 
-          <div class="flex items-center gap-2 shrink-0">
+          <div class="flex items-center justify-end gap-2.5 shrink-0 pt-1 sm:pt-0">
+            <button
+              type="button"
+              (click)="onReportWish(wish.id, wish.content)"
+              title="Report this wish"
+              class="text-[11px] text-[#6E665F] hover:text-rose-600 font-semibold transition cursor-pointer flex items-center gap-1">
+              <span>🚩</span>
+              <span>Report</span>
+            </button>
             <button 
               type="button"
               (click)="onWishForMe()"
@@ -70,13 +80,21 @@ import { AuthModalService } from '../../../core/services/auth-modal.service';
               type="button"
               (click)="wishService.closeWish()"
               title="Close wish"
-              class="w-5 h-5 rounded-full text-stone-400 hover:text-stone-700 hover:bg-stone-100 flex items-center justify-center text-xs font-bold cursor-pointer">
+              class="w-6 h-6 rounded-full text-stone-400 hover:text-stone-700 hover:bg-stone-100 flex items-center justify-center text-xs font-bold cursor-pointer">
               ✕
             </button>
           </div>
         </div>
       }
     </section>
+
+    <!-- COMMUNITY REPORT MODAL FOR WISHES -->
+    <app-report-modal
+      [isOpen]="!!reportWishTarget()"
+      targetType="wish"
+      [targetId]="reportWishTarget()?.id || ''"
+      [targetLabel]="reportWishTarget()?.label || ''"
+      (closed)="reportWishTarget.set(null)" />
 
     <!-- ADD WISH MODAL -->
     @if (isModalOpen()) {
@@ -118,7 +136,28 @@ import { AuthModalService } from '../../../core/services/auth-modal.service';
             </div>
           </div>
 
-          @if (errorMessage()) {
+          @if (wishService.isCheckingSafety()) {
+            <div class="flex items-center gap-2 px-3 py-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-medium">
+              <span class="w-3.5 h-3.5 border-2 border-amber-700 border-t-transparent rounded-full animate-spin shrink-0"></span>
+              <span>Checking content safety...</span>
+            </div>
+          }
+
+          @if (rejectedWishId()) {
+            <div class="p-3 rounded-2xl bg-rose-50 border border-rose-200 space-y-2">
+              <p class="text-xs text-rose-700 leading-relaxed">
+                ⚠️ {{ errorMessage() }}
+              </p>
+              <div class="flex justify-end">
+                <button
+                  type="button"
+                  (click)="dismissRejectedWish()"
+                  class="px-3 py-1.5 rounded-lg bg-white border border-rose-200 text-rose-700 hover:bg-rose-100 text-[11px] font-semibold transition cursor-pointer">
+                  Dismiss & remove
+                </button>
+              </div>
+            </div>
+          } @else if (errorMessage()) {
             <p class="text-xs text-rose-600 bg-rose-50 px-2.5 py-1.5 rounded-xl border border-rose-200">
               {{ errorMessage() }}
             </p>
@@ -136,7 +175,7 @@ import { AuthModalService } from '../../../core/services/auth-modal.service';
               (click)="submitWish()"
               [disabled]="wishService.isPosting() || !newWishContent.trim()"
               class="flex-1 py-2.5 rounded-xl bg-[#2A6F68] hover:bg-[#215953] active:scale-95 text-white font-bold text-xs shadow-xs transition cursor-pointer disabled:opacity-50">
-              {{ wishService.isPosting() ? 'Sending...' : 'Send Wish ✨' }}
+              {{ wishService.isCheckingSafety() ? 'Checking safety...' : wishService.isPosting() ? 'Sending...' : 'Send Wish ✨' }}
             </button>
           </div>
         </div>
@@ -151,10 +190,19 @@ export class WishesPanelComponent {
 
   readonly isModalOpen = signal<boolean>(false);
   readonly errorMessage = signal<string | null>(null);
+  readonly rejectedWishId = signal<string | null>(null);
+  readonly reportWishTarget = signal<{ id: string; label: string } | null>(null);
   newWishContent = '';
 
   onWishForMe(): void {
     this.wishService.fetchRandomWish();
+  }
+
+  onReportWish(wishId: string, content: string): void {
+    requireAuth(this.auth, this.authModal, () => {
+      const preview = content.length > 60 ? `${content.slice(0, 60)}...` : content;
+      this.reportWishTarget.set({ id: wishId, label: `"${preview}"` });
+    });
   }
 
   onAddWishClick(): void {
@@ -164,22 +212,38 @@ export class WishesPanelComponent {
     }
     this.newWishContent = '';
     this.errorMessage.set(null);
+    this.rejectedWishId.set(null);
     this.isModalOpen.set(true);
   }
 
   closeModal(): void {
     this.isModalOpen.set(false);
     this.errorMessage.set(null);
+    this.rejectedWishId.set(null);
+  }
+
+  async dismissRejectedWish(): Promise<void> {
+    const id = this.rejectedWishId();
+    if (id) {
+      await this.wishService.deleteWish(id);
+    }
+    this.rejectedWishId.set(null);
+    this.errorMessage.set(null);
+    this.newWishContent = '';
   }
 
   async submitWish(): Promise<void> {
     if (!this.newWishContent.trim()) return;
 
     this.errorMessage.set(null);
+    this.rejectedWishId.set(null);
     const result = await this.wishService.addWish(this.newWishContent);
     if (result.success) {
       this.closeModal();
     } else {
+      if (result.rejected && result.wishId) {
+        this.rejectedWishId.set(result.wishId);
+      }
       this.errorMessage.set(result.error || 'Failed to submit wish.');
     }
   }

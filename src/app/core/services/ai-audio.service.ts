@@ -188,7 +188,10 @@ export class AiAudioService {
     }
 
     const locId = location?.id || null;
-    const newHash = await this.computeHash(locId, cards);
+    const approvedCards = cards.filter(
+      (c) => !c.moderation_status || c.moderation_status === 'approved'
+    );
+    const newHash = await this.computeHash(locId, approvedCards);
     this.currentHash = newHash;
 
     // Check DB for matching story
@@ -220,7 +223,7 @@ export class AiAudioService {
     }
 
     // Match by District Name or initial demo story
-    const matched = this.getStoryForLocation(location, cards, newHash);
+    const matched = this.getStoryForLocation(location, approvedCards, newHash);
     this.currentStory.set(matched);
     this.isCacheValid.set(true);
     this.duration.set(
@@ -354,7 +357,9 @@ export class AiAudioService {
     if (!token) return false;
 
     const location = this.boardState.selectedLocation();
-    const cards = this.boardState.canvasCards();
+    const cards = this.boardState
+      .canvasCards()
+      .filter((c) => !c.moderation_status || c.moderation_status === 'approved');
 
     this.isGenerating.set(true);
     this.errorMessage.set(null);

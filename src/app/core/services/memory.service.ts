@@ -3,7 +3,8 @@ import { SupabaseService } from './supabase.service';
 import { AuthService } from './auth.service';
 import { BoardStateService } from './board-state.service';
 import { R2UploadService } from './r2-upload.service';
-import { MemoryItem, LocationPin, CommentItem } from '../models/memory.model';
+import { ModerationService } from './moderation.service';
+import { MemoryItem, LocationPin, CommentItem, ModerationStatus } from '../models/memory.model';
 
 export interface LockedLetterItem {
   id: string;
@@ -13,6 +14,8 @@ export interface LockedLetterItem {
   is_private: boolean;
   unlock_date: string;
   created_at: string;
+  moderation_status?: ModerationStatus;
+  moderation_reason?: string | null;
 }
 
 export function isValidUUID(str?: string | null): boolean {
@@ -433,6 +436,7 @@ export class MemoryService {
   private auth = inject(AuthService);
   private boardState = inject(BoardStateService);
   private r2Upload = inject(R2UploadService);
+  private moderation = inject(ModerationService);
 
   readonly isLoading = signal<boolean>(false);
   readonly memories = signal<MemoryItem[]>(FULL_DEMO_25_MEMORIES);
@@ -446,7 +450,7 @@ export class MemoryService {
   async loadCanvasMemories(locationId?: string | null): Promise<MemoryItem[]> {
     this.isLoading.set(true);
     try {
-      const selectWithCapturedAt = `
+      const selectWithModeration = `
         id,
         user_id,
         location_id,
@@ -458,13 +462,18 @@ export class MemoryService {
         unlock_date,
         created_at,
         captured_at,
+        moderation_status,
+        moderation_reason,
+        moderated_at,
         profiles(nickname),
         locations(*)
       `;
 
       let query = this.supabase.client
         .from('memories')
-        .select(selectWithCapturedAt)
+        .select(selectWithModeration)
+        .eq('is_private', false)
+        .eq('moderation_status', 'approved')
         .order('created_at', { ascending: false })
         .limit(50);
 
@@ -477,8 +486,13 @@ export class MemoryService {
       let queryData: any[] | null = queryRes.data;
       let queryError = queryRes.error;
 
-      // Graceful fallback if captured_at column is not yet migrated in Supabase
-      if (queryError && (queryError.message?.includes('captured_at') || queryError.code === '42703')) {
+      // Graceful fallback if moderation_status or captured_at column is not yet migrated in Supabase
+      if (
+        queryError &&
+        (queryError.message?.includes('captured_at') ||
+          queryError.message?.includes('moderation_status') ||
+          queryError.code === '42703')
+      ) {
         const fallbackSelect = `
           id,
           user_id,
@@ -496,6 +510,7 @@ export class MemoryService {
         let retryQuery = this.supabase.client
           .from('memories')
           .select(fallbackSelect)
+          .eq('is_private', false)
           .order('created_at', { ascending: false })
           .limit(50);
         if (locationId && isValidUUID(locationId)) {
@@ -507,25 +522,33 @@ export class MemoryService {
       }
 
       if (!queryError && queryData) {
-        const mapped: MemoryItem[] = queryData.map((row: any) => ({
-          id: row.id,
-          user_id: row.user_id,
-          location_id: row.location_id,
-          type: row.type,
-          title: row.title,
-          media_url: row.media_url,
-          letter_text: row.letter_text,
-          is_private: row.is_private,
-          unlock_date: row.unlock_date,
-          created_at: row.created_at,
-          captured_at: row.captured_at || null,
-          author_nickname: row.profiles?.nickname || 'Anonymous Neighbor',
-          location: row.locations
-        }));
+        const mapped: MemoryItem[] = queryData
+          .filter((row: any) => !row.moderation_status || row.moderation_status === 'approved')
+          .map((row: any) => ({
+            id: row.id,
+            user_id: row.user_id,
+            location_id: row.location_id,
+            type: row.type,
+            title: row.title,
+            media_url: row.media_url,
+            letter_text: row.letter_text,
+            is_private: row.is_private,
+            unlock_date: row.unlock_date,
+            created_at: row.created_at,
+            captured_at: row.captured_at || null,
+            moderation_status: row.moderation_status || 'approved',
+            moderation_reason: row.moderation_reason || null,
+            moderated_at: row.moderated_at || null,
+            author_nickname: row.profiles?.nickname || 'Anonymous Neighbor',
+            location: row.locations
+          }));
 
-        // Merge DB memories with any user memories added in this session so they never disappear
+        // Merge DB memories with any approved public user memories added in this session
         const unmappedLocal = this.userLocalMemories.filter(
-          (lm) => !mapped.some((m) => m.id === lm.id)
+          (lm) =>
+            !lm.is_private &&
+            (!lm.moderation_status || lm.moderation_status === 'approved') &&
+            !mapped.some((m) => m.id === lm.id)
         );
         const combined = [...unmappedLocal, ...mapped];
 
@@ -573,7 +596,10 @@ export class MemoryService {
     }
 
     // Filter fallback demo memories if no DB items found
-    let fallback = [...this.userLocalMemories, ...FULL_DEMO_25_MEMORIES];
+    const approvedLocal = this.userLocalMemories.filter(
+      (lm) => !lm.is_private && (!lm.moderation_status || lm.moderation_status === 'approved')
+    );
+    let fallback = [...approvedLocal, ...FULL_DEMO_25_MEMORIES];
     const currentDistrict = this.boardState.filterDistrict()?.trim().toLowerCase();
     if (currentDistrict) {
       const filtered = fallback.filter(
@@ -604,7 +630,7 @@ export class MemoryService {
 
   async fetchComments(memoryId: string): Promise<CommentItem[]> {
     try {
-      const { data, error } = await this.supabase.client
+      let queryRes: any = await this.supabase.client
         .from('comments')
         .select(`
           id,
@@ -612,20 +638,44 @@ export class MemoryService {
           user_id,
           content,
           created_at,
+          moderation_status,
+          moderation_reason,
           profiles(nickname)
         `)
         .eq('memory_id', memoryId)
+        .eq('moderation_status', 'approved')
         .order('created_at', { ascending: true });
 
+      if (queryRes.error && (queryRes.error.message?.includes('moderation_status') || queryRes.error.code === '42703')) {
+        queryRes = await this.supabase.client
+          .from('comments')
+          .select(`
+            id,
+            memory_id,
+            user_id,
+            content,
+            created_at,
+            profiles(nickname)
+          `)
+          .eq('memory_id', memoryId)
+          .order('created_at', { ascending: true });
+      }
+
+      const { data, error } = queryRes;
+
       if (!error && data && data.length > 0) {
-        return data.map((c: any) => ({
-          id: c.id,
-          memory_id: c.memory_id,
-          user_id: c.user_id,
-          content: c.content,
-          created_at: c.created_at,
-          author_nickname: c.profiles?.nickname || 'Neighbor'
-        }));
+        return data
+          .filter((c: any) => !c.moderation_status || c.moderation_status === 'approved')
+          .map((c: any) => ({
+            id: c.id,
+            memory_id: c.memory_id,
+            user_id: c.user_id,
+            content: c.content,
+            created_at: c.created_at,
+            moderation_status: c.moderation_status || 'approved',
+            moderation_reason: c.moderation_reason || null,
+            author_nickname: c.profiles?.nickname || 'Neighbor'
+          }));
       }
     } catch {
       // Fallback
@@ -634,7 +684,16 @@ export class MemoryService {
     return this.demoComments[memoryId] || [];
   }
 
-  async addComment(memoryId: string, content: string): Promise<{ success: boolean; comment?: CommentItem; error?: string }> {
+  async addComment(
+    memoryId: string,
+    content: string
+  ): Promise<{
+    success: boolean;
+    comment?: CommentItem;
+    moderationStatus?: ModerationStatus;
+    rejected?: boolean;
+    error?: string;
+  }> {
     if (!this.auth.isAuthenticated()) {
       return { success: false, error: 'User must be authenticated' };
     }
@@ -644,30 +703,60 @@ export class MemoryService {
     const trimmed = content.trim();
     if (!trimmed) return { success: false, error: 'Comment cannot be empty' };
 
-    try {
-      const { data, error } = await this.supabase.client
-        .from('comments')
-        .insert({
-          memory_id: memoryId,
-          user_id: user.id,
-          content: trimmed
-        })
-        .select('id, memory_id, user_id, content, created_at')
-        .single();
+    if (isValidUUID(memoryId)) {
+      try {
+        const { data, error } = await this.supabase.client
+          .from('comments')
+          .insert({
+            memory_id: memoryId,
+            user_id: user.id,
+            content: trimmed
+          })
+          .select('id, memory_id, user_id, content, created_at')
+          .single();
 
-      if (!error && data) {
-        const item: CommentItem = {
-          id: data.id,
-          memory_id: data.memory_id,
-          user_id: data.user_id,
-          content: data.content,
-          created_at: data.created_at,
-          author_nickname: user.nickname
+        if (error) {
+          return { success: false, error: error.message || 'Failed to save comment' };
+        }
+
+        if (data) {
+          const modResult = await this.moderation.moderateItem('comment', data.id);
+
+          if (modResult.status === 'rejected') {
+            return {
+              success: false,
+              rejected: true,
+              moderationStatus: 'rejected',
+              error: modResult.reason || this.moderation.formatFriendlyReason('policy_violation')
+            };
+          }
+
+          if (!modResult.approved) {
+            return {
+              success: false,
+              moderationStatus: modResult.status,
+              error: modResult.error || 'Your comment was saved and is pending safety review.'
+            };
+          }
+
+          const item: CommentItem = {
+            id: data.id,
+            memory_id: data.memory_id,
+            user_id: data.user_id,
+            content: data.content,
+            created_at: data.created_at,
+            moderation_status: 'approved',
+            moderation_reason: null,
+            author_nickname: user.nickname
+          };
+          return { success: true, comment: item, moderationStatus: 'approved' };
+        }
+      } catch (err: unknown) {
+        return {
+          success: false,
+          error: err instanceof Error ? err.message : 'Failed to post comment'
         };
-        return { success: true, comment: item };
       }
-    } catch {
-      // Fallback
     }
 
     const mockComment: CommentItem = {
@@ -676,6 +765,7 @@ export class MemoryService {
       user_id: user.id,
       content: trimmed,
       created_at: new Date().toISOString(),
+      moderation_status: 'approved',
       author_nickname: user.nickname
     };
 
@@ -683,7 +773,7 @@ export class MemoryService {
       this.demoComments[memoryId] = [];
     }
     this.demoComments[memoryId].push(mockComment);
-    return { success: true, comment: mockComment };
+    return { success: true, comment: mockComment, moderationStatus: 'approved' };
   }
 
   async createMemory(params: {
@@ -695,7 +785,13 @@ export class MemoryService {
     isPrivate?: boolean;
     unlockDate?: string;
     capturedAt?: string | null;
-  }): Promise<{ success: boolean; data?: MemoryItem; error?: string }> {
+  }): Promise<{
+    success: boolean;
+    data?: MemoryItem;
+    moderationStatus?: ModerationStatus;
+    rejected?: boolean;
+    error?: string;
+  }> {
     if (!this.auth.isAuthenticated()) {
       return { success: false, error: 'User must be authenticated' };
     }
@@ -825,26 +921,31 @@ export class MemoryService {
       }
       const data = insertResult.data;
 
+      // Single-pass server-side AI safety moderation immediately after creation / Direct-to-R2 upload
+      const modResult = await this.moderation.moderateItem('memory', data.id);
+
       const newItem: MemoryItem = {
         id: data.id,
         user_id: data.user_id,
         location_id: data.location_id,
         type: data.type,
         title: data.title,
-        media_url: data.media_url,
+        media_url: modResult.r2Purged ? null : data.media_url,
         letter_text: data.letter_text,
         is_private: data.is_private,
         unlock_date: data.unlock_date,
         created_at: data.created_at,
         captured_at: data.captured_at || params.capturedAt || null,
+        moderation_status: modResult.status,
+        moderation_reason: modResult.reason ?? null,
         author_nickname: user.nickname,
         location: params.location
       };
 
       this.userLocalMemories.unshift(newItem);
 
-      // Instantly place new public memory on the Canvas
-      if (!newItem.is_private) {
+      // Only place approved public memories on the Canvas
+      if (!newItem.is_private && modResult.approved) {
         this.memories.update((current) => [newItem, ...current.filter((m) => m.id !== newItem.id)]);
         this.boardState.canvasCards.update((current) => [newItem, ...current.filter((m) => m.id !== newItem.id)].slice(0, 25));
       }
@@ -852,40 +953,32 @@ export class MemoryService {
       await this.boardState.refreshPlatformCounters();
       await this.boardState.refreshLockedLettersCount();
 
-      return { success: true, data: newItem };
-    } catch (err: unknown) {
-      const unlockDate = params.type === 'letter' && params.unlockDate 
-        ? params.unlockDate 
-        : new Date().toISOString();
-      const isLocked = new Date(unlockDate).getTime() > Date.now();
-      const mockItem: MemoryItem = {
-        id: 'local-' + Date.now(),
-        user_id: user.id,
-        location_id: params.location.id,
-        type: params.type,
-        title: params.title,
-        media_url: params.mediaUrl,
-        letter_text: params.letterText,
-        is_private: !!params.isPrivate,
-        unlock_date: unlockDate,
-        created_at: new Date().toISOString(),
-        captured_at: params.capturedAt || null,
-        author_nickname: user.nickname,
-        location: params.location
-      };
-
-      this.userLocalMemories.unshift(mockItem);
-
-      // Instantly place new public memory on the Canvas in fallback mode
-      if (!mockItem.is_private) {
-        this.memories.update((current) => [mockItem, ...current.filter((m) => m.id !== mockItem.id)]);
-        this.boardState.canvasCards.update((current) => [mockItem, ...current.filter((m) => m.id !== mockItem.id)].slice(0, 25));
+      if (modResult.status === 'rejected') {
+        return {
+          success: false,
+          data: newItem,
+          moderationStatus: 'rejected',
+          rejected: true,
+          error: modResult.reason || this.moderation.formatFriendlyReason('policy_violation')
+        };
       }
 
-      await this.boardState.refreshPlatformCounters();
-      await this.boardState.refreshLockedLettersCount();
+      if (!modResult.approved) {
+        return {
+          success: true,
+          data: newItem,
+          moderationStatus: modResult.status,
+          rejected: false,
+          error: modResult.error || 'Saved and pending safety review.'
+        };
+      }
 
-      return { success: true, data: mockItem };
+      return { success: true, data: newItem, moderationStatus: 'approved', rejected: false };
+    } catch (err: unknown) {
+      return {
+        success: false,
+        error: err instanceof Error ? err.message : 'Failed to create memory'
+      };
     }
   }
 
@@ -980,6 +1073,9 @@ export class MemoryService {
           unlock_date: d.unlock_date,
           created_at: d.created_at,
           captured_at: d.captured_at || null,
+          moderation_status: d.moderation_status || 'approved',
+          moderation_reason: d.moderation_reason || null,
+          moderated_at: d.moderated_at || null,
           author_nickname: user.nickname,
           location: d.locations
             ? {
@@ -1021,13 +1117,26 @@ export class MemoryService {
 
     try {
       // 1. Direct query on memories table for all locked letters belonging to user
-      const { data: dbLetters, error: dbError } = await this.supabase.client
+      let dbQuery: any = await this.supabase.client
         .from('memories')
-        .select('id, title, location_id, is_private, unlock_date, created_at, locations(district, city)')
+        .select('id, title, location_id, is_private, unlock_date, created_at, moderation_status, moderation_reason, locations(district, city)')
         .eq('user_id', user.id)
         .eq('type', 'letter')
         .gt('unlock_date', new Date().toISOString())
         .order('unlock_date', { ascending: true });
+
+      if (dbQuery.error && (dbQuery.error.message?.includes('moderation_status') || dbQuery.error.code === '42703')) {
+        dbQuery = await this.supabase.client
+          .from('memories')
+          .select('id, title, location_id, is_private, unlock_date, created_at, locations(district, city)')
+          .eq('user_id', user.id)
+          .eq('type', 'letter')
+          .gt('unlock_date', new Date().toISOString())
+          .order('unlock_date', { ascending: true });
+      }
+
+      const dbLetters = dbQuery.data;
+      const dbError = dbQuery.error;
 
       if (!dbError && dbLetters && dbLetters.length > 0) {
         foundItems = dbLetters.map((d: any) => ({
@@ -1037,7 +1146,9 @@ export class MemoryService {
           location_name: d.locations?.district ? `${d.locations.district}, ${d.locations.city || ''}` : 'District Board',
           is_private: d.is_private,
           unlock_date: d.unlock_date,
-          created_at: d.created_at
+          created_at: d.created_at,
+          moderation_status: d.moderation_status || 'approved',
+          moderation_reason: d.moderation_reason || null
         }));
       } else {
         // 2. RPC fallback
@@ -1068,7 +1179,9 @@ export class MemoryService {
         location_name: m.location?.district || 'District Board',
         is_private: m.is_private,
         unlock_date: m.unlock_date,
-        created_at: m.created_at
+        created_at: m.created_at,
+        moderation_status: m.moderation_status || 'approved',
+        moderation_reason: m.moderation_reason || null
       }));
 
     // Merge DB items with any unpersisted local session memories deduplicated by id
@@ -1106,6 +1219,9 @@ export class MemoryService {
           unlock_date: d.unlock_date,
           created_at: d.created_at,
           captured_at: d.captured_at || null,
+          moderation_status: d.moderation_status || 'approved',
+          moderation_reason: d.moderation_reason || null,
+          moderated_at: d.moderated_at || null,
           author_nickname: user.nickname,
           location: d.locations
             ? {

@@ -5,7 +5,9 @@ import { BoardStateService } from '../../../core/services/board-state.service';
 import { MemoryService } from '../../../core/services/memory.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { AuthModalService } from '../../../core/services/auth-modal.service';
-import { MemoryItem, CommentItem } from '../../../core/models/memory.model';
+import { requireAuth } from '../../../core/guards/guest-prompt.guard';
+import { MemoryItem, CommentItem, ModerationTargetType } from '../../../core/models/memory.model';
+import { ReportModalComponent } from '../report-modal/report-modal.component';
 
 interface CardLayout {
   item: MemoryItem;
@@ -18,7 +20,7 @@ interface CardLayout {
 @Component({
   selector: 'app-collage-canvas',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, ReportModalComponent],
   template: `
     <section class="space-y-2">
       <!-- CANVAS HEADER BAR -->
@@ -250,15 +252,26 @@ interface CardLayout {
 
             <!-- Metadata Info Bar -->
             <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-[#6E665F] bg-[#FAF7F2] px-3.5 py-2.5 rounded-xl border border-[#E5DDD3]">
-              <span>👤 Author: <strong class="text-[#231F20]">&#64;{{ item.author_nickname }}</strong></span>
-              <span>📍 <strong class="text-[#231F20]">{{ item.location?.district }}, {{ item.location?.city }}</strong></span>
-              @if (item.captured_at) {
-                <span class="text-amber-900 bg-amber-100/90 px-2 py-0.5 rounded-md font-semibold flex items-center gap-1">
-                  <span>🗓️ Captured:</span> <strong>{{ formatCardDateFull(item.captured_at) }}</strong>
-                </span>
-              } @else {
-                <span>📅 Posted: {{ item.created_at | date:'mediumDate' }}</span>
-              }
+              <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+                <span>👤 Author: <strong class="text-[#231F20]">&#64;{{ item.author_nickname }}</strong></span>
+                <span>📍 <strong class="text-[#231F20]">{{ item.location?.district }}, {{ item.location?.city }}</strong></span>
+                @if (item.captured_at) {
+                  <span class="text-amber-900 bg-amber-100/90 px-2 py-0.5 rounded-md font-semibold flex items-center gap-1">
+                    <span>🗓️ Captured:</span> <strong>{{ formatCardDateFull(item.captured_at) }}</strong>
+                  </span>
+                } @else {
+                  <span>📅 Posted: {{ item.created_at | date:'mediumDate' }}</span>
+                }
+              </div>
+
+              <button
+                type="button"
+                (click)="onReportClick('memory', item.id, item.title)"
+                title="Report this memory"
+                class="px-2.5 py-1 rounded-lg border border-[#E5DDD3] bg-white hover:bg-rose-50 hover:border-rose-200 hover:text-rose-700 text-[11px] font-semibold text-[#6E665F] transition flex items-center gap-1 shrink-0 cursor-pointer">
+                <span>🚩</span>
+                <span>Report</span>
+              </button>
             </div>
 
             <!-- Community Comments Section -->
@@ -277,15 +290,44 @@ interface CardLayout {
                 } @else {
                   @for (comm of comments(); track comm.id) {
                     <div class="bg-[#FAF7F2] p-2.5 rounded-xl text-xs border border-[#EFE8DF] space-y-0.5">
-                      <div class="flex justify-between items-center text-[10px] text-[#6E665F]">
-                        <strong class="text-[#231F20]">&#64;{{ comm.author_nickname }}</strong>
-                        <span>{{ comm.created_at | date:'shortTime' }}</span>
+                      <div class="flex justify-between items-center gap-2 text-[10px] text-[#6E665F]">
+                        <strong class="text-[#231F20] truncate">&#64;{{ comm.author_nickname }}</strong>
+                        <div class="flex items-center gap-2 shrink-0">
+                          <span>{{ comm.created_at | date:'shortTime' }}</span>
+                          <button
+                            type="button"
+                            (click)="onReportClick('comment', comm.id, 'Comment by @' + (comm.author_nickname || 'Neighbor'))"
+                            title="Report comment"
+                            class="text-[10px] text-stone-400 hover:text-rose-600 font-semibold transition cursor-pointer">
+                            🚩 Report
+                          </button>
+                        </div>
                       </div>
-                      <p class="text-[#3B3531]">{{ comm.content }}</p>
+                      <p class="text-[#3B3531] break-words">{{ comm.content }}</p>
                     </div>
                   }
                 }
               </div>
+
+              <!-- Comment Safety Status / Rejection Notice -->
+              @if (isPostingComment()) {
+                <div class="flex items-center gap-2 px-3 py-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-[11px] font-medium">
+                  <span class="w-3 h-3 border-2 border-amber-700 border-t-transparent rounded-full animate-spin shrink-0"></span>
+                  <span>Checking content safety...</span>
+                </div>
+              }
+
+              @if (commentModerationError()) {
+                <div class="flex items-start justify-between gap-2 px-3 py-2 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-[11px]">
+                  <span>⚠️ {{ commentModerationError() }}</span>
+                  <button
+                    type="button"
+                    (click)="commentModerationError.set(null)"
+                    class="text-rose-500 hover:text-rose-800 font-bold shrink-0 cursor-pointer">
+                    ✕
+                  </button>
+                </div>
+              }
 
               <!-- Comment Input Form (protected via requireAuth) -->
               <div class="flex gap-2 pt-1.5">
@@ -294,13 +336,13 @@ interface CardLayout {
                   [(ngModel)]="newCommentText"
                   (keyup.enter)="submitComment()"
                   placeholder="Leave a warm note on this memory..."
-                  class="flex-1 px-3 py-2 rounded-xl border border-[#D8CEC2] text-xs bg-[#FAF7F2] focus:bg-white focus:outline-none focus:border-[#C85A32]" />
+                  class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-[#D8CEC2] text-xs bg-[#FAF7F2] focus:bg-white focus:outline-none focus:border-[#C85A32]" />
                 <button 
                   type="button"
                   (click)="submitComment()"
                   [disabled]="isPostingComment() || !newCommentText.trim()"
-                  class="px-4 py-2 rounded-xl bg-[#231F20] hover:bg-[#C85A32] active:scale-95 text-white text-xs font-semibold transition cursor-pointer disabled:opacity-50">
-                  {{ isPostingComment() ? 'Posting...' : 'Post' }}
+                  class="px-4 py-2 rounded-xl bg-[#231F20] hover:bg-[#C85A32] active:scale-95 text-white text-xs font-semibold transition shrink-0 cursor-pointer disabled:opacity-50">
+                  {{ isPostingComment() ? 'Checking...' : 'Post' }}
                 </button>
               </div>
             </div>
@@ -308,6 +350,14 @@ interface CardLayout {
         </div>
       </div>
     }
+
+    <!-- COMMUNITY REPORT MODAL -->
+    <app-report-modal
+      [isOpen]="!!reportTarget()"
+      [targetType]="reportTarget()?.type || 'memory'"
+      [targetId]="reportTarget()?.id || ''"
+      [targetLabel]="reportTarget()?.label || ''"
+      (closed)="closeReportModal()" />
   `
 })
 export class CollageCanvasComponent {
@@ -320,6 +370,8 @@ export class CollageCanvasComponent {
   readonly focusedCardId = signal<string | null>(null);
   readonly comments = signal<CommentItem[]>([]);
   readonly isPostingComment = signal<boolean>(false);
+  readonly commentModerationError = signal<string | null>(null);
+  readonly reportTarget = signal<{ type: ModerationTargetType; id: string; label: string } | null>(null);
   newCommentText = '';
 
   constructor() {
@@ -447,6 +499,7 @@ export class CollageCanvasComponent {
   async openExpandedModal(item: MemoryItem): Promise<void> {
     this.activeExpandedMemory.set(item);
     this.newCommentText = '';
+    this.commentModerationError.set(null);
     const comms = await this.memoryService.fetchComments(item.id);
     this.comments.set(comms);
   }
@@ -455,6 +508,17 @@ export class CollageCanvasComponent {
     this.activeExpandedMemory.set(null);
     this.comments.set([]);
     this.newCommentText = '';
+    this.commentModerationError.set(null);
+  }
+
+  onReportClick(type: ModerationTargetType, id: string, label: string): void {
+    requireAuth(this.auth, this.authModal, () => {
+      this.reportTarget.set({ type, id, label });
+    });
+  }
+
+  closeReportModal(): void {
+    this.reportTarget.set(null);
   }
 
   async submitComment(): Promise<void> {
@@ -470,12 +534,15 @@ export class CollageCanvasComponent {
     if (!trimmed) return;
 
     this.isPostingComment.set(true);
+    this.commentModerationError.set(null);
     const res = await this.memoryService.addComment(memory.id, trimmed);
     this.isPostingComment.set(false);
 
     if (res.success && res.comment) {
       this.comments.update((prev) => [...prev, res.comment!]);
       this.newCommentText = '';
+    } else if (res.error) {
+      this.commentModerationError.set(res.error);
     }
   }
 }
