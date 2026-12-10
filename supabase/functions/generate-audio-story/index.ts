@@ -168,7 +168,8 @@ CRITICAL INTEGRITY RULES:
 
     if (geminiApiKey) {
       try {
-        const geminiEndpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${geminiApiKey}`;
+        const geminiModel = Deno.env.get("GEMINI_MODEL") || "gemini-3.5-flash-lite";
+        const geminiEndpoint = `https://generativelanguage.googleapis.com/v1beta/models/${geminiModel}:generateContent?key=${geminiApiKey}`;
         const geminiRes = await fetch(geminiEndpoint, {
           method: "POST",
           headers: { "Content-Type": "application/json" },

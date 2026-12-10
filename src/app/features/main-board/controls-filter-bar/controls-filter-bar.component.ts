@@ -442,7 +442,7 @@ import { POPULAR_LOCATIONS_SEED } from '../../../core/constants/geo-data';
                     </button>
                   </div>
                   <p class="text-[10px] sm:text-[11px] text-center text-[#6E665F]">
-                    {{ modalType() === 'photo' ? 'Photos: JPG, PNG, WebP (max 5 MB)' : 'Videos: MP4, MOV (max 60 seconds)' }}
+                    {{ modalType() === 'photo' ? 'Photos: JPG, PNG, WebP (max 8 MB)' : 'Videos: MP4, MOV (max 60 seconds)' }}
                   </p>
                 } @else {
                   <!-- Media Preview Card -->

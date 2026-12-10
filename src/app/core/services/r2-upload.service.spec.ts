@@ -43,16 +43,16 @@ describe('R2UploadService', () => {
     expect(service).toBeTruthy();
   });
 
-  it('should reject photo file exceeding 5MB limit', async () => {
-    const largeFile = new File([new ArrayBuffer(6 * 1024 * 1024)], 'huge.jpg', {
+  it('should reject photo file exceeding 8MB limit', async () => {
+    const largeFile = new File([new ArrayBuffer(9 * 1024 * 1024)], 'huge.jpg', {
       type: 'image/jpeg'
     });
 
     try {
       await service.validateAndCompressPhoto(largeFile);
-      fail('Expected validateAndCompressPhoto to throw for >5MB photo');
+      fail('Expected validateAndCompressPhoto to throw for >8MB photo');
     } catch (err: unknown) {
-      expect((err as Error).message).toContain('exceeds maximum 5 MB limit');
+      expect((err as Error).message).toContain('exceeds maximum 8 MB limit');
     }
   });
 
