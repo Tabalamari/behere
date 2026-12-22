@@ -5,19 +5,23 @@ module.exports = {
   ],
   theme: {
     extend: {
+      screens: {
+        xs: '420px',
+      },
       colors: {
-        'bg-paper': '#FAF7F2',
-        'bg-card': '#FFFFFF',
-        'ink': '#231F20',
-        'muted': '#6E665F',
-        'accent': '#C85A32',
-        'accent-soft': '#F7E6DF',
-        'teal-custom': '#2A6F68',
-        'border-custom': '#E5DDD3',
+        'bg-paper': '#F7F3EC',
+        'bg-card': '#FFFDF9',
+        'ink': '#1E1B18',
+        'muted': '#6D655C',
+        'accent': '#B84E29',
+        'accent-soft': '#F5E6DF',
+        'teal-custom': '#23534D',
+        'border-custom': '#E6DDD2',
       },
       fontFamily: {
-        serif: ['Fraunces', 'serif'],
-        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+        serif: ['Fraunces', 'Georgia', 'serif'],
+        'serif-display': ['Fraunces', 'Georgia', 'serif'],
+        sans: ['"Plus Jakarta Sans"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
       },
     },
   },

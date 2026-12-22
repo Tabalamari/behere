@@ -11,7 +11,7 @@ import { AuthService } from '../../services/auth.service';
       <div 
         role="alert"
         aria-live="polite"
-        class="w-full bg-gradient-to-r from-amber-50 via-amber-100/70 to-orange-50 border-y sm:border sm:rounded-2xl border-amber-300/80 text-amber-950 px-4 py-3.5 shadow-sm transition-all animate-fadeIn relative overflow-hidden"
+        class="w-full mb-4 sm:mb-5 bg-gradient-to-r from-amber-50 via-amber-100/70 to-orange-50 border-y sm:border sm:rounded-2xl border-amber-300/80 text-amber-950 px-4 py-3.5 shadow-sm transition-all animate-fadeIn relative overflow-hidden"
       >
         <!-- Subtle ink pattern accent bar on the left -->
         <div class="absolute left-0 top-0 bottom-0 w-1.5 bg-[#C85A32]"></div>

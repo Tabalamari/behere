@@ -17,30 +17,39 @@ import { POPULAR_LOCATIONS_SEED } from '../../../core/constants/geo-data';
   template: `
     <section class="space-y-2.5">
       <!-- MAIN CONTROLS ROW -->
-      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 bg-white border border-[#E5DDD3] rounded-2xl p-3 sm:p-3.5 shadow-xs">
+      <div class="bh-surface flex flex-col lg:flex-row lg:items-center justify-between gap-3 rounded-2xl p-3.5 sm:p-4">
         <!-- ROW 1 (or Left on desktop): Creation Action Buttons -->
         <div class="grid grid-cols-3 gap-2 w-full lg:w-auto">
           <button 
             type="button"
             (click)="onOpenCreateModal('photo')"
-            class="py-2.5 px-3 rounded-xl bg-[#C85A32] hover:bg-[#B24D28] active:scale-95 text-white text-xs font-semibold transition shadow-xs flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap">
-            <span>📷</span>
+            class="bh-btn-lift py-2.5 px-3.5 rounded-xl bg-[#B84E29] hover:bg-[#9E3F1E] text-[#FFFDF9] text-xs font-semibold shadow-[0_4px_12px_-4px_rgba(184,78,41,0.45)] flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap">
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.85" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z" />
+              <circle cx="12" cy="13" r="4" />
+            </svg>
             <span>Add Photo</span>
           </button>
 
           <button 
             type="button"
             (click)="onOpenCreateModal('video')"
-            class="py-2.5 px-3 rounded-xl bg-[#C85A32] hover:bg-[#B24D28] active:scale-95 text-white text-xs font-semibold transition shadow-xs flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap">
-            <span>🎥</span>
+            class="bh-btn-lift py-2.5 px-3.5 rounded-xl bg-[#F5E6DF] hover:bg-[#ECD5C9] text-[#8F3A1C] border border-[#E4C5B6] text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap">
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.85" viewBox="0 0 24 24">
+              <polygon points="23 7 16 12 23 17 23 7" stroke-linecap="round" stroke-linejoin="round" />
+              <rect x="1" y="5" width="15" height="14" rx="2" ry="2" />
+            </svg>
             <span>Add Video</span>
           </button>
 
           <button 
             type="button"
             (click)="onOpenCreateModal('letter')"
-            class="py-2.5 px-3 rounded-xl bg-[#231F20] hover:bg-[#3A3537] active:scale-95 text-white text-xs font-semibold transition shadow-xs flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap">
-            <span>✉️</span>
+            class="bh-btn-lift py-2.5 px-3.5 rounded-xl bg-[#1E1B18] hover:bg-[#35302B] text-[#FFFDF9] text-xs font-semibold shadow-xs flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap">
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <rect x="2" y="4" width="20" height="16" rx="2" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M22 6l-10 7L2 6" />
+            </svg>
             <span>Add Letter</span>
           </button>
         </div>
@@ -51,18 +60,18 @@ import { POPULAR_LOCATIONS_SEED } from '../../../core/constants/geo-data';
           <div class="relative flex-1 sm:w-36">
             <input 
               type="text" 
-              placeholder="Country..."
+              placeholder="Country"
               [ngModel]="boardState.filterCountry()"
               (ngModelChange)="onCountryInput($event)"
               (focus)="onCountryFocus()"
               (blur)="onBlurField('country')"
-              class="w-full px-2.5 py-1.5 rounded-xl border border-[#D8CEC2] text-xs bg-[#FAF7F2] focus:bg-white focus:outline-none focus:border-[#C85A32] transition" />
+              class="w-full px-3 py-2 rounded-xl border border-[#DFD5C8] text-xs bg-[#FAF6F0] focus:bg-white focus:outline-none focus:border-[#B84E29] focus:ring-2 focus:ring-[#B84E29]/12 transition placeholder:text-[#9A9086]" />
             @if (countrySuggestions().length > 0) {
-              <ul class="absolute z-30 left-0 right-0 top-full mt-1 bg-white border border-[#D8CEC2] rounded-xl shadow-lg max-h-48 overflow-y-auto text-xs py-1">
+              <ul class="absolute z-30 left-0 right-0 top-full mt-1.5 bg-[#FFFDF9] border border-[#E6DDD2] rounded-xl shadow-xl max-h-48 overflow-y-auto text-xs py-1">
                 @for (item of countrySuggestions(); track item.id) {
                   <li 
                     (pointerdown)="$event.preventDefault(); selectCountry(item)"
-                    class="px-3 py-2 sm:py-1.5 hover:bg-stone-100 active:bg-amber-100 cursor-pointer text-[#231F20] truncate">
+                    class="px-3 py-2 sm:py-1.5 hover:bg-[#F3EDE3] active:bg-[#F5E6DF] cursor-pointer text-[#1E1B18] truncate">
                     {{ item.country }}
                   </li>
                 }
@@ -74,19 +83,19 @@ import { POPULAR_LOCATIONS_SEED } from '../../../core/constants/geo-data';
           <div class="relative flex-1 sm:w-36">
             <input 
               type="text" 
-              placeholder="City..."
+              placeholder="City"
               [ngModel]="boardState.filterCity()"
               (ngModelChange)="onCityInput($event)"
               (focus)="onCityFocus()"
               (blur)="onBlurField('city')"
-              class="w-full px-2.5 py-1.5 rounded-xl border border-[#D8CEC2] text-xs bg-[#FAF7F2] focus:bg-white focus:outline-none focus:border-[#C85A32] transition" />
+              class="w-full px-3 py-2 rounded-xl border border-[#DFD5C8] text-xs bg-[#FAF6F0] focus:bg-white focus:outline-none focus:border-[#B84E29] focus:ring-2 focus:ring-[#B84E29]/12 transition placeholder:text-[#9A9086]" />
             @if (citySuggestions().length > 0) {
-              <ul class="absolute z-30 left-0 right-0 top-full mt-1 bg-white border border-[#D8CEC2] rounded-xl shadow-lg max-h-48 overflow-y-auto text-xs py-1">
+              <ul class="absolute z-30 left-0 right-0 top-full mt-1.5 bg-[#FFFDF9] border border-[#E6DDD2] rounded-xl shadow-xl max-h-48 overflow-y-auto text-xs py-1">
                 @for (item of citySuggestions(); track item.id) {
                   <li 
                     (pointerdown)="$event.preventDefault(); selectCity(item)"
-                    class="px-3 py-2 sm:py-1.5 hover:bg-stone-100 active:bg-amber-100 cursor-pointer text-[#231F20] truncate">
-                    {{ item.city }} <span class="text-[10px] text-[#6E665F]">({{ item.country }})</span>
+                    class="px-3 py-2 sm:py-1.5 hover:bg-[#F3EDE3] active:bg-[#F5E6DF] cursor-pointer text-[#1E1B18] truncate">
+                    {{ item.city }} <span class="text-[10px] text-[#8A8177]">({{ item.country }})</span>
                   </li>
                 }
               </ul>
@@ -97,20 +106,20 @@ import { POPULAR_LOCATIONS_SEED } from '../../../core/constants/geo-data';
           <div class="relative flex-1 sm:w-40">
             <input 
               type="text" 
-              placeholder="District..."
+              placeholder="Neighbourhood"
               [ngModel]="boardState.filterDistrict()"
               (ngModelChange)="onDistrictInput($event)"
               (focus)="onDistrictFocus()"
               (blur)="onBlurField('district')"
-              class="w-full px-2.5 py-1.5 rounded-xl border border-[#D8CEC2] text-xs bg-[#FAF7F2] focus:bg-white focus:outline-none focus:border-[#C85A32] transition font-medium" />
+              class="w-full px-3 py-2 rounded-xl border border-[#DFD5C8] text-xs bg-[#FAF6F0] focus:bg-white focus:outline-none focus:border-[#B84E29] focus:ring-2 focus:ring-[#B84E29]/12 transition font-medium placeholder:font-normal placeholder:text-[#9A9086]" />
             @if (districtSuggestions().length > 0) {
-              <ul class="absolute z-30 left-0 right-0 top-full mt-1 bg-white border border-[#D8CEC2] rounded-xl shadow-lg max-h-48 overflow-y-auto text-xs py-1">
+              <ul class="absolute z-30 left-0 right-0 top-full mt-1.5 bg-[#FFFDF9] border border-[#E6DDD2] rounded-xl shadow-xl max-h-48 overflow-y-auto text-xs py-1">
                 @for (item of districtSuggestions(); track item.id) {
                   <li 
                     (pointerdown)="$event.preventDefault(); selectDistrict(item)"
-                    class="px-3 py-2 sm:py-1.5 hover:bg-stone-100 active:bg-amber-100 cursor-pointer text-[#231F20] truncate flex items-center justify-between">
-                    <span>📍 {{ item.district }}</span>
-                    <span class="text-[10px] text-[#6E665F]">{{ item.city }}</span>
+                    class="px-3 py-2 sm:py-1.5 hover:bg-[#F3EDE3] active:bg-[#F5E6DF] cursor-pointer text-[#1E1B18] truncate flex items-center justify-between gap-2">
+                    <span class="truncate">{{ item.district }}</span>
+                    <span class="text-[10px] text-[#8A8177] shrink-0">{{ item.city }}</span>
                   </li>
                 }
               </ul>
@@ -125,7 +134,7 @@ import { POPULAR_LOCATIONS_SEED } from '../../../core/constants/geo-data';
               (ngModelChange)="onDateFilterChange($event)"
               [max]="todayDate"
               title="Filter by memory date"
-              class="w-full px-2.5 py-1.5 rounded-xl border border-[#D8CEC2] text-xs bg-[#FAF7F2] focus:bg-white focus:outline-none focus:border-[#C85A32] transition text-[#231F20]" />
+              class="w-full px-3 py-2 rounded-xl border border-[#DFD5C8] text-xs bg-[#FAF6F0] focus:bg-white focus:outline-none focus:border-[#B84E29] focus:ring-2 focus:ring-[#B84E29]/12 transition text-[#1E1B18]" />
           </div>
 
           <!-- Reset Filter Button -->
@@ -134,8 +143,8 @@ import { POPULAR_LOCATIONS_SEED } from '../../../core/constants/geo-data';
               type="button" 
               (click)="resetFilters()"
               title="Reset all filters"
-              class="px-2.5 py-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-[#6E665F] hover:text-[#231F20] text-xs font-semibold transition cursor-pointer shrink-0">
-              ✕ Reset
+              class="px-3 py-2 rounded-xl bg-[#EFE8DC] hover:bg-[#E6DDD2] text-[#574F47] hover:text-[#1E1B18] text-xs font-semibold transition cursor-pointer shrink-0">
+              Reset
             </button>
           }
         </div>
@@ -144,42 +153,48 @@ import { POPULAR_LOCATIONS_SEED } from '../../../core/constants/geo-data';
       <!-- ACTIVE FILTER BADGES -->
       <div class="space-y-1.5">
         @if (boardState.selectedLocation(); as loc) {
-          <div class="flex items-center justify-between px-3.5 py-2 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 animate-fadeIn">
-            <div class="flex items-center gap-1.5">
-              <span class="text-sm">📍</span>
-              <span>Filtering memories for: <strong>{{ loc.district }}</strong>, {{ loc.city }}</span>
+          <div class="flex items-center justify-between px-4 py-2 rounded-xl bg-[#EFE8DC]/85 border border-[#DFD5C8] text-xs text-[#3B3531] animate-fadeIn">
+            <div class="flex items-center gap-2">
+              <svg class="w-3.5 h-3.5 text-[#B84E29] shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 21s-6-5.686-6-10a6 6 0 1112 0c0 4.314-6 10-6 10z" />
+                <circle cx="12" cy="11" r="2" fill="currentColor" />
+              </svg>
+              <span>Viewing archive for <strong class="font-semibold text-[#1E1B18]">{{ loc.district }}</strong>, {{ loc.city }}</span>
             </div>
             <button 
               type="button"
               (click)="clearLocationFilter()"
-              class="text-xs font-semibold text-amber-800 hover:underline cursor-pointer">
+              class="text-xs font-semibold text-[#B84E29] hover:underline underline-offset-2 cursor-pointer shrink-0">
               Show all districts
             </button>
           </div>
         }
 
         @if (boardState.filterDate(); as fDate) {
-          <div class="flex items-center justify-between px-3.5 py-2 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-900 animate-fadeIn">
-            <div class="flex items-center gap-1.5">
-              <span class="text-sm">🗓️</span>
-              <span>Filtering memories by date: <strong>{{ formatDisplayDate(fDate) }}</strong></span>
+          <div class="flex items-center justify-between px-4 py-2 rounded-xl bg-[#EFE8DC]/85 border border-[#DFD5C8] text-xs text-[#3B3531] animate-fadeIn">
+            <div class="flex items-center gap-2">
+              <svg class="w-3.5 h-3.5 text-[#23534D] shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <rect x="3" y="4" width="18" height="18" rx="2" />
+                <path stroke-linecap="round" d="M16 2v4M8 2v4M3 10h18" />
+              </svg>
+              <span>Filtered by date: <strong class="font-semibold text-[#1E1B18]">{{ formatDisplayDate(fDate) }}</strong></span>
             </div>
             <button 
               type="button" 
               (click)="clearDateFilter()"
-              class="text-xs font-semibold text-rose-800 hover:underline cursor-pointer">
+              class="text-xs font-semibold text-[#23534D] hover:underline underline-offset-2 cursor-pointer shrink-0">
               Show all dates
             </button>
           </div>
         }
         @if (moderationToast(); as toast) {
           <div
-            class="flex items-center justify-between px-3.5 py-2 rounded-xl border text-xs animate-fadeIn"
+            class="flex items-center justify-between px-4 py-2 rounded-xl border text-xs animate-fadeIn"
             [ngClass]="toast.type === 'approved'
-              ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
-              : 'bg-amber-50 border-amber-200 text-amber-900'">
-            <div class="flex items-center gap-1.5">
-              <span>{{ toast.type === 'approved' ? '🛡️' : '⏳' }}</span>
+              ? 'bg-emerald-50/90 border-emerald-200 text-emerald-900'
+              : 'bg-amber-50/90 border-amber-200 text-amber-900'">
+            <div class="flex items-center gap-2">
+              <span class="w-1.5 h-1.5 rounded-full shrink-0" [ngClass]="toast.type === 'approved' ? 'bg-emerald-600' : 'bg-amber-600'"></span>
               <span>{{ toast.message }}</span>
             </div>
             <button
