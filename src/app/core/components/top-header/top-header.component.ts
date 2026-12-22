@@ -10,171 +10,215 @@ import { AuthModalService } from '../../services/auth-modal.service';
   standalone: true,
   imports: [CommonModule, RouterModule],
   template: `
-    <header class="border-b border-[#E5DDD3] bg-[#FAF7F2]/95 backdrop-blur sticky top-0 z-20 px-4 md:px-8 py-2.5 transition-all">
-      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <!-- Brand Logo & Title -->
-        <div 
-          (click)="onLogoClick()"
-          class="flex items-center gap-2.5 cursor-pointer group select-none"
-          title="Reset to global view">
-          <div class="w-9 h-9 rounded-xl bg-[#C85A32] text-white flex items-center justify-center shadow-sm shrink-0 group-hover:scale-105 transition-transform">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"
-                d="M12 21s-6-5.686-6-10a6 6 0 1112 0c0 4.314-6 10-6 10z" />
-              <circle cx="12" cy="11" r="2.2" fill="currentColor" />
-            </svg>
-          </div>
-          <div class="min-w-0">
-            <h1 class="font-serif-display text-xl font-bold tracking-tight text-[#231F20] leading-none group-hover:text-[#C85A32] transition-colors">
-              Be HERE
-            </h1>
-            <p class="text-[11px] sm:text-xs text-[#6E665F] mt-1 leading-snug tracking-wide">
-              Neighbourhood memories: photos, videos and letters to the future
-            </p>
-          </div>
-        </div>
-
-        <!-- Right Section: Live Counters + About + Auth -->
-        <div class="flex items-center justify-between sm:justify-end gap-2 flex-wrap">
-          <!-- Live Counters -->
-          <div class="flex items-center gap-1.5">
-            <!-- Padlock / Locked Letters -->
-            <div 
-              [title]="'Locked Time-Capsule Letters in ' + (boardState.selectedLocation()?.district || 'all districts')"
-              class="flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-100/90 border border-amber-300 text-amber-900 text-xs font-semibold shadow-xs">
-              <span class="text-xs">🔒</span>
-              <span class="tabular-nums font-mono">{{ boardState.lockedLettersCount() }}</span>
-              <span class="hidden md:inline text-[10px] text-amber-800 font-normal">sealed</span>
+    <header class="border-b border-[#E6DDD2]/85 bg-[#FAF6F0]/90 backdrop-blur-md sticky top-0 z-20 transition-all">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <!-- Brand Logo & Title -->
+          <div 
+            (click)="onLogoClick()"
+            class="flex items-center gap-3 cursor-pointer group select-none"
+            title="Reset to global view">
+            <div class="w-10 h-10 rounded-xl bg-[#B84E29] text-[#FFFDF9] flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform shadow-[0_6px_16px_-6px_rgba(184,78,41,0.55)]">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"
+                  d="M12 21s-6-5.686-6-10a6 6 0 1112 0c0 4.314-6 10-6 10z" />
+                <circle cx="12" cy="11" r="2.1" fill="currentColor" />
+              </svg>
             </div>
-
-            <!-- Hand / Total Users -->
-            <div 
-              title="Total registered platform participants"
-              class="flex items-center gap-1 px-2.5 py-1 rounded-full bg-rose-100/90 border border-rose-200 text-rose-900 text-xs font-semibold shadow-xs">
-              <span class="text-xs">✋</span>
-              <span class="tabular-nums font-mono">{{ boardState.totalUsersCount() }}</span>
-              <span class="hidden md:inline text-[10px] text-rose-800 font-normal">members</span>
+            <div class="min-w-0">
+              <h1 class="font-serif-display text-xl sm:text-[22px] font-semibold tracking-tight text-[#1E1B18] leading-none group-hover:text-[#B84E29] transition-colors">
+                Be HERE
+              </h1>
+              <p class="text-[11px] sm:text-xs text-[#6D655C] mt-1 leading-snug tracking-wide">
+                Neighbourhood memories: photos, videos and letters to the future
+              </p>
             </div>
           </div>
 
-          <!-- Actions: About & Auth / Cabinet -->
-          <div class="flex items-center gap-1.5 ml-auto sm:ml-0">
-            <button 
-              type="button"
-              (click)="openAboutModal()"
-              class="px-2.5 py-1.5 rounded-lg text-xs font-medium text-[#6E665F] hover:text-[#231F20] hover:bg-stone-200/60 transition cursor-pointer">
-              About
-            </button>
-
-            @if (auth.isAuthenticated()) {
-              <div class="flex items-center gap-1">
-                <a 
-                  routerLink="/cabinet"
-                  class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#2A6F68] text-white hover:bg-[#215953] transition shadow-xs flex items-center gap-1">
-                  <span>👤</span>
-                  <span class="max-w-[110px] truncate">{{ auth.currentUser()?.nickname || 'Cabinet' }}</span>
-                </a>
-                <button
-                  type="button"
-                  (click)="signOut()"
-                  title="Sign out"
-                  class="p-1.5 rounded-lg text-xs text-[#6E665F] hover:text-[#C85A32] hover:bg-stone-200/60 transition cursor-pointer">
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-                  </svg>
-                </button>
+          <!-- Right Section: Refined Archival Counters + About + Auth -->
+          <div class="flex items-center justify-between sm:justify-end gap-2.5 flex-wrap">
+            <!-- Unified Archival Stats Pill -->
+            <div class="flex items-center rounded-full bg-[#FFFDF9] border border-[#E6DDD2] px-3 py-1.5 shadow-2xs text-xs text-[#1E1B18] divide-x divide-[#E6DDD2]">
+              <!-- Locked Time-Capsule Letters -->
+              <div 
+                [title]="'Locked Time-Capsule Letters in ' + (boardState.selectedLocation()?.district || 'all districts')"
+                class="flex items-center gap-1.5 pr-2.5">
+                <svg class="w-3.5 h-3.5 text-[#B84E29]" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                  <rect x="5" y="11" width="14" height="10" rx="2" />
+                  <path stroke-linecap="round" d="M8 11V7a4 4 0 018 0v4" />
+                </svg>
+                <span class="tabular-nums font-semibold">{{ boardState.lockedLettersCount() }}</span>
+                <span class="hidden md:inline text-[11px] text-[#6D655C] font-normal">sealed</span>
               </div>
-            } @else {
+
+              <!-- Total Community Members -->
+              <div 
+                title="Total registered platform participants"
+                class="flex items-center gap-1.5 pl-2.5">
+                <svg class="w-3.5 h-3.5 text-[#23534D]" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2" />
+                  <circle cx="9" cy="7" r="3.5" />
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M22 21v-2a4 4 0 00-3-3.87M16 3.13a3.5 3.5 0 010 6.75" />
+                </svg>
+                <span class="tabular-nums font-semibold">{{ boardState.totalUsersCount() }}</span>
+                <span class="hidden md:inline text-[11px] text-[#6D655C] font-normal">members</span>
+              </div>
+            </div>
+
+            <!-- Actions: About & Auth / Cabinet -->
+            <div class="flex items-center gap-1.5 ml-auto sm:ml-0">
               <button 
                 type="button"
-                (click)="openSignIn()"
-                class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#231F20] text-white hover:bg-[#3A3537] transition shadow-xs whitespace-nowrap cursor-pointer">
-                Sign In
+                (click)="openAboutModal()"
+                class="px-3 py-1.5 rounded-full text-xs font-medium text-[#6D655C] hover:text-[#1E1B18] hover:bg-[#EDE6DA]/70 transition cursor-pointer">
+                About
               </button>
-            }
-          </div>
-        </div>
-      </div>
 
-      <!-- Dismissible Walkthrough Tip Banner for Unauthenticated Guests -->
-      @if (showGuestTip()) {
-        <div class="mt-2 px-3 py-1.5 rounded-xl bg-[#F7E6DF] border border-[#E8C5B8] text-[11px] text-[#6B2D16] flex items-center justify-between gap-2 animate-fadeIn">
-          <div>
-            <strong class="font-semibold">Walkthrough Tip:</strong>
-            <span> You are browsing as a <b>Guest</b>. Try "Wish for me", tap any district pin on the Map, or test <b>Add Memory</b> to authenticate.</span>
+              @if (auth.isAuthenticated()) {
+                <div class="flex items-center gap-1">
+                  <a 
+                    routerLink="/cabinet"
+                    class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#23534D] text-[#FFFDF9] hover:bg-[#1B423D] transition shadow-xs flex items-center gap-1.5">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2" />
+                      <circle cx="12" cy="7" r="4" />
+                    </svg>
+                    <span class="max-w-[110px] truncate">{{ auth.currentUser()?.nickname || 'Cabinet' }}</span>
+                  </a>
+                  <button
+                    type="button"
+                    (click)="signOut()"
+                    title="Sign out"
+                    aria-label="Sign out"
+                    class="p-1.5 rounded-full text-xs text-[#6D655C] hover:text-[#B84E29] hover:bg-[#EDE6DA]/70 transition cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                    </svg>
+                  </button>
+                </div>
+              } @else {
+                <button 
+                  type="button"
+                  (click)="openSignIn()"
+                  class="px-4 py-1.5 rounded-full text-xs font-semibold bg-[#1E1B18] text-[#FFFDF9] hover:bg-[#35302B] transition shadow-xs whitespace-nowrap cursor-pointer">
+                  Sign In
+                </button>
+              }
+            </div>
           </div>
-          <button 
-            type="button"
-            (click)="dismissGuestTip()"
-            title="Dismiss tip"
-            class="text-[#6B2D16]/70 hover:text-[#6B2D16] font-bold px-1.5 py-0.5 rounded text-xs cursor-pointer">
-            ✕
-          </button>
         </div>
-      }
+
+        <!-- Subtle Editorial Guest Notice -->
+        @if (showGuestTip()) {
+          <div class="mt-2.5 px-3.5 py-2 rounded-xl bg-[#EFE8DC]/75 border border-[#E6DDD2] text-[11px] text-[#574F47] flex items-center justify-between gap-2 animate-fadeIn">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-1.5 h-1.5 rounded-full bg-[#B84E29] shrink-0"></span>
+              <span class="leading-snug">
+                Browsing as a <strong class="text-[#1E1B18] font-semibold">guest</strong> — draw a wish, explore any neighbourhood pin, or <button type="button" (click)="openSignIn()" class="underline decoration-[#B84E29]/60 underline-offset-2 font-semibold text-[#1E1B18] hover:text-[#B84E29] cursor-pointer">sign in</button> to preserve your own memory.
+              </span>
+            </div>
+            <button 
+              type="button"
+              (click)="dismissGuestTip()"
+              title="Dismiss notice"
+              aria-label="Dismiss notice"
+              class="text-[#6D655C] hover:text-[#1E1B18] p-1 rounded-full hover:bg-black/5 transition shrink-0 cursor-pointer">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+        }
+      </div>
     </header>
 
     <!-- ABOUT MODAL DIALOG -->
     @if (isAboutOpen()) {
       <div 
-        class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 animate-fadeIn"
+        class="fixed inset-0 z-50 bg-[#1E1B18]/55 backdrop-blur-sm flex items-center justify-center p-4 animate-fadeIn"
         (click)="closeAboutModal()">
         <div 
-          class="bg-[#FAF7F2] rounded-3xl max-w-lg w-full p-6 space-y-4 shadow-2xl border border-[#E5DDD3] relative max-h-[90vh] overflow-y-auto"
+          class="bg-[#FFFDF9] rounded-3xl max-w-lg w-full p-6 sm:p-7 space-y-5 shadow-2xl border border-[#E6DDD2] relative max-h-[90vh] overflow-y-auto"
           (click)="$event.stopPropagation()">
           
-          <div class="flex items-center justify-between border-b border-[#E5DDD3] pb-3">
-            <div class="flex items-center gap-2">
-              <span class="text-xl">📍</span>
-              <h2 class="font-serif-display text-xl font-bold text-[#231F20]">About Be HERE</h2>
+          <div class="flex items-center justify-between border-b border-[#E6DDD2] pb-3.5">
+            <div class="flex items-center gap-2.5">
+              <div class="w-8 h-8 rounded-lg bg-[#F5E6DF] text-[#B84E29] flex items-center justify-center">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 21s-6-5.686-6-10a6 6 0 1112 0c0 4.314-6 10-6 10z" />
+                  <circle cx="12" cy="11" r="2" fill="currentColor" />
+                </svg>
+              </div>
+              <h2 class="font-serif-display text-xl font-semibold text-[#1E1B18]">About Be HERE</h2>
             </div>
             <button 
               type="button"
               (click)="closeAboutModal()"
-              class="w-8 h-8 rounded-full bg-stone-200/80 hover:bg-stone-300 text-stone-700 flex items-center justify-center font-bold text-sm transition cursor-pointer">
-              ✕
+              aria-label="Close"
+              class="w-8 h-8 rounded-full bg-[#F3EDE3] hover:bg-[#E6DDD2] text-[#574F47] flex items-center justify-center transition cursor-pointer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
             </button>
           </div>
 
-          <p class="text-xs text-[#3B3531] leading-relaxed">
-            <strong>Be HERE</strong> is a hyperlocal memory platform dedicated to preserving the everyday living atmosphere of neighborhoods, historic quarters, and quiet corners. What seems mundane today becomes an invaluable historical artifact decades later.
+          <p class="text-xs sm:text-[13px] text-[#3B3531] leading-relaxed">
+            <strong class="font-serif-display text-sm text-[#1E1B18]">Be HERE</strong> is a hyperlocal memory archive dedicated to preserving the everyday living atmosphere of neighbourhoods, historic quarters, and quiet corners. What feels ordinary today becomes an invaluable artifact decades later.
           </p>
 
           <div class="grid grid-cols-1 gap-2.5 text-xs">
-            <div class="bg-white p-3.5 rounded-2xl border border-[#E5DDD3] shadow-xs">
-              <div class="font-bold text-[#231F20] text-sm mb-1 flex items-center gap-1.5">
-                <span>⏳</span> Time-Capsule Letters
+            <div class="bg-[#FAF6F0] p-4 rounded-2xl border border-[#E6DDD2]/80 flex items-start gap-3">
+              <div class="w-8 h-8 rounded-xl bg-white border border-[#E6DDD2] text-[#B84E29] flex items-center justify-center shrink-0">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                  <rect x="5" y="11" width="14" height="10" rx="2" />
+                  <path stroke-linecap="round" d="M8 11V7a4 4 0 018 0v4" />
+                </svg>
               </div>
-              <p class="text-[#6E665F] leading-normal">
-                Seal a message for the public district board or privately for your future self. Content is cryptographically locked until your chosen opening date.
-              </p>
+              <div>
+                <div class="font-serif-display font-semibold text-[#1E1B18] text-sm mb-0.5">Time-Capsule Letters</div>
+                <p class="text-[#6D655C] leading-relaxed">
+                  Seal a message for the public district board or privately for your future self. Content stays sealed until your chosen opening date.
+                </p>
+              </div>
             </div>
 
-            <div class="bg-white p-3.5 rounded-2xl border border-[#E5DDD3] shadow-xs">
-              <div class="font-bold text-[#231F20] text-sm mb-1 flex items-center gap-1.5">
-                <span>🏛️</span> AI Local Historian
+            <div class="bg-[#FAF6F0] p-4 rounded-2xl border border-[#E6DDD2]/80 flex items-start gap-3">
+              <div class="w-8 h-8 rounded-xl bg-white border border-[#E6DDD2] text-[#1E1B18] flex items-center justify-center shrink-0">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 18V5l12-2v13" />
+                  <circle cx="6" cy="18" r="3" />
+                  <circle cx="18" cy="16" r="3" />
+                </svg>
               </div>
-              <p class="text-[#6E665F] leading-normal">
-                Multimodal AI recognizes historical landmarks in district photos and generates spoken narration of verified archival facts.
-              </p>
+              <div>
+                <div class="font-serif-display font-semibold text-[#1E1B18] text-sm mb-0.5">AI Local Historian</div>
+                <p class="text-[#6D655C] leading-relaxed">
+                  Synthesizes verified historical facts about each district and weaves them into spoken archival narration.
+                </p>
+              </div>
             </div>
 
-            <div class="bg-white p-3.5 rounded-2xl border border-[#E5DDD3] shadow-xs">
-              <div class="font-bold text-[#231F20] text-sm mb-1 flex items-center gap-1.5">
-                <span>💌</span> Global Warmth Pool
+            <div class="bg-[#FAF6F0] p-4 rounded-2xl border border-[#E6DDD2]/80 flex items-start gap-3">
+              <div class="w-8 h-8 rounded-xl bg-white border border-[#E6DDD2] text-[#23534D] flex items-center justify-center shrink-0">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z" />
+                </svg>
               </div>
-              <p class="text-[#6E665F] leading-normal">
-                Leave an anonymous encouraging wish for a stranger anywhere in the world, or draw one whenever you need calm and inspiration.
-              </p>
+              <div>
+                <div class="font-serif-display font-semibold text-[#1E1B18] text-sm mb-0.5">Global Warmth Pool</div>
+                <p class="text-[#6D655C] leading-relaxed">
+                  Leave an anonymous encouraging wish for a stranger anywhere in the world, or draw one whenever you need quiet inspiration.
+                </p>
+              </div>
             </div>
           </div>
 
-          <div class="pt-2 flex justify-end">
+          <div class="pt-1 flex justify-end">
             <button
               type="button"
               (click)="closeAboutModal()"
-              class="px-5 py-2 rounded-xl bg-[#231F20] text-white text-xs font-semibold hover:bg-[#3A3537] transition cursor-pointer">
-              Explore Board
+              class="px-5 py-2.5 rounded-full bg-[#1E1B18] text-[#FFFDF9] text-xs font-semibold hover:bg-[#35302B] transition cursor-pointer">
+              Explore Archive
             </button>
           </div>
         </div>

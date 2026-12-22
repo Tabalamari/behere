@@ -22,66 +22,69 @@ interface CardLayout {
   standalone: true,
   imports: [CommonModule, FormsModule, ReportModalComponent],
   template: `
-    <section class="space-y-2">
+    <section class="space-y-2.5">
       <!-- CANVAS HEADER BAR -->
-      <div class="flex flex-wrap items-center justify-between gap-2 px-1">
-        <div class="flex items-center gap-2">
-          <span class="w-2.5 h-2.5 rounded-full bg-[#C85A32] animate-pulse"></span>
-          <h2 class="text-xs font-bold uppercase tracking-wider text-[#6E665F]">
+      <div class="flex flex-wrap items-center justify-between gap-2 px-0.5">
+        <div class="flex items-center gap-2.5">
+          <span class="w-2 h-2 rounded-full bg-[#B84E29]"></span>
+          <h2 class="font-serif-display text-sm sm:text-base font-semibold text-[#1E1B18] tracking-tight">
             @if (boardState.selectedLocation(); as loc) {
-              Memories in {{ loc.district }}, {{ loc.city }}
+              {{ loc.district }}, {{ loc.city }} — Archive
             } @else {
-              Latest 25 Hyperlocal Memories Across All Locations
+              Neighbourhood Archive · Latest 25 Memories
             }
           </h2>
         </div>
-        <div class="flex items-center gap-2">
-          <span class="text-[11px] text-[#6E665F] select-none hidden sm:inline">
-            Hover or tap to inspect • Click to expand
+        <div class="flex items-center gap-2.5">
+          <span class="text-[11px] text-[#8A8177] select-none hidden sm:inline">
+            Hover to lift · Click to open
           </span>
           <button
             type="button"
             (click)="refreshBoard()"
             [disabled]="memoryService.isLoading()"
             title="Refresh live memories"
-            class="px-2.5 py-1 rounded-lg border border-[#E5DDD3] bg-white hover:bg-[#FAF7F2] hover:border-[#C85A32] text-[11px] font-semibold text-[#6E665F] hover:text-[#231F20] transition flex items-center gap-1 cursor-pointer disabled:opacity-50">
-            <span [class.animate-spin]="memoryService.isLoading()">↻</span>
+            class="px-3 py-1 rounded-full border border-[#DFD5C8] bg-[#FFFDF9] hover:bg-[#FAF6F0] hover:border-[#B84E29] text-[11px] font-medium text-[#574F47] hover:text-[#1E1B18] transition flex items-center gap-1.5 cursor-pointer disabled:opacity-50 shadow-2xs">
+            <svg class="w-3 h-3" [class.animate-spin]="memoryService.isLoading()" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M23 4v6h-6M1 20v-6h6" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15" />
+            </svg>
             <span>Refresh</span>
           </button>
         </div>
       </div>
 
       @if (memoryService.loadError(); as errMsg) {
-        <div class="flex items-center justify-between gap-2 px-3.5 py-2 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900">
-          <span>⚠️ {{ errMsg }}</span>
+        <div class="flex items-center justify-between gap-2 px-4 py-2.5 rounded-xl bg-amber-50/90 border border-amber-200 text-xs text-amber-900">
+          <span>{{ errMsg }}</span>
           <button
             type="button"
             (click)="refreshBoard()"
-            class="px-2.5 py-1 rounded-lg bg-white border border-amber-300 text-amber-900 hover:bg-amber-100 text-[11px] font-semibold cursor-pointer shrink-0">
+            class="px-3 py-1 rounded-full bg-white border border-amber-300 text-amber-900 hover:bg-amber-100 text-[11px] font-semibold cursor-pointer shrink-0">
             Retry
           </button>
         </div>
       }
 
-      <!-- STRATIFIED 5x5 COLLAGE BOARD -->
+      <!-- STRATIFIED 5x5 ARCHIVAL GALLERY BOARD -->
       <div 
-        class="relative w-full h-[560px] sm:h-[660px] rounded-3xl border border-[#E5DDD3] overflow-hidden select-none shadow-inner"
-        style="background: radial-gradient(circle at 20% 25%, rgba(200, 90, 50, 0.05), transparent 45%), radial-gradient(circle at 80% 75%, rgba(42, 111, 104, 0.06), transparent 50%), #F3EDE4;">
+        class="bh-canvas-board relative w-full h-[560px] sm:h-[670px] rounded-3xl border border-[#DFD5C8] overflow-hidden select-none">
         
-        <!-- Subtle Canvas Grid Marks -->
-        <div class="absolute inset-0 opacity-15 pointer-events-none"
-             style="background-image: radial-gradient(#6E665F 1px, transparent 1px); background-size: 28px 28px;">
+        <!-- Subtle Museum Pinboard Dot Texture -->
+        <div class="absolute inset-0 opacity-[0.11] pointer-events-none"
+             style="background-image: radial-gradient(#574F47 0.9px, transparent 0.9px); background-size: 26px 26px;">
         </div>
 
         @if (memoryService.isLoading()) {
-          <div class="absolute inset-0 flex items-center justify-center bg-white/40 backdrop-blur-xs z-30">
-            <div class="flex items-center gap-2 px-4 py-2 rounded-xl bg-white shadow-md text-xs font-semibold text-[#231F20]">
-              <span class="animate-spin text-sm">⏳</span> Loading local memories...
+          <div class="absolute inset-0 flex items-center justify-center bg-[#FAF6F0]/55 backdrop-blur-xs z-30">
+            <div class="flex items-center gap-2.5 px-4 py-2.5 rounded-full bg-[#FFFDF9] border border-[#E6DDD2] shadow-lg text-xs font-medium text-[#1E1B18]">
+              <span class="w-3.5 h-3.5 border-2 border-[#B84E29] border-t-transparent rounded-full animate-spin"></span>
+              <span>Loading archive...</span>
             </div>
           </div>
         }
 
-        <!-- 25 Stratified Jittered Cards (Enlarged ~7% for enhanced visual impact) -->
+        <!-- 25 Tactile Polaroid & Archival Letter Cards -->
         @for (card of cardLayouts(); track card.item.id; let idx = $index) {
           <div 
             (click)="onCardClick(card.item)"
@@ -91,53 +94,64 @@ interface CardLayout {
             [style.z-index]="focusedCardId() === card.item.id ? 40 : card.zIndex"
             [class.scale-125]="focusedCardId() === card.item.id"
             [class.rotate-0]="focusedCardId() === card.item.id"
-            [class.shadow-2xl]="focusedCardId() === card.item.id"
-            [class.border-[#C85A32]]="focusedCardId() === card.item.id"
-            class="absolute w-[19.5%] h-[19.2%] sm:w-[18.8%] sm:h-[18.8%] p-1 sm:p-1.5 rounded-xl border border-black/8 bg-white shadow-sm cursor-pointer transition-all duration-300 ease-out hover:scale-130 hover:rotate-0 hover:z-40 hover:shadow-2xl hover:border-[#C85A32] flex flex-col group">
+            [class.border-[#B84E29]]="focusedCardId() === card.item.id"
+            class="bh-polaroid absolute w-[19.5%] h-[19.4%] sm:w-[18.8%] sm:h-[19%] rounded-lg border border-[#E6DDD2]/95 bg-[#FFFDF9] cursor-pointer hover:scale-[1.28] hover:rotate-0 hover:z-40 hover:border-[#B84E29]/60 flex flex-col group overflow-hidden"
+            [ngClass]="card.item.type === 'letter' ? 'p-1 sm:p-1.5' : 'p-1 pb-1.5 sm:p-1.5 sm:pb-2'">
             
             @if (card.item.type === 'letter') {
-              <!-- Letter Paper Card -->
-              <div class="w-full h-full rounded-lg bg-[#FFFDF7] border border-[#EBE3D7] p-1.5 sm:p-2.5 flex flex-col justify-between overflow-hidden relative">
+              <!-- Vintage Stationery Letter Card -->
+              <div class="w-full h-full rounded-[5px] bg-[#FCF9F2] border border-[#E8DFD1] p-1.5 sm:p-2 flex flex-col justify-between overflow-hidden relative">
                 @if (isSealed(card.item)) {
                   <!-- SEALED TIME CAPSULE CARD -->
-                  <div class="flex items-center justify-between text-[8px] sm:text-[9px] font-bold text-amber-900 bg-amber-100/90 px-1.5 py-0.5 rounded">
-                    <span class="flex items-center gap-0.5">🔒 Sealed</span>
-                    <span class="truncate max-w-[55px]">{{ card.item.location?.district || 'Capsule' }}</span>
+                  <div class="flex items-center justify-between text-[7px] sm:text-[9px] font-semibold text-[#8F3A1C] tracking-wide uppercase">
+                    <span class="flex items-center gap-0.5">
+                      <svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <rect x="5" y="11" width="14" height="10" rx="2" />
+                        <path stroke-linecap="round" d="M8 11V7a4 4 0 018 0v4" />
+                      </svg>
+                      <span>Sealed</span>
+                    </span>
+                    <span class="truncate max-w-[52px] text-[#8A8177] normal-case">{{ card.item.location?.district || 'Capsule' }}</span>
                   </div>
 
-                  <!-- Blurred teaser text with padlock overlay -->
-                  <div class="relative my-auto flex items-center justify-center overflow-hidden py-1">
-                    <p class="font-serif-display text-[8px] sm:text-[9px] text-[#231F20] leading-snug line-clamp-3 italic filter blur-[2px] select-none pointer-events-none opacity-40">
-                      {{ card.item.letter_text || 'Secret archival neighborhood time-capsule sealed until opening date' }}
+                  <!-- Blurred archival letter with terracotta wax seal -->
+                  <div class="relative my-auto flex items-center justify-center overflow-hidden py-0.5">
+                    <p class="font-serif-display text-[8px] sm:text-[9px] text-[#1E1B18] leading-snug line-clamp-3 italic filter blur-[2px] select-none pointer-events-none opacity-35">
+                      {{ card.item.letter_text || 'Archival neighbourhood time-capsule sealed until opening date' }}
                     </p>
-                    <div class="absolute inset-0 flex flex-col items-center justify-center">
-                      <span class="text-sm sm:text-base">🔒</span>
-                      <span class="text-[7px] sm:text-[8px] font-mono font-bold text-amber-900 bg-amber-100/90 px-1 rounded shadow-2xs mt-0.5">
+                    <div class="absolute inset-0 flex flex-col items-center justify-center gap-0.5">
+                      <div class="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-[#B84E29] text-[#FFFDF9] flex items-center justify-center shadow-sm ring-2 ring-[#F5E6DF]">
+                        <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                          <rect x="5" y="11" width="14" height="10" rx="2" />
+                          <path stroke-linecap="round" d="M8 11V7a4 4 0 018 0v4" />
+                        </svg>
+                      </div>
+                      <span class="text-[7px] sm:text-[8px] font-mono font-semibold text-[#8F3A1C] bg-[#FFFDF9]/95 border border-[#E8DFD1] px-1.5 rounded-full">
                         {{ formatUnlockCountdown(card.item.unlock_date) }}
                       </span>
                     </div>
                   </div>
 
-                  <div class="flex items-center justify-between text-[7px] sm:text-[8px] text-[#6E665F] truncate pt-0.5 border-t border-[#EBE3D7]">
+                  <div class="flex items-center justify-between text-[7px] sm:text-[8px] text-[#8A8177] truncate pt-0.5 border-t border-[#EDE5D8]">
                     <span class="truncate">&#64;{{ card.item.author_nickname || 'Neighbor' }}</span>
-                    <span class="text-amber-800 font-semibold">Capsule</span>
+                    <span class="text-[#8F3A1C] font-medium">Capsule</span>
                   </div>
                 } @else {
-                  <div class="flex items-center justify-between text-[9px] sm:text-[10px] font-bold text-[#C85A32]">
-                    <span>✉️ Letter</span>
-                    <span class="truncate max-w-[70px]">{{ card.item.captured_at ? ('🗓️ ' + formatCardDate(card.item.captured_at)) : (card.item.location?.district || 'Sealed') }}</span>
+                  <div class="flex items-center justify-between text-[7px] sm:text-[9px] font-semibold uppercase tracking-wider text-[#B84E29]">
+                    <span>Letter</span>
+                    <span class="truncate max-w-[68px] text-[#8A8177] normal-case font-normal">{{ card.item.captured_at ? formatCardDate(card.item.captured_at) : (card.item.location?.district || 'Archive') }}</span>
                   </div>
-                  <p class="font-serif-display text-[9px] sm:text-[10px] text-[#231F20] leading-snug line-clamp-3 sm:line-clamp-4 italic my-auto">
-                    "{{ card.item.letter_text || card.item.title }}"
+                  <p class="font-serif-display text-[9px] sm:text-[10.5px] text-[#1E1B18] leading-snug line-clamp-3 sm:line-clamp-4 italic my-auto">
+                    “{{ card.item.letter_text || card.item.title }}”
                   </p>
-                  <div class="text-[8px] sm:text-[9px] text-[#6E665F] truncate">
+                  <div class="text-[7px] sm:text-[8.5px] text-[#8A8177] truncate pt-0.5 border-t border-[#EDE5D8]">
                     &#64;{{ card.item.author_nickname || 'Neighbor' }}
                   </div>
                 }
               </div>
             } @else {
-              <!-- Photo or Video Card -->
-              <div class="relative w-full h-full rounded-lg overflow-hidden bg-stone-900">
+              <!-- Polaroid Photo or Film Video Card -->
+              <div class="relative flex-1 min-h-0 w-full rounded-[4px] overflow-hidden bg-[#1E1B18]">
                 @if (card.item.type === 'video') {
                   @if (card.item.media_url) {
                     <video 
@@ -145,43 +159,46 @@ interface CardLayout {
                       preload="metadata" 
                       muted 
                       playsinline 
-                      class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 pointer-events-none">
+                      class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 pointer-events-none">
                     </video>
                   } @else {
-                    <div class="w-full h-full bg-gradient-to-br from-[#231F20] via-[#3A2B26] to-[#1E3A36] flex flex-col items-center justify-center p-2 text-center">
-                      <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-white/15 border border-white/25 backdrop-blur-xs flex items-center justify-center text-white text-xs sm:text-sm shadow-sm group-hover:scale-110 transition-transform">
-                        ▶
+                    <div class="w-full h-full bg-gradient-to-br from-[#231F1D] via-[#352923] to-[#1D3531] flex flex-col items-center justify-center p-2 text-center">
+                      <div class="w-7 h-7 sm:w-9 sm:h-9 rounded-full bg-[#FFFDF9]/15 border border-[#FFFDF9]/30 backdrop-blur-xs flex items-center justify-center text-[#FFFDF9] shadow-sm group-hover:scale-110 transition-transform">
+                        <svg class="w-3.5 h-3.5 ml-0.5" fill="currentColor" viewBox="0 0 24 24">
+                          <path d="M8 5v14l11-7z"/>
+                        </svg>
                       </div>
-                      <span class="text-[8px] sm:text-[9px] text-amber-200/90 font-semibold uppercase tracking-wider mt-1">
-                        Tap to watch
+                      <span class="hidden sm:inline text-[8px] text-[#F5E6DF]/85 font-medium uppercase tracking-widest mt-1">
+                        Film
                       </span>
                     </div>
                   }
-                  <span class="absolute top-1 right-1 bg-black/75 backdrop-blur-xs text-white text-[8px] sm:text-[9px] px-1 py-0.5 rounded-md font-bold flex items-center gap-0.5 z-10 pointer-events-none">
-                    <span>▶</span> 1m
+                  <span class="absolute top-1 right-1 bg-[#1E1B18]/75 backdrop-blur-xs text-[#FFFDF9] text-[7px] sm:text-[8px] px-1.5 py-0.5 rounded-full font-medium tracking-wider uppercase z-10 pointer-events-none">
+                    Video
                   </span>
                 } @else {
                   <img 
                     [src]="card.item.media_url || 'https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=400&q=80'" 
                     [alt]="card.item.title"
                     loading="lazy"
-                    class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+                    class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
                 }
 
                 @if (card.item.captured_at) {
-                  <span class="absolute top-1 left-1 bg-black/75 backdrop-blur-xs text-amber-200 text-[8px] sm:text-[9px] px-1 py-0.5 rounded font-mono font-bold z-10 pointer-events-none flex items-center gap-0.5">
-                    <span>🗓️</span> {{ formatCardDate(card.item.captured_at) }}
+                  <span class="absolute top-1 left-1 bg-[#1E1B18]/70 backdrop-blur-xs text-[#FAF6F0] text-[7px] sm:text-[8px] px-1.5 py-0.5 rounded-full font-mono z-10 pointer-events-none">
+                    {{ formatCardDate(card.item.captured_at) }}
                   </span>
                 }
+              </div>
 
-                <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent p-1 sm:p-1.5 z-10 pointer-events-none">
-                  <p class="text-[9px] sm:text-[10px] text-white font-semibold truncate leading-tight">
-                    {{ card.item.title }}
-                  </p>
-                  <p class="text-[8px] sm:text-[9px] text-stone-300 truncate">
-                    &#64;{{ card.item.author_nickname }}
-                  </p>
-                </div>
+              <!-- Crisp Polaroid Paper Caption Margin -->
+              <div class="pt-1 sm:pt-1.5 px-0.5 shrink-0">
+                <p class="font-serif-display text-[8.5px] sm:text-[10px] text-[#1E1B18] font-medium truncate leading-tight">
+                  {{ card.item.title }}
+                </p>
+                <p class="text-[7px] sm:text-[8.5px] text-[#8A8177] truncate leading-tight mt-0.5">
+                  &#64;{{ card.item.author_nickname }}
+                </p>
               </div>
             }
           </div>
@@ -192,27 +209,26 @@ interface CardLayout {
     <!-- FULL EXPANDED VIEW MODAL ON CLICK -->
     @if (activeExpandedMemory(); as item) {
       <div 
-        class="fixed inset-0 z-50 bg-black/65 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 animate-fadeIn"
+        class="fixed inset-0 z-50 bg-[#1E1B18]/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 animate-fadeIn"
         (click)="closeExpandedModal()">
         
         <div 
-          class="bg-white rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl border border-[#E5DDD3] max-h-[92vh] flex flex-col"
+          class="bg-[#FFFDF9] rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl border border-[#E6DDD2] max-h-[92vh] flex flex-col"
           (click)="$event.stopPropagation()">
           
           <!-- Modal Header -->
-          <div class="flex items-center justify-between px-5 py-3.5 border-b border-[#E5DDD3] bg-[#FAF7F2]">
-            <div class="flex items-center gap-2">
-              <span 
-                [class.bg-[#F7E6DF]]="item.type === 'photo'"
-                [class.text-[#C85A32]]="item.type === 'photo'"
-                [class.bg-teal-50]="item.type === 'video'"
-                [class.text-[#2A6F68]]="item.type === 'video'"
-                [class.bg-stone-200]="item.type === 'letter'"
-                [class.text-stone-800]="item.type === 'letter'"
-                class="text-[10px] uppercase font-bold px-2 py-0.5 rounded-md">
+          <div class="flex items-center justify-between px-5 py-3.5 border-b border-[#E6DDD2] bg-[#FAF6F0]">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span
+                [ngClass]="{
+                  'bg-[#F5E6DF] text-[#B84E29]': item.type === 'photo',
+                  'bg-[#E7F0EE] text-[#23534D]': item.type === 'video',
+                  'bg-[#EAE2D6] text-[#1E1B18]': item.type === 'letter'
+                }"
+                class="text-[10px] uppercase tracking-wider font-semibold px-2.5 py-0.5 rounded-full shrink-0">
                 {{ item.type }}
               </span>
-              <h3 class="font-serif-display font-bold text-sm sm:text-base text-[#231F20] truncate max-w-[280px]">
+              <h3 class="font-serif-display font-semibold text-sm sm:text-base text-[#1E1B18] truncate">
                 {{ item.title }}
               </h3>
             </div>
@@ -220,57 +236,68 @@ interface CardLayout {
             <button 
               type="button"
               (click)="closeExpandedModal()"
-              class="w-7 h-7 rounded-full bg-stone-200/80 hover:bg-stone-300 text-stone-700 flex items-center justify-center text-xs font-bold cursor-pointer">
-              ✕
+              aria-label="Close"
+              class="w-7 h-7 rounded-full bg-[#EFE8DC] hover:bg-[#E6DDD2] text-[#574F47] flex items-center justify-center transition shrink-0 cursor-pointer">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
             </button>
           </div>
 
           <!-- Modal Scrollable Content -->
           <div class="p-5 space-y-4 overflow-y-auto flex-1">
             <!-- Media / Text Container -->
-            <div class="rounded-2xl overflow-hidden bg-stone-100 border border-[#E5DDD3]">
+            <div class="rounded-2xl overflow-hidden bg-[#F3EDE3] border border-[#E6DDD2]">
               @if (item.type === 'letter') {
                 @if (isSealed(item)) {
                   <!-- SEALED MODAL VIEW -->
-                  <div class="p-6 bg-[#FAF7F2] border-l-4 border-amber-600 rounded-2xl space-y-4">
+                  <div class="p-6 bg-[#FAF6F0] border-l-4 border-[#B84E29] space-y-4">
                     <div class="flex items-center gap-3">
-                      <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-900 flex items-center justify-center text-2xl shrink-0 shadow-xs">
-                        🔒
+                      <div class="w-11 h-11 rounded-2xl bg-[#F5E6DF] text-[#B84E29] flex items-center justify-center shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                          <rect x="5" y="11" width="14" height="10" rx="2" />
+                          <path stroke-linecap="round" d="M8 11V7a4 4 0 018 0v4" />
+                        </svg>
                       </div>
                       <div>
-                        <h4 class="font-serif-display font-bold text-base text-[#231F20]">
+                        <h4 class="font-serif-display font-semibold text-base text-[#1E1B18]">
                           Sealed Time Capsule
                         </h4>
-                        <p class="text-xs text-amber-800">
+                        <p class="text-xs text-[#6D655C]">
                           Scheduled to unlock on {{ formatReadableDate(item.unlock_date) }}
                         </p>
                       </div>
                     </div>
 
                     <!-- Blurred preview quote block with lock message -->
-                    <div class="relative p-6 rounded-2xl bg-white border border-[#E5DDD3] overflow-hidden select-none">
-                      <p class="font-serif-display text-sm text-[#231F20] leading-relaxed italic filter blur-[3px] opacity-40">
+                    <div class="relative p-6 rounded-2xl bg-[#FFFDF9] border border-[#E6DDD2] overflow-hidden select-none">
+                      <p class="font-serif-display text-sm text-[#1E1B18] leading-relaxed italic filter blur-[3px] opacity-35">
                         {{ item.letter_text || 'This archival message was sealed for future generations and cannot be read until the timer reaches zero.' }}
                       </p>
-                      <div class="absolute inset-0 flex flex-col items-center justify-center bg-white/40 backdrop-blur-[2px] p-4 text-center">
-                        <span class="text-3xl mb-1.5">⏳</span>
-                        <strong class="text-xs font-bold text-[#231F20]">Content is cryptographically sealed</strong>
-                        <span class="text-[11px] text-[#6E665F] mt-1">
+                      <div class="absolute inset-0 flex flex-col items-center justify-center bg-[#FFFDF9]/50 backdrop-blur-[2px] p-4 text-center">
+                        <div class="w-9 h-9 rounded-full bg-[#B84E29] text-[#FFFDF9] flex items-center justify-center mb-2 shadow-sm">
+                          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <rect x="5" y="11" width="14" height="10" rx="2" />
+                            <path stroke-linecap="round" d="M8 11V7a4 4 0 018 0v4" />
+                          </svg>
+                        </div>
+                        <strong class="font-serif-display text-sm font-semibold text-[#1E1B18]">Content is sealed</strong>
+                        <span class="text-[11px] text-[#6D655C] mt-0.5">
                           Unlocks {{ formatUnlockCountdown(item.unlock_date) }}
                         </span>
                       </div>
                     </div>
                   </div>
                 } @else {
-                  <div class="p-6 bg-[#FFFDF7] font-serif-display text-sm sm:text-base text-[#231F20] leading-relaxed italic border-l-4 border-[#C85A32] whitespace-pre-wrap break-words max-h-[60vh] overflow-y-auto">
-                    "{{ item.letter_text || item.title }}"
+                  <div class="p-6 sm:p-7 bg-[#FCF9F2] font-serif-display text-sm sm:text-base text-[#1E1B18] leading-relaxed italic border-l-4 border-[#B84E29] whitespace-pre-wrap break-words max-h-[60vh] overflow-y-auto">
+                    “{{ item.letter_text || item.title }}”
                   </div>
                 }
               } @else if (item.type === 'video') {
-                <div class="relative bg-black flex items-center justify-center rounded-2xl overflow-hidden min-h-[220px]">
+                <div class="relative bg-[#141210] flex items-center justify-center rounded-2xl overflow-hidden min-h-[220px]">
                   @if (isLoadingExpandedVideo()) {
-                    <div class="flex flex-col items-center justify-center gap-2 py-12 text-stone-200 text-xs">
-                      <span class="w-6 h-6 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
+                    <div class="flex flex-col items-center justify-center gap-2 py-12 text-[#FAF6F0] text-xs">
+                      <span class="w-6 h-6 border-2 border-[#FAF6F0] border-t-transparent rounded-full animate-spin"></span>
                       <span>Loading video...</span>
                     </div>
                   } @else if (item.media_url) {
@@ -296,16 +323,28 @@ interface CardLayout {
             </div>
 
             <!-- Metadata Info Bar -->
-            <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-[#6E665F] bg-[#FAF7F2] px-3.5 py-2.5 rounded-xl border border-[#E5DDD3]">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-[#6D655C] bg-[#FAF6F0] px-4 py-2.5 rounded-2xl border border-[#E6DDD2]">
               <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
-                <span>👤 Author: <strong class="text-[#231F20]">&#64;{{ item.author_nickname }}</strong></span>
-                <span>📍 <strong class="text-[#231F20]">{{ item.location?.district }}, {{ item.location?.city }}</strong></span>
+                <span class="inline-flex items-center gap-1">
+                  <svg class="w-3.5 h-3.5 text-[#8A8177]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2" />
+                    <circle cx="12" cy="7" r="4" />
+                  </svg>
+                  <strong class="text-[#1E1B18] font-semibold">&#64;{{ item.author_nickname }}</strong>
+                </span>
+                <span class="inline-flex items-center gap-1">
+                  <svg class="w-3.5 h-3.5 text-[#B84E29]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 21s-6-5.686-6-10a6 6 0 1112 0c0 4.314-6 10-6 10z" />
+                    <circle cx="12" cy="11" r="2" fill="currentColor" />
+                  </svg>
+                  <strong class="text-[#1E1B18] font-medium">{{ item.location?.district }}, {{ item.location?.city }}</strong>
+                </span>
                 @if (item.captured_at) {
-                  <span class="text-amber-900 bg-amber-100/90 px-2 py-0.5 rounded-md font-semibold flex items-center gap-1">
-                    <span>🗓️ Captured:</span> <strong>{{ formatCardDateFull(item.captured_at) }}</strong>
+                  <span class="text-[#8F3A1C] bg-[#F5E6DF] px-2 py-0.5 rounded-full font-medium text-[11px]">
+                    Captured {{ formatCardDateFull(item.captured_at) }}
                   </span>
                 } @else {
-                  <span>📅 Posted: {{ item.created_at | date:'mediumDate' }}</span>
+                  <span class="text-[11px]">{{ item.created_at | date:'mediumDate' }}</span>
                 }
               </div>
 
@@ -313,42 +352,44 @@ interface CardLayout {
                 type="button"
                 (click)="onReportClick('memory', item.id, item.title)"
                 title="Report this memory"
-                class="px-2.5 py-1 rounded-lg border border-[#E5DDD3] bg-white hover:bg-rose-50 hover:border-rose-200 hover:text-rose-700 text-[11px] font-semibold text-[#6E665F] transition flex items-center gap-1 shrink-0 cursor-pointer">
-                <span>🚩</span>
+                class="px-2.5 py-1 rounded-full border border-[#DFD5C8] bg-[#FFFDF9] hover:bg-rose-50 hover:border-rose-200 hover:text-rose-700 text-[11px] font-medium text-[#6D655C] transition flex items-center gap-1 shrink-0 cursor-pointer">
+                <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1zM4 22v-7" />
+                </svg>
                 <span>Report</span>
               </button>
             </div>
 
             <!-- Community Comments Section -->
             <div class="space-y-2.5 pt-1">
-              <h4 class="text-xs font-bold uppercase tracking-wider text-[#6E665F] flex items-center gap-1.5">
-                <span>💬 Community Notes & Comments</span>
-                <span class="text-[10px] font-normal text-stone-400">({{ comments().length }})</span>
+              <h4 class="text-[11px] font-semibold uppercase tracking-wider text-[#6D655C] flex items-center gap-1.5">
+                <span>Community Notes</span>
+                <span class="text-[10px] font-normal text-[#9A9086]">({{ comments().length }})</span>
               </h4>
 
               <!-- Comments List -->
               <div class="space-y-2 max-h-44 overflow-y-auto pr-1">
                 @if (comments().length === 0) {
-                  <p class="text-xs text-[#6E665F] italic py-2">
-                    No memories shared in comments yet. Be the first to leave a warm note!
+                  <p class="text-xs text-[#8A8177] italic py-2">
+                    No notes shared yet. Be the first to leave a warm memory.
                   </p>
                 } @else {
                   @for (comm of comments(); track comm.id) {
-                    <div class="bg-[#FAF7F2] p-2.5 rounded-xl text-xs border border-[#EFE8DF] space-y-0.5">
-                      <div class="flex justify-between items-center gap-2 text-[10px] text-[#6E665F]">
-                        <strong class="text-[#231F20] truncate">&#64;{{ comm.author_nickname }}</strong>
-                        <div class="flex items-center gap-2 shrink-0">
+                    <div class="bg-[#FAF6F0] p-3 rounded-2xl text-xs border border-[#ECE4D9] space-y-1">
+                      <div class="flex justify-between items-center gap-2 text-[10px] text-[#8A8177]">
+                        <strong class="text-[#1E1B18] font-semibold truncate">&#64;{{ comm.author_nickname }}</strong>
+                        <div class="flex items-center gap-2.5 shrink-0">
                           <span>{{ comm.created_at | date:'shortTime' }}</span>
                           <button
                             type="button"
                             (click)="onReportClick('comment', comm.id, 'Comment by @' + (comm.author_nickname || 'Neighbor'))"
                             title="Report comment"
-                            class="text-[10px] text-stone-400 hover:text-rose-600 font-semibold transition cursor-pointer">
-                            🚩 Report
+                            class="text-[10px] text-[#9A9086] hover:text-rose-700 font-medium transition cursor-pointer">
+                            Report
                           </button>
                         </div>
                       </div>
-                      <p class="text-[#3B3531] break-words">{{ comm.content }}</p>
+                      <p class="text-[#3B3531] break-words leading-relaxed">{{ comm.content }}</p>
                     </div>
                   }
                 }
@@ -356,37 +397,45 @@ interface CardLayout {
 
               <!-- Comment Safety Status / Rejection Notice -->
               @if (isPostingComment()) {
-                <div class="flex items-center gap-2 px-3 py-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-[11px] font-medium">
-                  <span class="w-3 h-3 border-2 border-amber-700 border-t-transparent rounded-full animate-spin shrink-0"></span>
+                <div class="flex items-center gap-2 px-3 py-2 rounded-2xl bg-[#F5E6DF]/70 border border-[#B84E29]/20 text-[#8F3A1C] text-[11px] font-medium">
+                  <span class="w-3 h-3 border-2 border-[#B84E29] border-t-transparent rounded-full animate-spin shrink-0"></span>
                   <span>Checking content safety...</span>
                 </div>
               }
 
               @if (commentModerationError()) {
-                <div class="flex items-start justify-between gap-2 px-3 py-2 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-[11px]">
-                  <span>⚠️ {{ commentModerationError() }}</span>
+                <div class="flex items-start justify-between gap-2 px-3 py-2 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-[11px]">
+                  <span class="flex items-start gap-1.5">
+                    <svg class="w-3.5 h-3.5 shrink-0 mt-0.5 text-rose-600" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
+                    </svg>
+                    <span>{{ commentModerationError() }}</span>
+                  </span>
                   <button
                     type="button"
                     (click)="commentModerationError.set(null)"
-                    class="text-rose-500 hover:text-rose-800 font-bold shrink-0 cursor-pointer">
-                    ✕
+                    aria-label="Dismiss error"
+                    class="text-rose-500 hover:text-rose-800 shrink-0 cursor-pointer">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
                   </button>
                 </div>
               }
 
               <!-- Comment Input Form (protected via requireAuth) -->
               <div class="flex gap-2 pt-1.5">
-                <input 
-                  type="text" 
+                <input
+                  type="text"
                   [(ngModel)]="newCommentText"
                   (keyup.enter)="submitComment()"
                   placeholder="Leave a warm note on this memory..."
-                  class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-[#D8CEC2] text-xs bg-[#FAF7F2] focus:bg-white focus:outline-none focus:border-[#C85A32]" />
-                <button 
+                  class="flex-1 min-w-0 px-3.5 py-2 rounded-full border border-[#DFD5C8] text-xs bg-[#FAF6F0] focus:bg-[#FFFDF9] focus:outline-none focus:border-[#B84E29] focus:ring-2 focus:ring-[#B84E29]/15 transition" />
+                <button
                   type="button"
                   (click)="submitComment()"
                   [disabled]="isPostingComment() || !newCommentText.trim()"
-                  class="px-4 py-2 rounded-xl bg-[#231F20] hover:bg-[#C85A32] active:scale-95 text-white text-xs font-semibold transition shrink-0 cursor-pointer disabled:opacity-50">
+                  class="px-4 py-2 rounded-full bg-[#1E1B18] hover:bg-[#B84E29] active:scale-95 text-[#FFFDF9] text-xs font-medium transition shrink-0 cursor-pointer disabled:opacity-50">
                   {{ isPostingComment() ? 'Checking...' : 'Post' }}
                 </button>
               </div>

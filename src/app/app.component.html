@@ -1,14 +1,29 @@
 <div class="min-h-screen bg-bg-paper text-ink flex flex-col font-sans">
-  <!-- Top Header with Brand, Live Counters (🔒 Padlock & ✋ Hand), About Modal, Auth / Cabinet Link -->
+  <!-- Top Header with Brand, Live Counters, About Modal, Auth / Cabinet Link -->
   <app-top-header />
 
   <!-- Main Content Layout (Routes: Main Board Canvas & User Cabinet) -->
-  <main class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 pt-2.5 sm:pt-3.5 pb-6 sm:pb-8 flex flex-col gap-3.5 sm:gap-4">
+  <main class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 sm:pt-6 pb-10 sm:pb-14 flex flex-col gap-5 sm:gap-6">
     <!-- Global Email Confirmation Notice Banner -->
     <app-email-confirmation-notice />
 
     <router-outlet />
   </main>
+
+  <!-- Understated Editorial Footer -->
+  <footer class="border-t border-[#E6DDD2]/80 bg-[#FAF6F0]/70 mt-auto">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#6D655C]">
+      <div class="flex items-center gap-2">
+        <span class="w-1.5 h-1.5 rounded-full bg-[#B84E29]"></span>
+        <span class="font-serif-display font-semibold text-[#1E1B18] tracking-tight">Be HERE</span>
+        <span class="text-[#C8BEB2]">·</span>
+        <span>Preserving everyday places for the future</span>
+      </div>
+      <span class="text-[11px] tracking-wide text-[#8A8177]">
+        Community Memory Archive
+      </span>
+    </div>
+  </footer>
 
   <!-- Global Auth Modal Interceptor -->
   <app-auth-modal />
