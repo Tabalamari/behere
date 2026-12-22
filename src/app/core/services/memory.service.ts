@@ -52,6 +52,7 @@ const DEMO_LOCATIONS: Record<string, LocationPin> = {
   }
 };
 
+// Curated global archive filler cards used ONLY in unfiltered global view until 25 real user memories exist
 const FULL_DEMO_25_MEMORIES: MemoryItem[] = [
   {
     id: 'demo-1',
@@ -428,6 +429,14 @@ const INITIAL_DEMO_COMMENTS: Record<string, CommentItem[]> = {
   ]
 };
 
+interface ActiveCanvasFilters {
+  locationId: string | null;
+  country: string;
+  city: string;
+  district: string;
+  date: string;
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -445,6 +454,65 @@ export class MemoryService {
   private userLocalMemories: MemoryItem[] = [];
   private videoMediaCache = new Map<string, string>();
   private loadRequestSeq = 0;
+
+  private hasAnyActiveFilter(filters: ActiveCanvasFilters): boolean {
+    return Boolean(
+      filters.locationId ||
+        filters.country ||
+        filters.city ||
+        filters.district ||
+        filters.date
+    );
+  }
+
+  private getActiveFilters(explicitLocationId?: string | null): ActiveCanvasFilters {
+    const selectedLoc = this.boardState.selectedLocation();
+    const locationId =
+      explicitLocationId !== undefined ? explicitLocationId : (selectedLoc?.id ?? null);
+    const country = (this.boardState.filterCountry() || selectedLoc?.country || '').trim().toLowerCase();
+    const city = (this.boardState.filterCity() || selectedLoc?.city || '').trim().toLowerCase();
+    const district = (this.boardState.filterDistrict() || selectedLoc?.district || '').trim().toLowerCase();
+    const date = (this.boardState.filterDate() || '').trim();
+    return { locationId, country, city, district, date };
+  }
+
+  private matchesActiveFilters(item: MemoryItem, filters: ActiveCanvasFilters): boolean {
+    if (item.type === 'photo' && !item.media_url) {
+      return false;
+    }
+
+    const itemCountry = (item.location?.country || '').trim().toLowerCase();
+    const itemCity = (item.location?.city || '').trim().toLowerCase();
+    const itemDistrict = (item.location?.district || '').trim().toLowerCase();
+
+    const hasTextLocationFilter = Boolean(filters.country || filters.city || filters.district);
+
+    if (hasTextLocationFilter) {
+      const districtMatches = !filters.district || itemDistrict.includes(filters.district);
+      const cityMatches = !filters.city || itemCity.includes(filters.city);
+      const countryMatches = !filters.country || itemCountry.includes(filters.country);
+      const directIdMatch =
+        Boolean(filters.locationId && isValidUUID(filters.locationId)) &&
+        item.location_id === filters.locationId;
+
+      if (!(districtMatches && cityMatches && countryMatches) && !directIdMatch) {
+        return false;
+      }
+    } else if (filters.locationId) {
+      if (item.location_id !== filters.locationId) {
+        return false;
+      }
+    }
+
+    if (filters.date) {
+      const itemDate = (item.captured_at || item.created_at || '').substring(0, filters.date.length);
+      if (itemDate !== filters.date) {
+        return false;
+      }
+    }
+
+    return true;
+  }
 
   /**
    * Lazily fetches `media_url` for a single video memory on click so heavy base64 video
@@ -480,8 +548,7 @@ export class MemoryService {
   }
 
   private async fetchApprovedCanvasRows(
-    locationId: string | null | undefined,
-    hasDistrictFilter: boolean
+    filters: ActiveCanvasFilters
   ): Promise<{ rows: any[] | null; error: any }> {
     const photoLetterSelect = `
       id,
@@ -520,9 +587,36 @@ export class MemoryService {
       locations(*)
     `;
 
-    // When filtering by district name, avoid restricting to a single location_id UUID
-    // so duplicate location rows (e.g. two "Preston Park" entries) are all included.
-    const filterBySingleLocationUuid = !hasDistrictFilter && !!locationId && isValidUUID(locationId);
+    const hasTextLocationFilter = Boolean(filters.country || filters.city || filters.district);
+    let targetLocationIds: string[] | null = null;
+
+    if (hasTextLocationFilter) {
+      let locQuery = this.supabase.client.from('locations').select('id');
+      if (filters.country) locQuery = locQuery.ilike('country', `%${filters.country}%`);
+      if (filters.city) locQuery = locQuery.ilike('city', `%${filters.city}%`);
+      if (filters.district) locQuery = locQuery.ilike('district', `%${filters.district}%`);
+
+      const { data: locRows, error: locErr } = await locQuery;
+      if (!locErr) {
+        const matchedIds = (locRows || []).map((r: any) => String(r.id)).filter(Boolean);
+        if (filters.locationId && isValidUUID(filters.locationId) && !matchedIds.includes(filters.locationId)) {
+          matchedIds.push(filters.locationId);
+        }
+        if (matchedIds.length === 0) {
+          // No location in the database matches this filter -> strictly 0 memories
+          return { rows: [], error: null };
+        }
+        targetLocationIds = matchedIds;
+      } else if (filters.locationId && isValidUUID(filters.locationId)) {
+        targetLocationIds = [filters.locationId];
+      }
+    } else if (filters.locationId) {
+      if (!isValidUUID(filters.locationId)) {
+        // Non-UUID seed/search location ID that doesn't exist in DB -> strictly 0 memories
+        return { rows: [], error: null };
+      }
+      targetLocationIds = [filters.locationId];
+    }
 
     const buildQueries = (includeModerationColumns: boolean) => {
       const plSelect = includeModerationColumns
@@ -559,9 +653,9 @@ export class MemoryService {
         vQuery = vQuery.eq('moderation_status', 'approved');
       }
 
-      if (filterBySingleLocationUuid && locationId) {
-        plQuery = plQuery.eq('location_id', locationId);
-        vQuery = vQuery.eq('location_id', locationId);
+      if (targetLocationIds && targetLocationIds.length > 0) {
+        plQuery = plQuery.in('location_id', targetLocationIds);
+        vQuery = vQuery.in('location_id', targetLocationIds);
       }
 
       return Promise.all([plQuery, vQuery]);
@@ -596,15 +690,15 @@ export class MemoryService {
     this.isLoading.set(true);
     this.loadError.set(null);
 
-    const currentDistrict = this.boardState.filterDistrict()?.trim().toLowerCase() || '';
+    const filters = this.getActiveFilters(locationId);
 
     try {
-      // Automatic single retry on transient network failure before falling back
+      // Automatic single retry on transient network failure
       let queryData: any[] | null = null;
       let queryError: any = null;
 
       for (let attempt = 0; attempt < 2; attempt++) {
-        const res = await this.fetchApprovedCanvasRows(locationId, Boolean(currentDistrict));
+        const res = await this.fetchApprovedCanvasRows(filters);
         queryData = res.rows;
         queryError = res.error;
         if (!queryError && queryData) break;
@@ -656,43 +750,25 @@ export class MemoryService {
         );
         const combined = [...unmappedLocal, ...mapped];
 
-        if (combined.length > 0) {
-          // If a location filter is active, filter memories matching district or locationId
-          let filtered = combined;
-          if (currentDistrict) {
-            const districtMatches = combined.filter(
-              (m) =>
-                m.location?.district?.trim().toLowerCase().includes(currentDistrict) ||
-                m.location_id === locationId
-            );
-            if (districtMatches.length > 0) {
-              filtered = districtMatches;
-            }
-          }
+        // Strictly filter real memories for the active location/date
+        const realFiltered = combined.filter((item) => this.matchesActiveFilters(item, filters));
 
-          // If date filter is active, filter memories matching captured_at or created_at
-          const filterDateVal = this.boardState.filterDate()?.trim();
-          if (filterDateVal) {
-            const dateMatches = filtered.filter((m) => {
-              const itemDate = (m.captured_at || m.created_at || '').substring(0, filterDateVal.length);
-              return itemDate === filterDateVal;
-            });
-            if (dateMatches.length > 0) {
-              filtered = dateMatches;
-            }
-          }
+        // Global view (no location or date selected): show all 25 cards, padding with curated demo
+        // cards only until 25 real user memories exist.
+        // Filtered view (specific location or date selected): show ONLY real memories from that
+        // exact selection (0 -> empty state, 2 -> exactly 2, never padded with demo cards).
+        const hasFilter = this.hasAnyActiveFilter(filters);
+        const result = hasFilter
+          ? realFiltered.slice(0, 25)
+          : [
+              ...realFiltered,
+              ...FULL_DEMO_25_MEMORIES.filter((d) => !realFiltered.some((r) => r.title === d.title))
+            ].slice(0, 25);
 
-          // Fill up to 25 items with demo fallback if needed so the 5x5 grid remains complete
-          const fullGrid = [
-            ...filtered,
-            ...FULL_DEMO_25_MEMORIES.filter((d) => !filtered.some((c) => c.title === d.title))
-          ].slice(0, 25);
-
-          this.memories.set(fullGrid);
-          this.boardState.canvasCards.set(fullGrid);
-          this.isLoading.set(false);
-          return fullGrid;
-        }
+        this.memories.set(result);
+        this.boardState.canvasCards.set(result);
+        this.isLoading.set(false);
+        return result;
       } else if (queryError) {
         this.loadError.set('Could not load live community memories right now.');
       }
@@ -700,43 +776,32 @@ export class MemoryService {
       if (seq !== this.loadRequestSeq) {
         return this.memories();
       }
-      this.loadError.set('Network slow or offline — showing archived preview memories.');
+      this.loadError.set('Could not load live community memories right now.');
     }
 
     if (seq !== this.loadRequestSeq) {
       return this.memories();
     }
 
-    // Filter fallback demo memories if no DB items found
-    const approvedLocal = this.userLocalMemories.filter(
-      (lm) => !lm.is_private && (!lm.moderation_status || lm.moderation_status === 'approved')
+    const hasFilter = this.hasAnyActiveFilter(filters);
+    const realLocalMatches = this.userLocalMemories.filter(
+      (lm) =>
+        !lm.is_private &&
+        (!lm.moderation_status || lm.moderation_status === 'approved') &&
+        this.matchesActiveFilters(lm, filters)
     );
-    let fallback = [...approvedLocal, ...FULL_DEMO_25_MEMORIES];
-    if (currentDistrict) {
-      const filtered = fallback.filter(
-        (m) =>
-          m.location?.district?.trim().toLowerCase().includes(currentDistrict) ||
-          m.location_id === locationId
-      );
-      if (filtered.length > 0) fallback = filtered;
-    } else if (locationId) {
-      const filtered = fallback.filter((m) => m.location_id === locationId);
-      if (filtered.length > 0) fallback = filtered;
-    }
 
-    const filterDateVal = this.boardState.filterDate()?.trim();
-    if (filterDateVal) {
-      const dateFiltered = fallback.filter((m) => {
-        const itemDate = (m.captured_at || m.created_at || '').substring(0, filterDateVal.length);
-        return itemDate === filterDateVal;
-      });
-      if (dateFiltered.length > 0) fallback = dateFiltered;
-    }
-    const finalFallback = fallback.slice(0, 25);
-    this.memories.set(finalFallback);
-    this.boardState.canvasCards.set(finalFallback);
+    const fallbackResult = hasFilter
+      ? realLocalMatches.slice(0, 25)
+      : [
+          ...realLocalMatches,
+          ...FULL_DEMO_25_MEMORIES.filter((d) => !realLocalMatches.some((r) => r.title === d.title))
+        ].slice(0, 25);
+
+    this.memories.set(fallbackResult);
+    this.boardState.canvasCards.set(fallbackResult);
     this.isLoading.set(false);
-    return finalFallback;
+    return fallbackResult;
   }
 
   async fetchComments(memoryId: string): Promise<CommentItem[]> {
@@ -788,11 +853,10 @@ export class MemoryService {
             author_nickname: c.profiles?.nickname || 'Neighbor'
           }));
       }
+      return this.demoComments[memoryId] || [];
     } catch {
-      // Fallback
+      return this.demoComments[memoryId] || [];
     }
-
-    return this.demoComments[memoryId] || [];
   }
 
   async addComment(
@@ -1058,9 +1122,9 @@ export class MemoryService {
 
       this.userLocalMemories.unshift(newItem);
 
-      // Only place approved public memories on the Canvas
-      if (!newItem.is_private && modResult.approved) {
-        this.memories.update((current) => [newItem, ...current.filter((m) => m.id !== newItem.id)]);
+      // Only place approved public memories on the Canvas if they match the active filters
+      if (!newItem.is_private && modResult.approved && this.matchesActiveFilters(newItem, this.getActiveFilters())) {
+        this.memories.update((current) => [newItem, ...current.filter((m) => m.id !== newItem.id)].slice(0, 25));
         this.boardState.canvasCards.update((current) => [newItem, ...current.filter((m) => m.id !== newItem.id)].slice(0, 25));
       }
 
@@ -1100,69 +1164,12 @@ export class MemoryService {
   // USER CABINET DATA ACCESS (FR-7)
   // ==========================================
 
-  private initDemoUserMemoriesIfNeeded(userId: string, nickname: string): void {
-    if (this.userLocalMemories.some((m) => m.user_id === userId)) {
-      return;
-    }
-
-    const now = Date.now();
-    this.userLocalMemories.push(
-      // 1. Unlocked private letter for myself
-      {
-        id: 'priv-unlocked-' + userId,
-        user_id: userId,
-        location_id: 'loc-1',
-        type: 'letter',
-        title: 'Note to Future Self: Autumn Reflections',
-        media_url: null,
-        letter_text: 'Dear future me, remember why you started this journey. Walk through Preston Park, breathe the crisp sea air, and do not forget the quiet moments between busy days.',
-        is_private: true,
-        unlock_date: new Date(now - 7 * 86400000).toISOString(),
-        created_at: new Date(now - 30 * 86400000).toISOString(),
-        author_nickname: nickname,
-        location: DEMO_LOCATIONS['preston']
-      },
-      // 2. Sealed time capsule letter (unlocks in 2 days)
-      {
-        id: 'priv-sealed-' + userId,
-        user_id: userId,
-        location_id: 'loc-2',
-        type: 'letter',
-        title: 'Time Capsule: North Laine Memories for 2027',
-        media_url: null,
-        letter_text: 'Sealed archival content hidden until the countdown expires.',
-        is_private: true,
-        unlock_date: new Date(now + 2 * 86400000 + 4 * 3600000 + 35 * 60000).toISOString(),
-        created_at: new Date(now - 86400000).toISOString(),
-        author_nickname: nickname,
-        location: DEMO_LOCATIONS['northLaine']
-      },
-      // 3. Uploaded photo memory
-      {
-        id: 'user-photo-' + userId,
-        user_id: userId,
-        location_id: 'loc-3',
-        type: 'photo',
-        title: 'Hove Seafront Sunset Walk',
-        media_url: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=600&q=80',
-        letter_text: null,
-        is_private: false,
-        unlock_date: new Date(now - 2 * 86400000).toISOString(),
-        created_at: new Date(now - 2 * 86400000).toISOString(),
-        author_nickname: nickname,
-        location: DEMO_LOCATIONS['hoveSeafront']
-      }
-    );
-  }
-
   /**
    * Fetches the user's unlocked private letters ("For Myself", is_private = true AND unlock_date <= now())
    */
   async fetchUserUnlockedPrivateLetters(): Promise<MemoryItem[]> {
     const user = this.auth.currentUser();
     if (!user) return [];
-
-    this.initDemoUserMemoriesIfNeeded(user.id, user.nickname);
 
     try {
       const { data, error } = await this.supabase.client
@@ -1224,8 +1231,6 @@ export class MemoryService {
   async fetchUserLockedLetters(): Promise<LockedLetterItem[]> {
     const user = this.auth.currentUser();
     if (!user) return [];
-
-    this.initDemoUserMemoriesIfNeeded(user.id, user.nickname);
 
     let foundItems: LockedLetterItem[] = [];
 
@@ -1309,8 +1314,6 @@ export class MemoryService {
   async fetchUserMediaMemories(): Promise<MemoryItem[]> {
     const user = this.auth.currentUser();
     if (!user) return [];
-
-    this.initDemoUserMemoriesIfNeeded(user.id, user.nickname);
 
     try {
       const { data, error } = await this.supabase.client

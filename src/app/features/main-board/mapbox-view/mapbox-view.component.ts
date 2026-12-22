@@ -273,30 +273,6 @@ export class MapboxViewComponent implements OnInit, AfterViewInit, OnDestroy {
 
       if (!error && data && data.length > 0) {
         rawPins = data as LocationPin[];
-      } else {
-        // Fallback seed pins (Brighton archive)
-        rawPins = [
-          {
-            id: 'loc-1',
-            osm_id: 1001,
-            country: 'United Kingdom',
-            city: 'Brighton',
-            district: 'Preston Park',
-            lat: 50.8409,
-            lng: -0.1472,
-            memories_count: 8
-          },
-          {
-            id: 'loc-2',
-            osm_id: 1002,
-            country: 'United Kingdom',
-            city: 'Brighton',
-            district: 'North Laine',
-            lat: 50.8267,
-            lng: -0.1388,
-            memories_count: 5
-          }
-        ];
       }
 
       // Deduplicate by district + city and ensure true global coordinates
