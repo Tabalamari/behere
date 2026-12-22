@@ -12,9 +12,14 @@ const corsHeaders = {
 type TargetType = "memory" | "comment" | "wish";
 
 interface ModerateRequest {
-  targetType: TargetType;
+  action?: "moderate" | "update-title";
+  targetType?: TargetType;
   targetId: string;
+  newTitle?: string;
 }
+
+const MIN_CAPTION_LENGTH = 3;
+const MAX_CAPTION_LENGTH = 160;
 
 interface ModerationDecision {
   approved: boolean;
@@ -378,10 +383,102 @@ serve(async (req: Request) => {
       return jsonResponse({ error: "Invalid or expired user session" }, 401);
     }
 
-    // 2. Validate payload
+    // 2. Validate payload and branch on action
     const body = (await req.json().catch(() => ({}))) as Partial<ModerateRequest>;
-    const targetType = body.targetType as TargetType;
+    const action = body.action || "moderate";
     const targetId = String(body.targetId || "").trim();
+
+    // 3. Service-role client for atomic ownership verification & moderation update
+    const adminClient = createClient(supabaseUrl, supabaseServiceKey, {
+      auth: { persistSession: false },
+    });
+
+    // 3a. Action: update-title (text-only AI safety check for photo/video captions)
+    if (action === "update-title") {
+      if (!UUID_REGEX.test(targetId)) {
+        return jsonResponse({ error: "Invalid payload: UUID targetId is required" }, 400);
+      }
+
+      const cleanTitle = typeof body.newTitle === "string" ? body.newTitle.trim() : "";
+      if (cleanTitle.length < MIN_CAPTION_LENGTH || cleanTitle.length > MAX_CAPTION_LENGTH) {
+        return jsonResponse(
+          {
+            error: `Caption must be between ${MIN_CAPTION_LENGTH} and ${MAX_CAPTION_LENGTH} characters.`,
+          },
+          400
+        );
+      }
+
+      const { data: row, error: fetchError } = await adminClient
+        .from("memories")
+        .select("id, user_id, type, title, moderation_status")
+        .eq("id", targetId)
+        .maybeSingle();
+
+      if (fetchError || !row) {
+        return jsonResponse({ error: "Memory not found" }, 404);
+      }
+
+      if (row.user_id !== user.id) {
+        return jsonResponse({ error: "Forbidden: you can only edit your own memories" }, 403);
+      }
+
+      if (row.type !== "photo" && row.type !== "video") {
+        return jsonResponse(
+          { error: "Caption editing is only supported for photo and video memories" },
+          400
+        );
+      }
+
+      if (row.moderation_status === "rejected") {
+        return jsonResponse({ error: "Rejected memories cannot be edited" }, 400);
+      }
+
+      if ((row.title || "").trim() === cleanTitle) {
+        return jsonResponse({
+          success: true,
+          approved: true,
+          unchanged: true,
+          title: cleanTitle,
+        });
+      }
+
+      // Text-only safety check (does not re-fetch or re-moderate already-checked R2 media)
+      const decision = await evaluateWithGemini({
+        targetType: "memory",
+        textContent: `Title: ${cleanTitle}`,
+      });
+
+      if (!decision.approved) {
+        return jsonResponse({
+          success: false,
+          approved: false,
+          rejected: true,
+          category: decision.category || "policy_violation",
+          reason: decision.reason || "This caption does not meet community safety guidelines.",
+        });
+      }
+
+      const { error: updateErr } = await adminClient
+        .from("memories")
+        .update({ title: cleanTitle })
+        .eq("id", targetId)
+        .eq("user_id", user.id);
+
+      if (updateErr) {
+        throw updateErr;
+      }
+
+      return jsonResponse({
+        success: true,
+        approved: true,
+        rejected: false,
+        title: cleanTitle,
+      });
+    }
+
+    // 3b. Default action: initial single-pass content moderation
+    const targetType = body.targetType as TargetType;
 
     if (!VALID_TARGET_TYPES.has(targetType) || !UUID_REGEX.test(targetId)) {
       return jsonResponse(
@@ -389,11 +486,6 @@ serve(async (req: Request) => {
         400
       );
     }
-
-    // 3. Service-role client for atomic ownership verification & moderation update
-    const adminClient = createClient(supabaseUrl, supabaseServiceKey, {
-      auth: { persistSession: false },
-    });
 
     const tableName = getTableName(targetType);
     const { data: row, error: fetchError } = await adminClient
