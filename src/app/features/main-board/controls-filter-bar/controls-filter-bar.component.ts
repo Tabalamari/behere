@@ -233,178 +233,65 @@ import { POPULAR_LOCATIONS_SEED } from '../../../core/constants/geo-data';
     <!-- CREATION MODAL DIALOG (ADD PHOTO / VIDEO / LETTER) -->
     @if (isCreateModalOpen()) {
       <div 
-        class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 animate-fadeIn"
+        class="fixed inset-0 z-50 bg-[#1E1B18]/55 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 animate-fadeIn"
         (click)="closeCreateModal()">
         <div 
-          class="bg-white rounded-3xl max-w-lg w-full p-6 space-y-4 shadow-2xl border border-[#E5DDD3] relative max-h-[92vh] overflow-y-auto"
+          class="bg-[#FFFDF9] rounded-3xl max-w-lg w-full p-5 sm:p-6 space-y-4 shadow-2xl border border-[#E6DDD2] relative max-h-[92vh] overflow-y-auto"
           (click)="$event.stopPropagation()">
           
           <!-- Header -->
-          <div class="flex items-center justify-between border-b border-[#E5DDD3] pb-3">
-            <div class="flex items-center gap-2">
-              <span class="text-xl">
-                {{ modalType() === 'photo' ? '📷' : modalType() === 'video' ? '🎥' : '✉️' }}
-              </span>
+          <div class="flex items-center justify-between border-b border-[#E6DDD2] pb-3.5">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-[#F5E6DF] text-[#B84E29] flex items-center justify-center shrink-0">
+                @if (modalType() === 'photo') {
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.85" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z" />
+                    <circle cx="12" cy="13" r="4" />
+                  </svg>
+                } @else if (modalType() === 'video') {
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.85" viewBox="0 0 24 24">
+                    <polygon points="23 7 16 12 23 17 23 7" stroke-linecap="round" stroke-linejoin="round" />
+                    <rect x="1" y="5" width="15" height="14" rx="2" ry="2" />
+                  </svg>
+                } @else {
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.85" viewBox="0 0 24 24">
+                    <rect x="2" y="4" width="20" height="16" rx="2" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M22 6l-10 7L2 6" />
+                  </svg>
+                }
+              </div>
               <div>
-                <h3 class="font-serif-display font-bold text-lg text-[#231F20]">
+                <h3 class="font-serif-display font-semibold text-lg text-[#1E1B18] leading-tight">
                   {{ modalType() === 'photo' ? 'Add Photo Memory' : modalType() === 'video' ? 'Add Video Memory' : 'Add Time-Capsule Letter' }}
                 </h3>
-                <p class="text-[11px] text-[#6E665F]">
-                  {{ modalType() === 'letter' ? 'Seal a message for the future' : 'Preserve a piece of your neighborhood' }}
+                <p class="text-[11px] text-[#6D655C] mt-0.5">
+                  {{ modalType() === 'letter' ? 'Seal a message for the future' : 'Snap with camera for instant GPS & date, or pick from device' }}
                 </p>
               </div>
             </div>
             <button 
               type="button"
               (click)="closeCreateModal()"
-              class="w-8 h-8 rounded-full bg-stone-200/80 hover:bg-stone-300 text-stone-700 flex items-center justify-center font-bold text-xs cursor-pointer">
-              ✕
+              aria-label="Close modal"
+              class="w-8 h-8 rounded-full bg-[#F3ECE2] hover:bg-[#E6DDD2] text-[#6D655C] hover:text-[#1E1B18] flex items-center justify-center transition cursor-pointer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
             </button>
           </div>
 
           <!-- Form -->
           <form [formGroup]="createForm" (ngSubmit)="submitMemory()" class="space-y-3.5">
-            <!-- Title -->
-            <div>
-              <label class="block text-xs font-semibold text-[#231F20] mb-1">
-                Title / Caption *
-              </label>
-              <input 
-                type="text" 
-                formControlName="title"
-                placeholder="e.g. Quiet evening at the neighborhood corner bakery"
-                class="w-full px-3 py-2 rounded-xl border border-[#D8CEC2] text-xs bg-[#FAF7F2] focus:bg-white focus:outline-none focus:border-[#C85A32]" />
-              @if (createForm.get('title')?.touched && createForm.get('title')?.invalid) {
-                <span class="text-[11px] text-rose-600 mt-0.5 block">Title is required (min 3 chars).</span>
-              }
-            </div>
 
-            <!-- Location Fields (Country, City, District) -->
-            <div class="space-y-2.5 p-3 sm:p-3.5 rounded-2xl bg-[#FAF7F2] border border-[#E5DDD3]">
-              <div class="flex items-center justify-between">
-                <span class="text-[11px] font-bold text-[#231F20] uppercase tracking-wider block">
-                  Location (Required) *
-                </span>
-                <span class="text-[10px] text-[#6E665F]">
-                  Mobile-friendly picker
-                </span>
-              </div>
-
-              <!-- Quick Location Chips -->
-              <div class="space-y-1">
-                <span class="text-[10px] text-[#6E665F] font-medium flex items-center gap-1">
-                  <span>⚡</span>
-                  <span>Quick select area:</span>
-                </span>
-                <div class="flex flex-wrap gap-1.5">
-                  @for (q of quickLocations; track q.label) {
-                    <button
-                      type="button"
-                      (click)="applyQuickLocation(q.country, q.city, q.district)"
-                      class="px-2.5 py-1 rounded-lg text-[11px] font-medium transition cursor-pointer active:scale-95 border"
-                      [ngClass]="isQuickLocationActive(q.country, q.city, q.district)
-                        ? 'bg-[#C85A32] text-white border-[#C85A32] shadow-xs'
-                        : 'bg-white text-[#231F20] border-[#D8CEC2] hover:bg-stone-50'">
-                      📍 {{ q.label }}
-                    </button>
-                  }
-                </div>
-              </div>
-
-              <!-- Dropdown Selectors Grid -->
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-2.5 pt-1">
-                <!-- Country -->
-                <div>
-                  <label class="block text-[10px] text-[#6E665F] font-medium mb-0.5">Country *</label>
-                  <select 
-                    formControlName="country"
-                    (change)="onModalCountryChange($event)"
-                    class="w-full px-2.5 py-2 rounded-xl border border-[#D8CEC2] text-xs bg-white text-[#231F20] focus:outline-none focus:border-[#C85A32] transition font-medium cursor-pointer shadow-2xs">
-                    @for (c of allCountries; track c) {
-                      <option [value]="c">{{ c }}</option>
-                    }
-                  </select>
-                </div>
-
-                <!-- City -->
-                <div>
-                  <label class="block text-[10px] text-[#6E665F] font-medium mb-0.5">City *</label>
-                  @if (availableModalCities().length > 0 && !isCustomCityMode()) {
-                    <select 
-                      [value]="createForm.get('city')?.value"
-                      (change)="onModalCitySelect($event)"
-                      class="w-full px-2.5 py-2 rounded-xl border border-[#D8CEC2] text-xs bg-white text-[#231F20] focus:outline-none focus:border-[#C85A32] transition font-medium cursor-pointer shadow-2xs">
-                      @for (city of availableModalCities(); track city) {
-                        <option [value]="city">{{ city }}</option>
-                      }
-                      <option value="__custom__">✏️ Other city...</option>
-                    </select>
-                  } @else {
-                    <div class="relative">
-                      <input 
-                        type="text" 
-                        formControlName="city"
-                        placeholder="e.g. Brighton or Kyiv"
-                        (input)="onModalCityInput($any($event.target).value)"
-                        class="w-full px-2.5 py-2 rounded-xl border border-[#D8CEC2] text-xs bg-white text-[#231F20] focus:outline-none focus:border-[#C85A32] transition font-medium" />
-                      @if (availableModalCities().length > 0) {
-                        <button 
-                          type="button" 
-                          (click)="isCustomCityMode.set(false)"
-                          title="Back to list"
-                          class="absolute right-1.5 top-1/2 -translate-y-1/2 text-[10px] px-1.5 py-0.5 rounded bg-stone-100 text-stone-600 hover:bg-stone-200">
-                          List
-                        </button>
-                      }
-                    </div>
-                  }
-                </div>
-
-                <!-- District -->
-                <div>
-                  <label class="block text-[10px] text-[#6E665F] font-medium mb-0.5">District *</label>
-                  @if (availableModalDistricts().length > 0 && !isCustomDistrictMode()) {
-                    <select 
-                      [value]="createForm.get('district')?.value"
-                      (change)="onModalDistrictSelect($event)"
-                      class="w-full px-2.5 py-2 rounded-xl border border-[#D8CEC2] text-xs bg-white text-[#231F20] focus:outline-none focus:border-[#C85A32] transition font-medium cursor-pointer shadow-2xs">
-                      @for (dist of availableModalDistricts(); track dist) {
-                        <option [value]="dist">📍 {{ dist }}</option>
-                      }
-                      <option value="__custom__">✏️ Other district...</option>
-                    </select>
-                  } @else {
-                    <div class="relative">
-                      <input 
-                        type="text" 
-                        formControlName="district"
-                        placeholder="e.g. Preston Park or Podil"
-                        (input)="onModalDistrictInput($any($event.target).value)"
-                        class="w-full px-2.5 py-2 rounded-xl border border-[#D8CEC2] text-xs bg-white text-[#231F20] focus:outline-none focus:border-[#C85A32] transition font-medium" />
-                      @if (availableModalDistricts().length > 0) {
-                        <button 
-                          type="button" 
-                          (click)="isCustomDistrictMode.set(false)"
-                          title="Back to list"
-                          class="absolute right-1.5 top-1/2 -translate-y-1/2 text-[10px] px-1.5 py-0.5 rounded bg-stone-100 text-stone-600 hover:bg-stone-200">
-                          List
-                        </button>
-                      }
-                    </div>
-                  }
-                </div>
-              </div>
-            </div>
-
-            <!-- MEDIA UPLOAD SECTION (FOR PHOTO & VIDEO) -->
+            <!-- MEDIA CAPTURE / UPLOAD SECTION AT TOP FOR QUICK 3-TAP PHOTO & VIDEO FLOW -->
             @if (modalType() === 'photo' || modalType() === 'video') {
               <div class="space-y-2">
                 <div class="flex items-center justify-between">
-                  <label class="block text-xs font-semibold text-[#231F20]">
-                    Media File *
+                  <label class="block text-xs font-semibold text-[#1E1B18]">
+                    {{ modalType() === 'photo' ? 'Photo *' : 'Video *' }}
                   </label>
-                  <span class="text-[10px] text-[#6E665F]">
-                    Gallery or Camera
+                  <span class="text-[10px] text-[#8A8177]">
+                    Camera auto-fills GPS &amp; date
                   </span>
                 </div>
 
@@ -414,7 +301,7 @@ import { POPULAR_LOCATIONS_SEED } from '../../../core/constants/geo-data';
                   type="file" 
                   accept="image/*" 
                   class="hidden" 
-                  (change)="onFileSelected($event)" />
+                  (change)="onFileSelected($event, 'gallery')" />
 
                 <input 
                   #photoCameraInput 
@@ -422,14 +309,14 @@ import { POPULAR_LOCATIONS_SEED } from '../../../core/constants/geo-data';
                   accept="image/*" 
                   capture="environment" 
                   class="hidden" 
-                  (change)="onFileSelected($event)" />
+                  (change)="onFileSelected($event, 'camera')" />
 
                 <input 
                   #videoGalleryInput 
                   type="file" 
                   accept="video/*" 
                   class="hidden" 
-                  (change)="onFileSelected($event)" />
+                  (change)="onFileSelected($event, 'gallery')" />
 
                 <input 
                   #videoCameraInput 
@@ -437,102 +324,136 @@ import { POPULAR_LOCATIONS_SEED } from '../../../core/constants/geo-data';
                   accept="video/*" 
                   capture="environment" 
                   class="hidden" 
-                  (change)="onFileSelected($event)" />
+                  (change)="onFileSelected($event, 'camera')" />
 
                 <!-- Selection Buttons when no file selected -->
                 @if (!selectedFile()) {
-                  <div class="grid grid-cols-2 gap-2 sm:gap-3">
-                    <!-- Option 1: Gallery / Device Files -->
+                  <div class="grid grid-cols-2 gap-2.5 sm:gap-3">
+                    <!-- Option 1 (Primary Quick Add): Live Camera Capture -->
+                    <button
+                      type="button"
+                      (click)="triggerCameraInput()"
+                      class="bh-btn-lift relative p-3.5 sm:p-4 rounded-2xl border-2 border-[#B84E29]/45 hover:border-[#B84E29] bg-[#F5E6DF]/55 hover:bg-[#F5E6DF]/80 text-center flex flex-col items-center justify-center gap-1.5 cursor-pointer group">
+                      <span class="absolute top-2 right-2 px-1.5 py-0.5 rounded-full bg-[#B84E29] text-[#FFFDF9] text-[9px] font-semibold tracking-wide uppercase">
+                        Quick
+                      </span>
+                      <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-[#FFFDF9] border border-[#E4C5B6] text-[#B84E29] shadow-2xs flex items-center justify-center group-hover:scale-105 transition-transform">
+                        @if (modalType() === 'photo') {
+                          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.85" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z" />
+                            <circle cx="12" cy="13" r="4" />
+                          </svg>
+                        } @else {
+                          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.85" viewBox="0 0 24 24">
+                            <polygon points="23 7 16 12 23 17 23 7" stroke-linecap="round" stroke-linejoin="round" />
+                            <rect x="1" y="5" width="15" height="14" rx="2" ry="2" />
+                          </svg>
+                        }
+                      </div>
+                      <div class="text-center">
+                        <strong class="text-xs font-semibold text-[#1E1B18] block">
+                          {{ modalType() === 'photo' ? 'Take Photo' : 'Record Video' }}
+                        </strong>
+                        <span class="text-[10px] text-[#8F3A1C] leading-tight block mt-0.5">
+                          Auto GPS &amp; today's date
+                        </span>
+                      </div>
+                    </button>
+
+                    <!-- Option 2: Gallery / Device Files -->
                     <button
                       type="button"
                       (click)="triggerGalleryInput()"
-                      class="p-3.5 sm:p-4 rounded-2xl border-2 border-dashed border-[#D8CEC2] hover:border-[#C85A32] bg-[#FAF7F2] hover:bg-[#F7E6DF]/30 text-center flex flex-col items-center justify-center gap-1.5 transition active:scale-95 cursor-pointer group">
-                      <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-white border border-[#E5DDD3] shadow-2xs flex items-center justify-center text-xl group-hover:scale-105 transition-transform">
-                        🖼️
+                      class="bh-btn-lift p-3.5 sm:p-4 rounded-2xl border-2 border-dashed border-[#DFD5C8] hover:border-[#B84E29]/60 bg-[#FAF6F0] hover:bg-[#F3ECE2]/70 text-center flex flex-col items-center justify-center gap-1.5 cursor-pointer group">
+                      <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-[#FFFDF9] border border-[#E6DDD2] text-[#6D655C] shadow-2xs flex items-center justify-center group-hover:scale-105 transition-transform">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5zm10.5-11.25h.008v.008h-.008V8.25zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
+                        </svg>
                       </div>
                       <div class="text-center">
-                        <strong class="text-xs font-bold text-[#231F20] block">
+                        <strong class="text-xs font-semibold text-[#1E1B18] block">
                           {{ modalType() === 'photo' ? 'Photo Gallery' : 'Video Library' }}
                         </strong>
-                        <span class="text-[10px] text-[#6E665F] leading-tight block mt-0.5">
+                        <span class="text-[10px] text-[#6D655C] leading-tight block mt-0.5">
                           Pick from device
                         </span>
                       </div>
                     </button>
-
-                    <!-- Option 2: Live Camera Capture -->
-                    <button
-                      type="button"
-                      (click)="triggerCameraInput()"
-                      class="p-3.5 sm:p-4 rounded-2xl border-2 border-dashed border-[#D8CEC2] hover:border-[#C85A32] bg-[#FAF7F2] hover:bg-[#F7E6DF]/30 text-center flex flex-col items-center justify-center gap-1.5 transition active:scale-95 cursor-pointer group">
-                      <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-white border border-[#E5DDD3] shadow-2xs flex items-center justify-center text-xl group-hover:scale-105 transition-transform">
-                        {{ modalType() === 'photo' ? '📸' : '🎬' }}
-                      </div>
-                      <div class="text-center">
-                        <strong class="text-xs font-bold text-[#231F20] block">
-                          {{ modalType() === 'photo' ? 'Take Photo' : 'Record Video' }}
-                        </strong>
-                        <span class="text-[10px] text-[#6E665F] leading-tight block mt-0.5">
-                          Open live camera
-                        </span>
-                      </div>
-                    </button>
                   </div>
-                  <p class="text-[10px] sm:text-[11px] text-center text-[#6E665F]">
+                  <p class="text-[10px] sm:text-[11px] text-center text-[#8A8177]">
                     {{ modalType() === 'photo' ? 'Photos: JPG, PNG, WebP (max 8 MB)' : 'Videos: MP4, MOV (max 60 seconds)' }}
                   </p>
                 } @else {
                   <!-- Media Preview Card -->
-                  <div class="p-3 rounded-2xl bg-[#FAF7F2] border border-[#E5DDD3] space-y-2.5">
+                  <div class="p-3 rounded-2xl bg-[#FAF6F0] border border-[#E6DDD2] space-y-2.5">
                     <div class="flex items-center gap-3">
                       @if (previewUrl()) {
                         @if (modalType() === 'photo') {
-                          <img [src]="previewUrl()" class="w-14 h-14 sm:w-16 sm:h-16 object-cover rounded-xl border border-white shadow-2xs shrink-0" alt="Preview" />
+                          <img [src]="previewUrl()" class="w-14 h-14 sm:w-16 sm:h-16 object-cover rounded-xl border border-[#FFFDF9] shadow-2xs shrink-0" alt="Preview" />
                         } @else {
-                          <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-xl bg-stone-900 text-white flex items-center justify-center text-2xl shrink-0">
-                            ▶️
+                          <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-xl bg-[#1E1B18] text-[#FFFDF9] flex items-center justify-center shrink-0">
+                            <svg class="w-6 h-6 ml-0.5" fill="currentColor" viewBox="0 0 24 24">
+                              <path d="M8 5v14l11-7z"/>
+                            </svg>
                           </div>
                         }
                       }
                       <div class="flex-1 min-w-0 text-xs">
-                        <strong class="text-[#231F20] font-semibold block truncate text-[11px] sm:text-xs">
-                          {{ selectedFile()?.name }}
-                        </strong>
-                        <span class="text-[#6E665F] text-[10px] sm:text-[11px] block mt-0.5">
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                          <strong class="text-[#1E1B18] font-semibold truncate text-[11px] sm:text-xs max-w-[180px]">
+                            {{ selectedFile()?.name }}
+                          </strong>
+                          @if (captureSource() === 'camera') {
+                            <span class="px-2 py-0.5 rounded-full bg-[#F5E6DF] text-[#9E3F1E] text-[9px] font-semibold uppercase tracking-wide">
+                              Quick Capture
+                            </span>
+                          }
+                        </div>
+                        <span class="text-[#6D655C] text-[10px] sm:text-[11px] block mt-0.5">
                           {{ (selectedFile()!.size / (1024 * 1024)).toFixed(2) }} MB
                         </span>
-                        <span class="text-emerald-700 font-semibold text-[10px] flex items-center gap-1 mt-0.5">
-                          <span>✓</span> File ready for canvas
+                        <span class="text-[#23534D] font-semibold text-[10px] flex items-center gap-1 mt-0.5">
+                          <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                          </svg>
+                          <span>Ready to save to canvas</span>
                         </span>
                       </div>
                     </div>
 
                     <!-- Change / Retake Action Row -->
-                    <div class="flex items-center gap-1.5 pt-1 border-t border-[#E5DDD3]">
-                      <button
-                        type="button"
-                        (click)="triggerGalleryInput()"
-                        class="px-2.5 py-1 rounded-lg bg-white hover:bg-stone-100 text-[#231F20] border border-[#D8CEC2] text-[10px] sm:text-[11px] font-semibold flex items-center gap-1 transition active:scale-95 cursor-pointer">
-                        <span>🖼️</span> Gallery
-                      </button>
+                    <div class="flex items-center gap-1.5 pt-2 border-t border-[#E6DDD2]">
                       <button
                         type="button"
                         (click)="triggerCameraInput()"
-                        class="px-2.5 py-1 rounded-lg bg-white hover:bg-stone-100 text-[#231F20] border border-[#D8CEC2] text-[10px] sm:text-[11px] font-semibold flex items-center gap-1 transition active:scale-95 cursor-pointer">
-                        <span>📸</span> Camera
+                        class="px-2.5 py-1 rounded-full bg-[#FFFDF9] hover:bg-[#F5E6DF] text-[#1E1B18] hover:text-[#B84E29] border border-[#DFD5C8] text-[10px] sm:text-[11px] font-medium flex items-center gap-1 transition cursor-pointer">
+                        <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z" />
+                          <circle cx="12" cy="13" r="4" />
+                        </svg>
+                        <span>Retake</span>
+                      </button>
+                      <button
+                        type="button"
+                        (click)="triggerGalleryInput()"
+                        class="px-2.5 py-1 rounded-full bg-[#FFFDF9] hover:bg-[#F3ECE2] text-[#1E1B18] border border-[#DFD5C8] text-[10px] sm:text-[11px] font-medium flex items-center gap-1 transition cursor-pointer">
+                        <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909" />
+                        </svg>
+                        <span>Gallery</span>
                       </button>
                       <button
                         type="button"
                         (click)="clearSelectedFile()"
-                        class="ml-auto px-2 py-1 rounded-lg text-rose-600 hover:bg-rose-50 text-[10px] sm:text-[11px] font-semibold transition active:scale-95 cursor-pointer">
-                        ✕ Remove
+                        class="ml-auto px-2.5 py-1 rounded-full text-rose-700 hover:bg-rose-50 text-[10px] sm:text-[11px] font-medium transition cursor-pointer">
+                        Remove
                       </button>
                     </div>
                   </div>
                 }
 
                 @if (fileValidationError()) {
-                  <p class="text-xs text-rose-600 bg-rose-50 p-2 rounded-xl border border-rose-200">
+                  <p class="text-xs text-rose-700 bg-rose-50 p-2.5 rounded-xl border border-rose-200">
                     {{ fileValidationError() }}
                   </p>
                 }
@@ -540,13 +461,13 @@ import { POPULAR_LOCATIONS_SEED } from '../../../core/constants/geo-data';
                 <!-- Upload Progress Bar -->
                 @if (uploadService.uploadState().isUploading) {
                   <div class="space-y-1">
-                    <div class="flex justify-between text-[11px] text-[#6E665F]">
+                    <div class="flex justify-between text-[11px] text-[#6D655C]">
                       <span class="capitalize">{{ uploadService.uploadState().status }}...</span>
-                      <span>{{ uploadService.uploadState().percentage }}%</span>
+                      <span class="font-mono tabular-nums">{{ uploadService.uploadState().percentage }}%</span>
                     </div>
-                    <div class="w-full h-2 rounded-full bg-stone-200 overflow-hidden">
+                    <div class="w-full h-2 rounded-full bg-[#E6DDD2] overflow-hidden">
                       <div 
-                        class="h-full bg-[#C85A32] transition-all duration-200"
+                        class="h-full bg-[#B84E29] transition-all duration-200"
                         [style.width.%]="uploadService.uploadState().percentage">
                       </div>
                     </div>
@@ -555,15 +476,188 @@ import { POPULAR_LOCATIONS_SEED } from '../../../core/constants/geo-data';
               </div>
             }
 
+            <!-- Title -->
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <label class="block text-xs font-semibold text-[#1E1B18]">
+                  Title / Caption *
+                </label>
+                @if (isAutoGeneratedTitle()) {
+                  <span class="text-[10px] text-[#23534D] font-medium">
+                    Auto-filled · editable
+                  </span>
+                }
+              </div>
+              <input 
+                type="text" 
+                formControlName="title"
+                (input)="onTitleManualInput()"
+                placeholder="e.g. Quiet evening at the neighborhood corner bakery"
+                class="w-full px-3 py-2 rounded-xl border border-[#DFD5C8] text-xs bg-[#FAF6F0] focus:bg-[#FFFDF9] focus:outline-none focus:border-[#B84E29] focus:ring-2 focus:ring-[#B84E29]/15 transition" />
+              @if (createForm.get('title')?.touched && createForm.get('title')?.invalid) {
+                <span class="text-[11px] text-rose-600 mt-0.5 block">Title is required (min 3 chars).</span>
+              }
+            </div>
+
+            <!-- Location Fields (Country, City, District) -->
+            <div class="space-y-2.5 p-3.5 rounded-2xl bg-[#FAF6F0] border border-[#E6DDD2]">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <span class="text-[11px] font-semibold text-[#1E1B18] uppercase tracking-[0.1em] block">
+                  Location *
+                </span>
+                <button
+                  type="button"
+                  (click)="autoDetectLocationForCapture(selectedFile())"
+                  [disabled]="isDetectingLocation()"
+                  class="px-2.5 py-1 rounded-full bg-[#FFFDF9] hover:bg-[#F5E6DF] border border-[#DFD5C8] hover:border-[#B84E29]/40 text-[10px] font-medium text-[#1E1B18] hover:text-[#B84E29] transition flex items-center gap-1 cursor-pointer disabled:opacity-60">
+                  @if (isDetectingLocation()) {
+                    <span class="w-2.5 h-2.5 border-2 border-[#B84E29] border-t-transparent rounded-full animate-spin"></span>
+                    <span>Detecting GPS...</span>
+                  } @else {
+                    <svg class="w-3 h-3 text-[#B84E29]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M12 21s-6-5.686-6-10a6 6 0 1112 0c0 4.314-6 10-6 10z" />
+                      <circle cx="12" cy="11" r="2" fill="currentColor" />
+                    </svg>
+                    <span>Detect via GPS</span>
+                  }
+                </button>
+              </div>
+
+              <!-- Live GPS Status Banner -->
+              @if (isDetectingLocation()) {
+                <div class="flex items-center gap-2 px-3 py-2 rounded-xl bg-[#F5E6DF]/70 border border-[#B84E29]/20 text-[#8F3A1C] text-[11px] font-medium">
+                  <span class="w-3 h-3 border-2 border-[#B84E29] border-t-transparent rounded-full animate-spin shrink-0"></span>
+                  <span>Detecting neighbourhood from your geolocation...</span>
+                </div>
+              } @else if (detectedLocationSummary()) {
+                <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#E7F0EE] border border-[#23534D]/20 text-[#23534D] text-[11px] font-medium">
+                  <span class="flex items-center gap-1.5 min-w-0">
+                    <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                    </svg>
+                    <span class="truncate">Location detected: <strong>{{ detectedLocationSummary() }}</strong></span>
+                  </span>
+                </div>
+              } @else if (geoDetectionError()) {
+                <div class="px-3 py-2 rounded-xl bg-amber-50/90 border border-amber-200/90 text-amber-900 text-[11px] leading-snug">
+                  {{ geoDetectionError() }}
+                </div>
+              }
+
+              <!-- Quick Location Chips -->
+              <div class="space-y-1">
+                <span class="text-[10px] text-[#6D655C] font-medium block">
+                  Quick select area:
+                </span>
+                <div class="flex flex-wrap gap-1.5">
+                  @for (q of quickLocations; track q.label) {
+                    <button
+                      type="button"
+                      (click)="applyQuickLocation(q.country, q.city, q.district)"
+                      class="px-2.5 py-1 rounded-full text-[11px] font-medium transition cursor-pointer border"
+                      [ngClass]="isQuickLocationActive(q.country, q.city, q.district)
+                        ? 'bg-[#B84E29] text-[#FFFDF9] border-[#B84E29] shadow-xs'
+                        : 'bg-[#FFFDF9] text-[#1E1B18] border-[#DFD5C8] hover:border-[#B84E29]/50'">
+                      {{ q.label }}
+                    </button>
+                  }
+                </div>
+              </div>
+
+              <!-- Dropdown Selectors Grid -->
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-2.5 pt-1">
+                <!-- Country -->
+                <div>
+                  <label class="block text-[10px] text-[#6D655C] font-medium mb-0.5">Country *</label>
+                  <select 
+                    formControlName="country"
+                    (change)="onModalCountryChange($event)"
+                    class="w-full px-2.5 py-2 rounded-xl border border-[#DFD5C8] text-xs bg-[#FFFDF9] text-[#1E1B18] focus:outline-none focus:border-[#B84E29] transition font-medium cursor-pointer shadow-2xs">
+                    @for (c of modalCountries(); track c) {
+                      <option [value]="c">{{ c }}</option>
+                    }
+                  </select>
+                </div>
+
+                <!-- City -->
+                <div>
+                  <label class="block text-[10px] text-[#6D655C] font-medium mb-0.5">City *</label>
+                  @if (availableModalCities().length > 0 && !isCustomCityMode()) {
+                    <select 
+                      [value]="createForm.get('city')?.value"
+                      (change)="onModalCitySelect($event)"
+                      class="w-full px-2.5 py-2 rounded-xl border border-[#DFD5C8] text-xs bg-[#FFFDF9] text-[#1E1B18] focus:outline-none focus:border-[#B84E29] transition font-medium cursor-pointer shadow-2xs">
+                      @for (city of availableModalCities(); track city) {
+                        <option [value]="city">{{ city }}</option>
+                      }
+                      <option value="__custom__">Other city...</option>
+                    </select>
+                  } @else {
+                    <div class="relative">
+                      <input 
+                        type="text" 
+                        formControlName="city"
+                        placeholder="e.g. Brighton or Kyiv"
+                        (input)="onModalCityInput($any($event.target).value)"
+                        class="w-full px-2.5 py-2 rounded-xl border border-[#DFD5C8] text-xs bg-[#FFFDF9] text-[#1E1B18] focus:outline-none focus:border-[#B84E29] transition font-medium" />
+                      @if (availableModalCities().length > 0) {
+                        <button 
+                          type="button" 
+                          (click)="isCustomCityMode.set(false)"
+                          title="Back to list"
+                          class="absolute right-1.5 top-1/2 -translate-y-1/2 text-[10px] px-1.5 py-0.5 rounded bg-[#F3ECE2] text-[#6D655C] hover:bg-[#E6DDD2]">
+                          List
+                        </button>
+                      }
+                    </div>
+                  }
+                </div>
+
+                <!-- District -->
+                <div>
+                  <label class="block text-[10px] text-[#6D655C] font-medium mb-0.5">Neighbourhood *</label>
+                  @if (availableModalDistricts().length > 0 && !isCustomDistrictMode()) {
+                    <select 
+                      [value]="createForm.get('district')?.value"
+                      (change)="onModalDistrictSelect($event)"
+                      class="w-full px-2.5 py-2 rounded-xl border border-[#DFD5C8] text-xs bg-[#FFFDF9] text-[#1E1B18] focus:outline-none focus:border-[#B84E29] transition font-medium cursor-pointer shadow-2xs">
+                      @for (dist of availableModalDistricts(); track dist) {
+                        <option [value]="dist">{{ dist }}</option>
+                      }
+                      <option value="__custom__">Other neighbourhood...</option>
+                    </select>
+                  } @else {
+                    <div class="relative">
+                      <input 
+                        type="text" 
+                        formControlName="district"
+                        placeholder="e.g. Preston Park or Podil"
+                        (input)="onModalDistrictInput($any($event.target).value)"
+                        class="w-full px-2.5 py-2 rounded-xl border border-[#DFD5C8] text-xs bg-[#FFFDF9] text-[#1E1B18] focus:outline-none focus:border-[#B84E29] transition font-medium" />
+                      @if (availableModalDistricts().length > 0) {
+                        <button 
+                          type="button" 
+                          (click)="isCustomDistrictMode.set(false)"
+                          title="Back to list"
+                          class="absolute right-1.5 top-1/2 -translate-y-1/2 text-[10px] px-1.5 py-0.5 rounded bg-[#F3ECE2] text-[#6D655C] hover:bg-[#E6DDD2]">
+                          List
+                        </button>
+                      }
+                    </div>
+                  }
+                </div>
+              </div>
+            </div>
+
             <!-- TIME-CAPSULE LETTER SECTION -->
             @if (modalType() === 'letter') {
               <div class="space-y-3">
                 <div>
                   <div class="flex justify-between text-xs mb-1">
-                    <label class="font-semibold text-[#231F20]">
+                    <label class="font-semibold text-[#1E1B18]">
                       Time-Capsule Letter Text *
                     </label>
-                    <span class="text-[11px] text-[#6E665F]">
+                    <span class="text-[11px] text-[#8A8177] font-mono tabular-nums">
                       {{ letterCharCount() }} / 2500
                     </span>
                   </div>
@@ -572,28 +666,28 @@ import { POPULAR_LOCATIONS_SEED } from '../../../core/constants/geo-data';
                     maxlength="2500" 
                     rows="6" 
                     placeholder="Write a message to be cryptographically sealed until future opening date..."
-                    class="w-full p-3 rounded-xl border border-[#D8CEC2] text-xs bg-[#FAF7F2] focus:bg-white focus:outline-none focus:border-[#231F20] resize-y leading-relaxed">
+                    class="w-full p-3 rounded-2xl border border-[#DFD5C8] text-xs bg-[#FAF6F0] focus:bg-[#FFFDF9] focus:outline-none focus:border-[#1E1B18] resize-y leading-relaxed transition">
                   </textarea>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   <div>
-                    <label class="block text-[11px] font-semibold text-[#231F20] mb-1">
+                    <label class="block text-[11px] font-semibold text-[#1E1B18] mb-1">
                       Unlock Date *
                     </label>
                     <input 
                       type="datetime-local" 
                       formControlName="unlockDate"
-                      class="w-full px-2.5 py-1.5 rounded-xl border border-[#D8CEC2] text-xs bg-[#FAF7F2] focus:outline-none" />
+                      class="w-full px-2.5 py-1.5 rounded-xl border border-[#DFD5C8] text-xs bg-[#FAF6F0] focus:bg-[#FFFDF9] focus:outline-none focus:border-[#B84E29]" />
                   </div>
 
                   <div>
-                    <label class="block text-[11px] font-semibold text-[#231F20] mb-1">
+                    <label class="block text-[11px] font-semibold text-[#1E1B18] mb-1">
                       Visibility *
                     </label>
                     <select 
                       formControlName="visibility"
-                      class="w-full px-2.5 py-1.5 rounded-xl border border-[#D8CEC2] text-xs bg-[#FAF7F2] focus:outline-none">
+                      class="w-full px-2.5 py-1.5 rounded-xl border border-[#DFD5C8] text-xs bg-[#FAF6F0] focus:bg-[#FFFDF9] focus:outline-none focus:border-[#B84E29]">
                       <option value="public">Public (Canvas once unlocked)</option>
                       <option value="private">Private ("For Myself" in Cabinet)</option>
                     </select>
@@ -602,31 +696,42 @@ import { POPULAR_LOCATIONS_SEED } from '../../../core/constants/geo-data';
               </div>
             }
 
-            <!-- OPTIONAL ORIGINAL DATE FOR VINTAGE / PAST PHOTOS, VIDEOS & MEMORIES -->
-            <div class="p-3 rounded-2xl bg-[#FAF7F2] border border-[#E5DDD3] space-y-1.5">
+            <!-- CAPTURE DATE (AUTO-SET TO TODAY ON LIVE CAMERA CAPTURE; OPTIONAL FOR GALLERY/LETTERS) -->
+            <div class="p-3.5 rounded-2xl bg-[#FAF6F0] border border-[#E6DDD2] space-y-1.5">
               <div class="flex items-center justify-between">
-                <label class="text-xs font-semibold text-[#231F20] flex items-center gap-1.5">
-                  <span>🗓️</span>
-                  <span>Captured in the past?</span>
+                <label class="text-xs font-semibold text-[#1E1B18] flex items-center gap-1.5">
+                  <svg class="w-3.5 h-3.5 text-[#6D655C]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                    <rect x="3" y="4" width="18" height="18" rx="2" />
+                    <path stroke-linecap="round" d="M16 2v4M8 2v4M3 10h18" />
+                  </svg>
+                  <span>{{ captureSource() === 'camera' ? 'Capture Date' : 'Captured in the past?' }}</span>
                 </label>
-                <span class="text-[10px] text-[#6E665F] uppercase font-semibold">Optional</span>
+                @if (captureSource() === 'camera' && createForm.get('capturedAt')?.value) {
+                  <span class="px-2 py-0.5 rounded-full bg-[#E7F0EE] text-[#23534D] text-[10px] font-medium">
+                    Auto-set · Today
+                  </span>
+                } @else {
+                  <span class="text-[10px] text-[#8A8177] uppercase font-semibold">Optional</span>
+                }
               </div>
-              <p class="text-[11px] text-[#6E665F] leading-snug">
-                Was this photo or memory captured in the past? Add the original date to preserve its history.
-              </p>
+              @if (captureSource() !== 'camera') {
+                <p class="text-[11px] text-[#6D655C] leading-snug">
+                  Was this photo or memory captured in the past? Add the original date to preserve its history.
+                </p>
+              }
               <input 
                 type="date" 
                 formControlName="capturedAt"
                 [max]="todayDate"
-                class="w-full px-2.5 py-1.5 rounded-xl border border-[#D8CEC2] text-xs bg-white focus:outline-none focus:border-[#C85A32]" />
+                class="w-full px-2.5 py-1.5 rounded-xl border border-[#DFD5C8] text-xs bg-[#FFFDF9] focus:outline-none focus:border-[#B84E29]" />
             </div>
 
             @if (isCheckingSafety()) {
-              <div class="flex items-center gap-2.5 p-3 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-medium">
-                <span class="w-4 h-4 border-2 border-amber-700 border-t-transparent rounded-full animate-spin shrink-0"></span>
+              <div class="flex items-center gap-2.5 p-3 rounded-2xl bg-[#F5E6DF]/70 border border-[#B84E29]/20 text-[#8F3A1C] text-xs font-medium">
+                <span class="w-4 h-4 border-2 border-[#B84E29] border-t-transparent rounded-full animate-spin shrink-0"></span>
                 <div>
                   <strong class="block">Checking content safety...</strong>
-                  <span class="text-[11px] text-amber-800">Running automated verification before publishing to the board.</span>
+                  <span class="text-[11px] text-[#7D361B]">Running automated verification before publishing to the board.</span>
                 </div>
               </div>
             }
@@ -634,7 +739,9 @@ import { POPULAR_LOCATIONS_SEED } from '../../../core/constants/geo-data';
             @if (rejectedMemory(); as rejected) {
               <div class="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 space-y-2">
                 <div class="flex items-start gap-2">
-                  <span class="text-base shrink-0">🛡️</span>
+                  <svg class="w-4 h-4 text-rose-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
+                  </svg>
                   <div class="space-y-0.5">
                     <strong class="text-xs font-bold text-rose-900 block">Content could not be published</strong>
                     <p class="text-xs text-rose-700 leading-relaxed">
@@ -647,7 +754,7 @@ import { POPULAR_LOCATIONS_SEED } from '../../../core/constants/geo-data';
                     type="button"
                     (click)="dismissRejectedMemory()"
                     [disabled]="isDismissingRejected()"
-                    class="px-3 py-1.5 rounded-lg bg-white border border-rose-200 text-rose-700 hover:bg-rose-100 text-[11px] font-semibold transition cursor-pointer disabled:opacity-50">
+                    class="px-3 py-1.5 rounded-full bg-white border border-rose-200 text-rose-700 hover:bg-rose-100 text-[11px] font-semibold transition cursor-pointer disabled:opacity-50">
                     {{ isDismissingRejected() ? 'Removing...' : 'Dismiss & remove' }}
                   </button>
                 </div>
@@ -659,20 +766,20 @@ import { POPULAR_LOCATIONS_SEED } from '../../../core/constants/geo-data';
             }
 
             <!-- Submit Button -->
-            <div class="pt-2 flex gap-2">
+            <div class="pt-2 flex gap-2.5">
               <button 
                 type="button"
                 (click)="closeCreateModal()"
                 [disabled]="isSubmitting()"
-                class="flex-1 py-3 rounded-xl border border-[#D8CEC2] text-xs font-semibold text-[#6E665F] hover:bg-stone-100 active:scale-95 transition cursor-pointer disabled:opacity-50">
+                class="flex-1 py-3 rounded-full border border-[#DFD5C8] text-xs font-medium text-[#6D655C] hover:bg-[#F3ECE2] hover:text-[#1E1B18] transition cursor-pointer disabled:opacity-50">
                 Cancel
               </button>
 
               <button 
                 type="submit"
-                [disabled]="isSubmitting() || (modalType() !== 'letter' && !selectedFile()) || createForm.invalid"
-                class="flex-1 py-3 rounded-xl bg-[#C85A32] hover:bg-[#B24D28] active:scale-95 text-white font-bold text-xs shadow-xs transition cursor-pointer disabled:opacity-50">
-                {{ isCheckingSafety() ? 'Checking content safety...' : isSubmitting() ? 'Saving...' : 'Save to Canvas' }}
+                [disabled]="isSubmitting() || isDetectingLocation() || (modalType() !== 'letter' && !selectedFile()) || createForm.invalid"
+                class="bh-btn-lift flex-1 py-3 rounded-full bg-[#B84E29] hover:bg-[#9E3F1E] text-[#FFFDF9] font-semibold text-xs shadow-sm cursor-pointer disabled:opacity-50">
+                {{ isDetectingLocation() ? 'Detecting location...' : isCheckingSafety() ? 'Checking content safety...' : isSubmitting() ? 'Saving...' : 'Save to Canvas' }}
               </button>
             </div>
           </form>
@@ -709,6 +816,15 @@ export class ControlsFilterBarComponent {
 
   readonly isCustomCityMode = signal<boolean>(false);
   readonly isCustomDistrictMode = signal<boolean>(false);
+  readonly extraDetectedCountry = signal<string | null>(null);
+
+  readonly modalCountries = computed(() => {
+    const extra = this.extraDetectedCountry();
+    if (extra && !this.allCountries.includes(extra)) {
+      return [extra, ...this.allCountries];
+    }
+    return this.allCountries;
+  });
 
   readonly availableModalCities = computed(() => {
     const country = this.createForm.get('country')?.value || '';
@@ -735,6 +851,13 @@ export class ControlsFilterBarComponent {
   readonly modalType = signal<MemoryType>('photo');
   readonly selectedFile = signal<File | null>(null);
   readonly previewUrl = signal<string | null>(null);
+  readonly captureSource = signal<'camera' | 'gallery' | null>(null);
+  readonly isDetectingLocation = signal<boolean>(false);
+  readonly detectedLocationSummary = signal<string | null>(null);
+  readonly geoDetectionError = signal<string | null>(null);
+  readonly detectedCoords = signal<{ lat: number; lng: number } | null>(null);
+  readonly isAutoGeneratedTitle = signal<boolean>(false);
+  private geoDetectSeq = 0;
   readonly fileValidationError = signal<string | null>(null);
   readonly formGeneralError = signal<string | null>(null);
   readonly isSubmitting = signal<boolean>(false);
@@ -742,7 +865,7 @@ export class ControlsFilterBarComponent {
   readonly rejectedMemory = signal<MemoryItem | null>(null);
   readonly isDismissingRejected = signal<boolean>(false);
   readonly moderationToast = signal<{ type: 'approved' | 'pending'; message: string } | null>(null);
-  readonly todayDate = new Date().toISOString().slice(0, 10);
+  readonly todayDate = this.getLocalTodayDate();
 
   createForm = this.fb.group({
     title: ['', [Validators.required, Validators.minLength(3)]],
@@ -771,6 +894,27 @@ export class ControlsFilterBarComponent {
         });
       }
     });
+  }
+
+  getLocalTodayDate(): string {
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, '0');
+    const d = String(now.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }
+
+  private buildQuickCaption(district?: string | null): string {
+    const cleanDistrict = (district || '').trim();
+    const isVideo = this.modalType() === 'video';
+    if (cleanDistrict) {
+      return isVideo ? `Video in ${cleanDistrict}` : `Moment in ${cleanDistrict}`;
+    }
+    return isVideo ? 'Quick video moment' : 'Quick photo moment';
+  }
+
+  onTitleManualInput(): void {
+    this.isAutoGeneratedTitle.set(false);
   }
 
   letterCharCount(): number {
@@ -950,10 +1094,20 @@ export class ControlsFilterBarComponent {
   }
 
   // --- MODAL LOCATION HELPERS ---
+  private clearDetectedGeoMetadata(): void {
+    this.detectedCoords.set(null);
+    this.detectedLocationSummary.set(null);
+    this.geoDetectionError.set(null);
+  }
+
   applyQuickLocation(country: string, city: string, district: string): void {
+    this.clearDetectedGeoMetadata();
     this.isCustomCityMode.set(false);
     this.isCustomDistrictMode.set(false);
     this.createForm.patchValue({ country, city, district });
+    if (this.isAutoGeneratedTitle()) {
+      this.createForm.patchValue({ title: this.buildQuickCaption(district) });
+    }
   }
 
   isQuickLocationActive(country: string, city: string, district: string): boolean {
@@ -962,6 +1116,7 @@ export class ControlsFilterBarComponent {
   }
 
   onModalCountryChange(event: Event): void {
+    this.clearDetectedGeoMetadata();
     const country = (event.target as HTMLSelectElement).value;
     this.createForm.patchValue({ country });
     const cities = this.popularLocationsSeed[country] ? Object.keys(this.popularLocationsSeed[country]) : [];
@@ -980,6 +1135,7 @@ export class ControlsFilterBarComponent {
   }
 
   onModalCitySelect(event: Event): void {
+    this.clearDetectedGeoMetadata();
     const val = (event.target as HTMLSelectElement).value;
     if (val === '__custom__') {
       this.isCustomCityMode.set(true);
@@ -1001,6 +1157,7 @@ export class ControlsFilterBarComponent {
   }
 
   onModalDistrictSelect(event: Event): void {
+    this.clearDetectedGeoMetadata();
     const val = (event.target as HTMLSelectElement).value;
     if (val === '__custom__') {
       this.isCustomDistrictMode.set(true);
@@ -1009,14 +1166,87 @@ export class ControlsFilterBarComponent {
     }
     this.isCustomDistrictMode.set(false);
     this.createForm.patchValue({ district: val });
+    if (this.isAutoGeneratedTitle()) {
+      this.createForm.patchValue({ title: this.buildQuickCaption(val) });
+    }
   }
 
   onModalCityInput(val: string): void {
+    this.clearDetectedGeoMetadata();
     this.createForm.patchValue({ city: val });
   }
 
   onModalDistrictInput(val: string): void {
+    this.clearDetectedGeoMetadata();
     this.createForm.patchValue({ district: val });
+    if (this.isAutoGeneratedTitle() && val.trim().length > 0) {
+      this.createForm.patchValue({ title: this.buildQuickCaption(val) });
+    }
+  }
+
+  async autoDetectLocationForCapture(file?: File | null): Promise<void> {
+    const seq = ++this.geoDetectSeq;
+    this.isDetectingLocation.set(true);
+    this.geoDetectionError.set(null);
+    this.detectedLocationSummary.set(null);
+
+    try {
+      const res = await this.geoService.detectCurrentLocation(file);
+      if (seq !== this.geoDetectSeq || !this.isCreateModalOpen()) {
+        return;
+      }
+
+      if (!res.location) {
+        this.geoDetectionError.set(
+          res.error || 'Could not detect location automatically — please confirm below.'
+        );
+        return;
+      }
+
+      const loc = res.location;
+
+      // Ensure country exists in the modal country selector
+      if (!this.allCountries.includes(loc.country)) {
+        this.extraDetectedCountry.set(loc.country);
+      }
+
+      // Match seed city/district case-insensitively if available, otherwise switch to custom input cleanly
+      const seedCities = this.popularLocationsSeed[loc.country]
+        ? Object.keys(this.popularLocationsSeed[loc.country])
+        : [];
+      const matchedSeedCity = seedCities.find((c) => c.toLowerCase() === loc.city.toLowerCase());
+      const resolvedCity = matchedSeedCity || loc.city;
+
+      const seedDistricts = matchedSeedCity
+        ? this.popularLocationsSeed[loc.country][matchedSeedCity] || []
+        : [];
+      const matchedSeedDistrict = seedDistricts.find(
+        (d) => d.toLowerCase() === loc.district.toLowerCase()
+      );
+      const resolvedDistrict = matchedSeedDistrict || loc.district;
+
+      this.isCustomCityMode.set(!matchedSeedCity);
+      this.isCustomDistrictMode.set(!matchedSeedDistrict);
+
+      this.createForm.patchValue({
+        country: loc.country,
+        city: resolvedCity,
+        district: resolvedDistrict
+      });
+
+      this.detectedCoords.set({ lat: loc.lat, lng: loc.lng });
+      this.detectedLocationSummary.set(`${resolvedDistrict}, ${resolvedCity}`);
+
+      // Update auto-generated caption with detected neighbourhood if user hasn't typed their own title
+      if (this.isAutoGeneratedTitle() || !this.createForm.get('title')?.value?.trim()) {
+        this.createForm.patchValue({ title: this.buildQuickCaption(resolvedDistrict) });
+        this.isAutoGeneratedTitle.set(true);
+      }
+    } finally {
+      if (seq === this.geoDetectSeq) {
+        this.isDetectingLocation.set(false);
+      }
+    }
   }
 
   // --- CREATION MODAL HANDLERS ---
@@ -1034,6 +1264,14 @@ export class ControlsFilterBarComponent {
     this.modalType.set(type);
     this.selectedFile.set(null);
     this.previewUrl.set(null);
+    this.captureSource.set(null);
+    this.isDetectingLocation.set(false);
+    this.detectedLocationSummary.set(null);
+    this.geoDetectionError.set(null);
+    this.detectedCoords.set(null);
+    this.isAutoGeneratedTitle.set(false);
+    this.extraDetectedCountry.set(null);
+    this.geoDetectSeq++;
     this.fileValidationError.set(null);
     this.formGeneralError.set(null);
     this.rejectedMemory.set(null);
@@ -1068,6 +1306,13 @@ export class ControlsFilterBarComponent {
     this.isCreateModalOpen.set(false);
     this.selectedFile.set(null);
     this.previewUrl.set(null);
+    this.captureSource.set(null);
+    this.isDetectingLocation.set(false);
+    this.detectedLocationSummary.set(null);
+    this.geoDetectionError.set(null);
+    this.detectedCoords.set(null);
+    this.isAutoGeneratedTitle.set(false);
+    this.geoDetectSeq++;
     this.fileValidationError.set(null);
     this.formGeneralError.set(null);
     this.rejectedMemory.set(null);
@@ -1082,6 +1327,16 @@ export class ControlsFilterBarComponent {
   clearSelectedFile(): void {
     this.selectedFile.set(null);
     this.previewUrl.set(null);
+    this.captureSource.set(null);
+    this.isDetectingLocation.set(false);
+    this.detectedLocationSummary.set(null);
+    this.geoDetectionError.set(null);
+    this.detectedCoords.set(null);
+    this.geoDetectSeq++;
+    if (this.isAutoGeneratedTitle()) {
+      this.createForm.patchValue({ title: '' });
+      this.isAutoGeneratedTitle.set(false);
+    }
     this.fileValidationError.set(null);
     this.uploadService.resetState();
     if (this.photoGalleryInputRef) this.photoGalleryInputRef.nativeElement.value = '';
@@ -1106,7 +1361,7 @@ export class ControlsFilterBarComponent {
     }
   }
 
-  async onFileSelected(event: Event): Promise<void> {
+  async onFileSelected(event: Event, source: 'camera' | 'gallery' = 'gallery'): Promise<void> {
     const input = event.target as HTMLInputElement;
     if (!input.files || input.files.length === 0) return;
 
@@ -1122,9 +1377,30 @@ export class ControlsFilterBarComponent {
 
       this.selectedFile.set(file);
       this.previewUrl.set(URL.createObjectURL(file));
+      this.captureSource.set(source);
+
+      if (source === 'camera') {
+        // Quick Add flow: auto-fill today's date, editable caption, and auto-detect GPS location
+        this.createForm.patchValue({ capturedAt: this.getLocalTodayDate() });
+        const currentTitle = (this.createForm.get('title')?.value || '').trim();
+        if (!currentTitle || this.isAutoGeneratedTitle()) {
+          this.createForm.patchValue({
+            title: this.buildQuickCaption(this.createForm.get('district')?.value)
+          });
+          this.isAutoGeneratedTitle.set(true);
+        }
+        void this.autoDetectLocationForCapture(file);
+      } else {
+        this.clearDetectedGeoMetadata();
+        if (this.isAutoGeneratedTitle()) {
+          this.createForm.patchValue({ title: '' });
+          this.isAutoGeneratedTitle.set(false);
+        }
+      }
     } catch (err: unknown) {
       this.selectedFile.set(null);
       this.previewUrl.set(null);
+      this.captureSource.set(null);
       this.fileValidationError.set((err as Error).message || 'Invalid file');
     } finally {
       input.value = '';
@@ -1180,20 +1456,25 @@ export class ControlsFilterBarComponent {
         mediaUrl = uploadRes.publicUrl;
       }
 
-      // 2. Resolve true global coordinates for this district & city
-      const targetCountry = formVals.country || 'United Kingdom';
-      const targetCity = formVals.city || 'Brighton';
-      const targetDistrict = formVals.district || 'Preston Park';
+      // 2. Resolve true global coordinates (preferring exact GPS coordinates from Quick Add capture)
+      const targetCountry = (formVals.country || 'United Kingdom').trim();
+      const targetCity = (formVals.city || 'Brighton').trim();
+      const targetDistrict = (formVals.district || 'Preston Park').trim();
 
-      const coords = await this.geoService.resolveCoordinates(
-        targetCountry,
-        targetCity,
-        targetDistrict
-      );
+      const coords =
+        this.detectedCoords() ??
+        (await this.geoService.resolveCoordinates(targetCountry, targetCity, targetDistrict));
+
+      const selected = this.boardState.selectedLocation();
+      const matchesSelected =
+        Boolean(selected) &&
+        selected!.country.trim().toLowerCase() === targetCountry.toLowerCase() &&
+        selected!.city.trim().toLowerCase() === targetCity.toLowerCase() &&
+        selected!.district.trim().toLowerCase() === targetDistrict.toLowerCase();
 
       const loc: LocationPin = {
-        id: this.boardState.selectedLocation()?.id || `loc-${Date.now()}`,
-        osm_id: this.boardState.selectedLocation()?.osm_id || Date.now(),
+        id: matchesSelected ? selected!.id : `loc-${Date.now()}`,
+        osm_id: matchesSelected ? selected!.osm_id : Date.now(),
         country: targetCountry,
         city: targetCity,
         district: targetDistrict,
