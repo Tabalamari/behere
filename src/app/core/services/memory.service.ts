@@ -1251,6 +1251,50 @@ export class MemoryService {
   }
 
   /**
+   * Updates the caption (title) of a user's photo or video memory after server-side text safety check.
+   */
+  async updateUserMemoryTitle(
+    memoryId: string,
+    newTitle: string
+  ): Promise<{ success: boolean; title?: string; rejected?: boolean; unchanged?: boolean; error?: string }> {
+    const user = this.auth.currentUser();
+    if (!user) return { success: false, error: 'User is not authenticated' };
+
+    const cleanTitle = newTitle.trim();
+    if (cleanTitle.length < 3 || cleanTitle.length > 160) {
+      return { success: false, error: 'Caption must be between 3 and 160 characters.' };
+    }
+
+    let finalTitle = cleanTitle;
+    let unchanged = false;
+
+    if (isValidUUID(memoryId)) {
+      const modRes = await this.moderation.updateMemoryTitle(memoryId, cleanTitle);
+      if (!modRes.success) {
+        return {
+          success: false,
+          rejected: modRes.rejected,
+          error: modRes.error || 'Could not update caption.'
+        };
+      }
+      finalTitle = modRes.title || cleanTitle;
+      unchanged = Boolean(modRes.unchanged);
+    }
+
+    this.userLocalMemories = this.userLocalMemories.map((m) =>
+      m.id === memoryId ? { ...m, title: finalTitle } : m
+    );
+    this.memories.update((items) =>
+      items.map((m) => (m.id === memoryId ? { ...m, title: finalTitle } : m))
+    );
+    this.boardState.canvasCards.update((items) =>
+      items.map((m) => (m.id === memoryId ? { ...m, title: finalTitle } : m))
+    );
+
+    return { success: true, title: finalTitle, unchanged };
+  }
+
+  /**
    * Deletes a user memory and purges file from Cloudflare R2 if mediaUrl is provided
    */
   async deleteUserMemory(memoryId: string, mediaUrl?: string | null): Promise<{ success: boolean; error?: string }> {
