@@ -439,86 +439,183 @@ export class MemoryService {
   private moderation = inject(ModerationService);
 
   readonly isLoading = signal<boolean>(false);
+  readonly loadError = signal<string | null>(null);
   readonly memories = signal<MemoryItem[]>(FULL_DEMO_25_MEMORIES);
   private demoComments: Record<string, CommentItem[]> = { ...INITIAL_DEMO_COMMENTS };
   private userLocalMemories: MemoryItem[] = [];
+  private videoMediaCache = new Map<string, string>();
+  private loadRequestSeq = 0;
 
-  constructor() {
-    this.loadCanvasMemories();
+  /**
+   * Lazily fetches `media_url` for a single video memory on click so heavy base64 video
+   * payloads never bloat or break the initial Canvas board load.
+   */
+  async fetchMemoryMediaUrl(memoryId: string): Promise<string | null> {
+    if (!isValidUUID(memoryId)) return null;
+    const cached = this.videoMediaCache.get(memoryId);
+    if (cached) return cached;
+
+    try {
+      const { data, error } = await this.supabase.client
+        .from('memories')
+        .select('media_url')
+        .eq('id', memoryId)
+        .maybeSingle();
+
+      if (!error && data?.media_url) {
+        const url = String(data.media_url);
+        this.videoMediaCache.set(memoryId, url);
+        this.memories.update((items) =>
+          items.map((m) => (m.id === memoryId ? { ...m, media_url: url } : m))
+        );
+        this.boardState.canvasCards.update((items) =>
+          items.map((m) => (m.id === memoryId ? { ...m, media_url: url } : m))
+        );
+        return url;
+      }
+    } catch {
+      // Non-fatal
+    }
+    return null;
   }
 
-  async loadCanvasMemories(locationId?: string | null): Promise<MemoryItem[]> {
-    this.isLoading.set(true);
-    try {
-      const selectWithModeration = `
-        id,
-        user_id,
-        location_id,
-        type,
-        title,
-        media_url,
-        letter_text,
-        is_private,
-        unlock_date,
-        created_at,
-        captured_at,
-        moderation_status,
-        moderation_reason,
-        moderated_at,
-        profiles(nickname),
-        locations(*)
-      `;
+  private async fetchApprovedCanvasRows(
+    locationId: string | null | undefined,
+    hasDistrictFilter: boolean
+  ): Promise<{ rows: any[] | null; error: any }> {
+    const photoLetterSelect = `
+      id,
+      user_id,
+      location_id,
+      type,
+      title,
+      media_url,
+      letter_text,
+      is_private,
+      unlock_date,
+      created_at,
+      captured_at,
+      moderation_status,
+      moderation_reason,
+      moderated_at,
+      profiles(nickname),
+      locations(*)
+    `;
 
-      let query = this.supabase.client
+    const videoMetadataSelect = `
+      id,
+      user_id,
+      location_id,
+      type,
+      title,
+      letter_text,
+      is_private,
+      unlock_date,
+      created_at,
+      captured_at,
+      moderation_status,
+      moderation_reason,
+      moderated_at,
+      profiles(nickname),
+      locations(*)
+    `;
+
+    // When filtering by district name, avoid restricting to a single location_id UUID
+    // so duplicate location rows (e.g. two "Preston Park" entries) are all included.
+    const filterBySingleLocationUuid = !hasDistrictFilter && !!locationId && isValidUUID(locationId);
+
+    const buildQueries = (includeModerationColumns: boolean) => {
+      const plSelect = includeModerationColumns
+        ? photoLetterSelect
+        : `
+            id, user_id, location_id, type, title, media_url, letter_text,
+            is_private, unlock_date, created_at, profiles(nickname), locations(*)
+          `;
+      const vSelect = includeModerationColumns
+        ? videoMetadataSelect
+        : `
+            id, user_id, location_id, type, title, letter_text,
+            is_private, unlock_date, created_at, profiles(nickname), locations(*)
+          `;
+
+      let plQuery = this.supabase.client
         .from('memories')
-        .select(selectWithModeration)
+        .select(plSelect)
         .eq('is_private', false)
-        .eq('moderation_status', 'approved')
+        .neq('type', 'video')
         .order('created_at', { ascending: false })
         .limit(50);
 
-      // Only query by location_id if it's a valid PostgreSQL UUID
-      if (locationId && isValidUUID(locationId)) {
-        query = query.eq('location_id', locationId);
+      let vQuery = this.supabase.client
+        .from('memories')
+        .select(vSelect)
+        .eq('is_private', false)
+        .eq('type', 'video')
+        .order('created_at', { ascending: false })
+        .limit(25);
+
+      if (includeModerationColumns) {
+        plQuery = plQuery.eq('moderation_status', 'approved');
+        vQuery = vQuery.eq('moderation_status', 'approved');
       }
 
-      let queryRes = await query;
-      let queryData: any[] | null = queryRes.data;
-      let queryError = queryRes.error;
+      if (filterBySingleLocationUuid && locationId) {
+        plQuery = plQuery.eq('location_id', locationId);
+        vQuery = vQuery.eq('location_id', locationId);
+      }
 
-      // Graceful fallback if moderation_status or captured_at column is not yet migrated in Supabase
-      if (
-        queryError &&
-        (queryError.message?.includes('captured_at') ||
-          queryError.message?.includes('moderation_status') ||
-          queryError.code === '42703')
-      ) {
-        const fallbackSelect = `
-          id,
-          user_id,
-          location_id,
-          type,
-          title,
-          media_url,
-          letter_text,
-          is_private,
-          unlock_date,
-          created_at,
-          profiles(nickname),
-          locations(*)
-        `;
-        let retryQuery = this.supabase.client
-          .from('memories')
-          .select(fallbackSelect)
-          .eq('is_private', false)
-          .order('created_at', { ascending: false })
-          .limit(50);
-        if (locationId && isValidUUID(locationId)) {
-          retryQuery = retryQuery.eq('location_id', locationId);
+      return Promise.all([plQuery, vQuery]);
+    };
+
+    let [plRes, vRes] = await buildQueries(true);
+
+    const isMissingColumnError = (err: any) =>
+      err &&
+      (err.message?.includes('captured_at') ||
+        err.message?.includes('moderation_status') ||
+        err.code === '42703');
+
+    if (isMissingColumnError(plRes.error) || isMissingColumnError(vRes.error)) {
+      [plRes, vRes] = await buildQueries(false);
+    }
+
+    if (plRes.error && vRes.error) {
+      return { rows: null, error: plRes.error };
+    }
+
+    const merged = [...(plRes.data || []), ...(vRes.data || [])].sort(
+      (a: any, b: any) =>
+        new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime()
+    );
+
+    return { rows: merged, error: null };
+  }
+
+  async loadCanvasMemories(locationId?: string | null): Promise<MemoryItem[]> {
+    const seq = ++this.loadRequestSeq;
+    this.isLoading.set(true);
+    this.loadError.set(null);
+
+    const currentDistrict = this.boardState.filterDistrict()?.trim().toLowerCase() || '';
+
+    try {
+      // Automatic single retry on transient network failure before falling back
+      let queryData: any[] | null = null;
+      let queryError: any = null;
+
+      for (let attempt = 0; attempt < 2; attempt++) {
+        const res = await this.fetchApprovedCanvasRows(locationId, Boolean(currentDistrict));
+        queryData = res.rows;
+        queryError = res.error;
+        if (!queryError && queryData) break;
+        if (attempt === 0) {
+          await new Promise((resolve) => setTimeout(resolve, 600));
         }
-        const retryResult = await retryQuery;
-        queryData = retryResult.data;
-        queryError = retryResult.error;
+      }
+
+      // Discard stale response if a newer loadCanvasMemories call was triggered
+      if (seq !== this.loadRequestSeq) {
+        return this.memories();
       }
 
       if (!queryError && queryData) {
@@ -530,7 +627,7 @@ export class MemoryService {
             location_id: row.location_id,
             type: row.type,
             title: row.title,
-            media_url: row.media_url,
+            media_url: row.type === 'video' ? (this.videoMediaCache.get(row.id) ?? row.media_url ?? null) : row.media_url,
             letter_text: row.letter_text,
             is_private: row.is_private,
             unlock_date: row.unlock_date,
@@ -541,6 +638,13 @@ export class MemoryService {
             moderated_at: row.moderated_at || null,
             author_nickname: row.profiles?.nickname || 'Anonymous Neighbor',
             location: row.locations
+              ? {
+                  ...row.locations,
+                  country: (row.locations.country || '').trim(),
+                  city: (row.locations.city || '').trim(),
+                  district: (row.locations.district || '').trim()
+                }
+              : undefined
           }));
 
         // Merge DB memories with any approved public user memories added in this session
@@ -555,11 +659,10 @@ export class MemoryService {
         if (combined.length > 0) {
           // If a location filter is active, filter memories matching district or locationId
           let filtered = combined;
-          const currentDistrict = this.boardState.filterDistrict()?.trim().toLowerCase();
           if (currentDistrict) {
             const districtMatches = combined.filter(
               (m) =>
-                m.location?.district?.toLowerCase().includes(currentDistrict) ||
+                m.location?.district?.trim().toLowerCase().includes(currentDistrict) ||
                 m.location_id === locationId
             );
             if (districtMatches.length > 0) {
@@ -590,9 +693,18 @@ export class MemoryService {
           this.isLoading.set(false);
           return fullGrid;
         }
+      } else if (queryError) {
+        this.loadError.set('Could not load live community memories right now.');
       }
     } catch {
-      // Offline fallback
+      if (seq !== this.loadRequestSeq) {
+        return this.memories();
+      }
+      this.loadError.set('Network slow or offline — showing archived preview memories.');
+    }
+
+    if (seq !== this.loadRequestSeq) {
+      return this.memories();
     }
 
     // Filter fallback demo memories if no DB items found
@@ -600,11 +712,10 @@ export class MemoryService {
       (lm) => !lm.is_private && (!lm.moderation_status || lm.moderation_status === 'approved')
     );
     let fallback = [...approvedLocal, ...FULL_DEMO_25_MEMORIES];
-    const currentDistrict = this.boardState.filterDistrict()?.trim().toLowerCase();
     if (currentDistrict) {
       const filtered = fallback.filter(
         (m) =>
-          m.location?.district?.toLowerCase().includes(currentDistrict) ||
+          m.location?.district?.trim().toLowerCase().includes(currentDistrict) ||
           m.location_id === locationId
       );
       if (filtered.length > 0) fallback = filtered;
@@ -805,13 +916,16 @@ export class MemoryService {
 
       // If locId is not a valid UUID (e.g. 'loc-...', 'seed-...', 'c-...'), resolve or upsert in locations table
       if (!validLocId) {
+        const cleanCountry = (params.location.country || 'United Kingdom').trim();
+        const cleanCity = (params.location.city || 'Brighton').trim();
+        const cleanDistrict = (params.location.district || 'Preston Park').trim();
         try {
           const { data: existingLoc } = await this.supabase.client
             .from('locations')
             .select('id, lat, lng')
-            .eq('country', params.location.country)
-            .eq('city', params.location.city)
-            .eq('district', params.location.district)
+            .ilike('country', cleanCountry)
+            .ilike('city', cleanCity)
+            .ilike('district', cleanDistrict)
             .limit(1)
             .maybeSingle();
 
@@ -820,7 +934,7 @@ export class MemoryService {
             // If the existing record has default Preston Park coords, update it with the real resolved coords!
             if (params.location.lat && params.location.lng) {
               const isDefaultPreston = Math.abs(existingLoc.lat - 50.8409) < 0.001 && Math.abs(existingLoc.lng - (-0.1472)) < 0.001;
-              if (isDefaultPreston && params.location.district.toLowerCase() !== 'preston park') {
+              if (isDefaultPreston && cleanDistrict.toLowerCase() !== 'preston park') {
                 try {
                   await this.supabase.client
                     .from('locations')
@@ -841,9 +955,9 @@ export class MemoryService {
               .from('locations')
               .insert({
                 osm_id: osmNum,
-                country: params.location.country || 'United Kingdom',
-                city: params.location.city || 'Brighton',
-                district: params.location.district || 'Preston Park',
+                country: cleanCountry,
+                city: cleanCity,
+                district: cleanDistrict,
                 lat: params.location.lat || 50.8409,
                 lng: params.location.lng || -0.1472
               })
