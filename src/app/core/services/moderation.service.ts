@@ -22,6 +22,14 @@ export interface SubmitReportResult {
   error?: string | null;
 }
 
+export interface UpdateCaptionResult {
+  success: boolean;
+  title?: string;
+  rejected?: boolean;
+  unchanged?: boolean;
+  error?: string | null;
+}
+
 const USER_FRIENDLY_REASON_MAP: Record<string, string> = {
   illegal: 'This submission appears to violate laws or platform safety policies and cannot be published.',
   nsfw_gore: 'This submission contains explicit or graphic content that is not permitted on Be HERE.',
@@ -195,6 +203,94 @@ export class ModerationService {
       return {
         success: false,
         error: err instanceof Error ? err.message : 'Could not submit report.'
+      };
+    }
+  }
+
+  /**
+   * Validates and updates a photo/video memory caption via server-side text-only AI moderation.
+   */
+  async updateMemoryTitle(memoryId: string, newTitle: string): Promise<UpdateCaptionResult> {
+    const cleanTitle = newTitle.trim();
+    if (cleanTitle.length < 3 || cleanTitle.length > 160) {
+      return {
+        success: false,
+        error: 'Caption must be between 3 and 160 characters.'
+      };
+    }
+
+    this.isModerating.set(true);
+    try {
+      const { data: sessionData } = await this.supabase.auth.getSession();
+      const accessToken = sessionData?.session?.access_token;
+
+      if (!accessToken) {
+        this.isModerating.set(false);
+        return {
+          success: false,
+          error: 'Please sign in again to update your caption.'
+        };
+      }
+
+      const { data, error } = await this.supabase.client.functions.invoke('moderate-content', {
+        body: {
+          action: 'update-title',
+          targetId: memoryId,
+          newTitle: cleanTitle
+        },
+        headers: {
+          Authorization: `Bearer ${accessToken}`
+        }
+      });
+
+      this.isModerating.set(false);
+
+      if (error) {
+        let errMessage = error.message || 'Could not update caption right now.';
+        try {
+          const ctx = (error as { context?: Response }).context;
+          if (ctx && typeof ctx.json === 'function') {
+            const parsed = await ctx.json();
+            if (parsed?.error) {
+              errMessage = parsed.error;
+            }
+          }
+        } catch {
+          // Keep default error message
+        }
+        return {
+          success: false,
+          error: errMessage
+        };
+      }
+
+      if (data?.rejected || data?.approved === false) {
+        const rawReason = data?.reason || data?.category || 'policy_violation';
+        return {
+          success: false,
+          rejected: true,
+          error: this.formatFriendlyReason(rawReason)
+        };
+      }
+
+      if (data?.success) {
+        return {
+          success: true,
+          title: data.title || cleanTitle,
+          unchanged: Boolean(data.unchanged),
+          error: null
+        };
+      }
+
+      return {
+        success: false,
+        error: data?.error || 'Could not update caption.'
+      };
+    } catch (err: unknown) {
+      this.isModerating.set(false);
+      return {
+        success: false,
+        error: err instanceof Error ? err.message : 'Failed to update caption.'
       };
     }
   }

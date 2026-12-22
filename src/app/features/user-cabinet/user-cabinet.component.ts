@@ -452,6 +452,21 @@ interface CountdownDisplay {
             </div>
           }
 
+          @if (editSuccess()) {
+            <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span>✓</span>
+                <span>{{ editSuccess() }}</span>
+              </div>
+              <button
+                type="button"
+                (click)="editSuccess.set(null)"
+                class="text-emerald-700 hover:text-emerald-900 font-bold text-xs cursor-pointer">
+                ✕
+              </button>
+            </div>
+          }
+
           @if (isLoadingMedia()) {
             <div class="py-12 text-center text-xs text-[#6E665F]">
               <span class="animate-spin text-xl inline-block mb-2">⏳</span>
@@ -535,19 +550,32 @@ interface CountdownDisplay {
                       }
                     </div>
 
-                    <div class="pt-3 border-t border-[#E5DDD3] flex items-center justify-between">
+                    <div class="pt-3 border-t border-[#E5DDD3] flex flex-wrap items-center justify-between gap-2">
                       <span class="text-[10px] text-[#6E665F]">
                         {{ item.captured_at ? ('🗓️ Captured ' + formatReadableDate(item.captured_at)) : formatReadableDate(item.created_at) }}
                       </span>
-                      <button
-                        type="button"
-                        (click)="confirmDelete(item)"
-                        class="px-2.5 py-1 rounded-lg text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition flex items-center gap-1 cursor-pointer">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                        </svg>
-                        <span>Delete</span>
-                      </button>
+                      <div class="flex items-center gap-1.5">
+                        @if (item.moderation_status !== 'rejected') {
+                          <button
+                            type="button"
+                            (click)="openEditCaption(item)"
+                            class="px-2.5 py-1 rounded-lg text-xs font-semibold text-[#231F20] bg-[#FAF7F2] hover:bg-[#F7E6DF] hover:text-[#C85A32] hover:border-[#C85A32]/40 border border-[#E5DDD3] transition flex items-center gap-1 cursor-pointer">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                            </svg>
+                            <span>Edit</span>
+                          </button>
+                        }
+                        <button
+                          type="button"
+                          (click)="confirmDelete(item)"
+                          class="px-2.5 py-1 rounded-lg text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition flex items-center gap-1 cursor-pointer">
+                          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                          </svg>
+                          <span>Delete</span>
+                        </button>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -602,6 +630,129 @@ interface CountdownDisplay {
           </div>
         </div>
       }
+
+      <!-- EDIT CAPTION MODAL -->
+      @if (itemToEdit(); as editItem) {
+        <div
+          class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 animate-fadeIn"
+          (click)="cancelEditCaption()">
+          <div
+            class="bg-white rounded-3xl max-w-md w-full p-5 sm:p-6 space-y-4 shadow-2xl border border-[#E5DDD3] max-h-[90vh] overflow-y-auto"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="edit-caption-modal-title"
+            (click)="$event.stopPropagation()">
+
+            <!-- Header -->
+            <div class="flex items-center justify-between border-b border-[#E5DDD3] pb-3">
+              <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-[#F7E6DF] text-[#C85A32] flex items-center justify-center text-base shrink-0">
+                  ✏️
+                </div>
+                <div>
+                  <h3 id="edit-caption-modal-title" class="font-serif-display text-base font-bold text-[#231F20]">
+                    Edit {{ editItem.type === 'video' ? 'Video' : 'Photo' }} Caption
+                  </h3>
+                  <p class="text-[11px] text-[#6E665F]">
+                    📍 {{ editItem.location?.district || 'District Board' }}
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                (click)="cancelEditCaption()"
+                [disabled]="isSavingCaption()"
+                aria-label="Close edit dialog"
+                class="w-7 h-7 rounded-full bg-stone-200/80 hover:bg-stone-300 text-stone-700 flex items-center justify-center text-xs font-bold cursor-pointer disabled:opacity-50">
+                ✕
+              </button>
+            </div>
+
+            <!-- Media Context Preview -->
+            @if (editItem.media_url) {
+              <div class="flex items-center gap-3 p-2.5 rounded-2xl bg-[#FAF7F2] border border-[#E5DDD3]">
+                @if (editItem.type === 'video') {
+                  <div class="w-14 h-14 rounded-xl bg-stone-900 text-white flex items-center justify-center text-lg shrink-0">
+                    ▶
+                  </div>
+                } @else {
+                  <img
+                    [src]="editItem.media_url"
+                    [alt]="editItem.title"
+                    class="w-14 h-14 rounded-xl object-cover border border-white shadow-2xs shrink-0" />
+                }
+                <div class="min-w-0 flex-1">
+                  <span class="text-[10px] uppercase font-bold tracking-wider text-[#6E665F] block">
+                    Current caption
+                  </span>
+                  <p class="text-xs font-medium text-[#231F20] truncate">
+                    {{ editItem.title }}
+                  </p>
+                </div>
+              </div>
+            }
+
+            <!-- Caption Form -->
+            <form [formGroup]="editCaptionForm" (ngSubmit)="saveEditedCaption()" class="space-y-3">
+              <div class="space-y-1">
+                <div class="flex items-center justify-between text-xs">
+                  <label for="edit-caption-input" class="font-semibold text-[#231F20]">
+                    New Caption *
+                  </label>
+                  <span
+                    class="text-[11px] text-[#6E665F]"
+                    [class.text-amber-700]="editCaptionLength() > 140">
+                    {{ editCaptionLength() }} / 160
+                  </span>
+                </div>
+                <textarea
+                  id="edit-caption-input"
+                  formControlName="title"
+                  rows="3"
+                  maxlength="160"
+                  placeholder="Write a warm, descriptive caption..."
+                  class="w-full p-3 rounded-2xl border border-[#D8CEC2] text-xs bg-[#FAF7F2] focus:bg-white focus:outline-none focus:border-[#C85A32] resize-none leading-relaxed">
+                </textarea>
+                @if (editCaptionForm.get('title')?.touched && editCaptionForm.get('title')?.invalid) {
+                  <p class="text-[11px] text-rose-600">
+                    Caption must be between 3 and 160 characters.
+                  </p>
+                }
+              </div>
+
+              @if (isSavingCaption()) {
+                <div class="flex items-center gap-2 px-3 py-2.5 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-medium">
+                  <span class="w-3.5 h-3.5 border-2 border-amber-700 border-t-transparent rounded-full animate-spin shrink-0"></span>
+                  <span>Checking content safety...</span>
+                </div>
+              }
+
+              @if (editCaptionError()) {
+                <div class="p-3 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-xs flex items-start gap-2 leading-relaxed">
+                  <span class="shrink-0">🛡️</span>
+                  <span>{{ editCaptionError() }}</span>
+                </div>
+              }
+
+              <div class="pt-1 flex items-center justify-end gap-2">
+                <button
+                  type="button"
+                  (click)="cancelEditCaption()"
+                  [disabled]="isSavingCaption()"
+                  class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl border border-[#E5DDD3] text-xs font-semibold text-[#231F20] hover:bg-stone-100 transition cursor-pointer disabled:opacity-50">
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  [disabled]="editCaptionForm.invalid || isSavingCaption()"
+                  class="flex-1 sm:flex-none px-5 py-2.5 rounded-xl bg-[#C85A32] hover:bg-[#B24D28] active:scale-95 text-white text-xs font-bold shadow-xs transition cursor-pointer disabled:opacity-50">
+                  {{ isSavingCaption() ? 'Checking safety...' : 'Save Caption' }}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      }
     </div>
   `
 })
@@ -636,6 +787,13 @@ export class UserCabinetComponent implements OnInit, OnDestroy {
   readonly isDeleting = signal<boolean>(false);
   readonly deleteSuccess = signal<string | null>(null);
 
+  // Caption Editing
+  readonly editCaptionForm: FormGroup;
+  readonly itemToEdit = signal<MemoryItem | null>(null);
+  readonly isSavingCaption = signal<boolean>(false);
+  readonly editCaptionError = signal<string | null>(null);
+  readonly editSuccess = signal<string | null>(null);
+
   // Live timer tick
   private timerIntervalId: any = null;
   readonly currentTimeTick = signal<number>(Date.now());
@@ -654,6 +812,17 @@ export class UserCabinetComponent implements OnInit, OnDestroy {
           Validators.minLength(2),
           Validators.maxLength(30),
           Validators.pattern(/^[a-zA-Z0-9_.-]+$/)
+        ]
+      ]
+    });
+
+    this.editCaptionForm = this.fb.group({
+      title: [
+        '',
+        [
+          Validators.required,
+          Validators.minLength(3),
+          Validators.maxLength(160)
         ]
       ]
     });
@@ -776,6 +945,60 @@ export class UserCabinetComponent implements OnInit, OnDestroy {
       seconds: String(s).padStart(2, '0'),
       isExpired: false
     };
+  }
+
+  editCaptionLength(): number {
+    return (this.editCaptionForm.get('title')?.value || '').trim().length;
+  }
+
+  openEditCaption(item: MemoryItem): void {
+    this.itemToEdit.set(item);
+    this.editCaptionError.set(null);
+    this.editSuccess.set(null);
+    this.editCaptionForm.reset({ title: item.title });
+  }
+
+  cancelEditCaption(): void {
+    if (this.isSavingCaption()) return;
+    this.itemToEdit.set(null);
+    this.editCaptionError.set(null);
+  }
+
+  async saveEditedCaption(): Promise<void> {
+    const item = this.itemToEdit();
+    if (!item || this.editCaptionForm.invalid || this.isSavingCaption()) return;
+
+    const cleanTitle = String(this.editCaptionForm.value.title || '').trim();
+    if (cleanTitle.length < 3 || cleanTitle.length > 160) {
+      this.editCaptionError.set('Caption must be between 3 and 160 characters.');
+      return;
+    }
+
+    if (cleanTitle === item.title.trim()) {
+      this.itemToEdit.set(null);
+      return;
+    }
+
+    this.isSavingCaption.set(true);
+    this.editCaptionError.set(null);
+    this.editSuccess.set(null);
+
+    try {
+      const res = await this.memoryService.updateUserMemoryTitle(item.id, cleanTitle);
+      if (res.success && res.title) {
+        const updatedTitle = res.title;
+        this.mediaList.update((items) =>
+          items.map((m) => (m.id === item.id ? { ...m, title: updatedTitle } : m))
+        );
+        this.itemToEdit.set(null);
+        this.editSuccess.set('Caption updated and verified!');
+        setTimeout(() => this.editSuccess.set(null), 5000);
+      } else {
+        this.editCaptionError.set(res.error || 'Could not update caption.');
+      }
+    } finally {
+      this.isSavingCaption.set(false);
+    }
   }
 
   confirmDelete(item: MemoryItem): void {
