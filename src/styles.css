@@ -3,22 +3,98 @@
 @tailwind utilities;
 
 :root {
-  --bg-paper: #FAF7F2;
-  --bg-card: #FFFFFF;
-  --ink: #231F20;
-  --muted: #6E665F;
-  --accent: #C85A32;
-  --accent-soft: #F7E6DF;
-  --teal: #2A6F68;
-  --border: #E5DDD3;
+  --bg-paper: #F7F3EC;
+  --bg-card: #FFFDF9;
+  --ink: #1E1B18;
+  --muted: #6D655C;
+  --accent: #B84E29;
+  --accent-hover: #9E3F1E;
+  --accent-soft: #F5E6DF;
+  --teal: #23534D;
+  --border: #E6DDD2;
+  --shadow-editorial: 0 1px 2px rgba(30, 27, 24, 0.04), 0 12px 32px -16px rgba(30, 27, 24, 0.12);
+  --shadow-polaroid: 0 2px 6px rgba(30, 27, 24, 0.08), 0 10px 24px -12px rgba(30, 27, 24, 0.18);
+  --shadow-polaroid-hover: 0 14px 36px -8px rgba(30, 27, 24, 0.28), 0 4px 12px rgba(30, 27, 24, 0.12);
+}
+
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
 }
 
 body {
-  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
   background-color: var(--bg-paper);
+  background-image:
+    radial-gradient(ellipse 80% 50% at 15% 0%, rgba(184, 78, 41, 0.045), transparent 60%),
+    radial-gradient(ellipse 70% 45% at 88% 12%, rgba(35, 83, 77, 0.04), transparent 55%);
+  background-attachment: fixed;
   color: var(--ink);
   margin: 0;
   padding: 0;
+}
+
+/* Editorial Display Serif — Fraunces with refined optical sizing */
+.font-serif-display {
+  font-family: 'Fraunces', Georgia, serif;
+  font-optical-sizing: auto;
+  font-variation-settings: 'SOFT' 45, 'WONK' 0;
+}
+
+/* Tactile Editorial Card Surface */
+.bh-surface {
+  background-color: var(--bg-card);
+  border: 1px solid rgba(30, 27, 24, 0.08);
+  box-shadow: var(--shadow-editorial);
+}
+
+/* Gallery Canvas Archival Backdrop */
+.bh-canvas-board {
+  background:
+    radial-gradient(circle at 18% 22%, rgba(184, 78, 41, 0.065), transparent 48%),
+    radial-gradient(circle at 84% 78%, rgba(35, 83, 77, 0.06), transparent 50%),
+    linear-gradient(180deg, #F3EDE3 0%, #EDE5D8 100%);
+  box-shadow:
+    inset 0 2px 12px rgba(30, 27, 24, 0.05),
+    0 1px 2px rgba(30, 27, 24, 0.04),
+    0 18px 40px -24px rgba(30, 27, 24, 0.18);
+}
+
+/* Tactile Polaroid / Archival Card Physics */
+.bh-polaroid {
+  z-index: var(--card-z, 1);
+  transform: rotate(var(--card-rotate, 0deg)) scale(1);
+  box-shadow: var(--shadow-polaroid);
+  will-change: transform;
+  transition:
+    transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.25s ease;
+}
+.bh-polaroid:hover,
+.bh-polaroid.bh-polaroid-focused {
+  z-index: 35;
+  transform: rotate(0deg) scale(1.32) translateY(-6px);
+  box-shadow: var(--shadow-polaroid-hover);
+}
+
+/* Silky-smooth editorial button hover scale */
+.bh-btn-lift {
+  will-change: transform;
+  transition:
+    transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.25s ease,
+    border-color 0.25s ease;
+}
+.bh-btn-lift:hover:not(:disabled) {
+  transform: scale(1.06) translateY(-1px);
+  box-shadow: 0 8px 20px -8px rgba(30, 27, 24, 0.24);
+}
+.bh-btn-lift:active:not(:disabled) {
+  transform: scale(0.98) translateY(0);
+  transition-duration: 0.14s;
 }
 
 @keyframes fadeIn {
@@ -27,7 +103,17 @@ body {
 }
 
 .animate-fadeIn {
-  animation: fadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: fadeIn 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes bhWaveBar {
+  0%, 100% { transform: scaleY(0.35); }
+  50% { transform: scaleY(1); }
+}
+
+.bh-wave-bar {
+  transform-origin: bottom;
+  animation: bhWaveBar 1.05s ease-in-out infinite;
 }
 
 /* Ensure MapLibre / Mapbox container fills space properly */
@@ -39,8 +125,8 @@ body {
 }
 
 .bh-custom-map-pin {
-  transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease;
 }
 .bh-custom-map-pin:hover {
-  transform: scale(1.18);
+  transform: scale(1.16) translateY(-2px);
 }

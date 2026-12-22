@@ -20,33 +20,37 @@ interface CountdownDisplay {
   standalone: true,
   imports: [CommonModule, RouterModule, ReactiveFormsModule],
   template: `
-    <div class="space-y-4 sm:space-y-5 animate-fadeIn pb-8">
+    <div class="space-y-5 sm:space-y-6 animate-fadeIn pb-8">
       <!-- HEADER CARD -->
-      <section class="bg-white rounded-3xl p-6 sm:p-8 border border-[#E5DDD3] shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-6">
+      <section class="bh-surface rounded-3xl p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div class="flex items-center gap-4">
-          <div class="w-16 h-16 rounded-2xl bg-[#2A6F68] text-white flex items-center justify-center text-2xl font-bold shadow-md shrink-0">
+          <div class="w-16 h-16 rounded-2xl bg-[#23534D] text-[#FFFDF9] flex items-center justify-center font-serif-display text-2xl font-semibold shadow-sm shrink-0">
             {{ userInitial() }}
           </div>
           <div>
-            <div class="flex items-center gap-2">
-              <h1 class="font-serif-display text-2xl sm:text-3xl font-bold text-[#231F20]">
+            <div class="flex items-center gap-2.5 flex-wrap">
+              <h1 class="font-serif-display text-2xl sm:text-3xl font-semibold tracking-tight text-[#1E1B18]">
                 &#64;{{ auth.currentUser()?.nickname }}
               </h1>
               @if (auth.isEmailConfirmed()) {
-                <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-semibold flex items-center gap-1">
-                  <span>✓</span>
+                <span class="px-2.5 py-1 rounded-full bg-[#E7F0EE] text-[#23534D] border border-[#23534D]/15 text-[11px] font-medium flex items-center gap-1">
+                  <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                  </svg>
                   <span>Verified Member</span>
                 </span>
               } @else {
-                <span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[11px] font-semibold flex items-center gap-1">
-                  <span>⚠️</span>
+                <span class="px-2.5 py-1 rounded-full bg-[#F5E6DF] text-[#9E3F1E] border border-[#B84E29]/20 text-[11px] font-medium flex items-center gap-1">
+                  <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
+                  </svg>
                   <span>Unverified Email</span>
                 </span>
               }
             </div>
-            <p class="text-xs text-[#6E665F] mt-1 flex items-center gap-2">
-              <span>Hyperlocal Contributor</span>
-              <span>•</span>
+            <p class="text-xs text-[#6D655C] mt-1.5 flex items-center gap-2">
+              <span>Neighbourhood Contributor</span>
+              <span>·</span>
               <span>Joined {{ formattedJoinDate() }}</span>
             </p>
           </div>
@@ -55,9 +59,9 @@ interface CountdownDisplay {
         <div class="flex items-center gap-2">
           <a
             routerLink="/"
-            class="px-4 py-2.5 rounded-xl border border-[#E5DDD3] bg-[#FAF7F2] hover:bg-stone-100 text-xs font-semibold text-[#231F20] transition flex items-center gap-2 shadow-xs cursor-pointer">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+            class="px-4 py-2.5 rounded-full border border-[#DFD5C8] bg-[#FAF6F0] hover:bg-[#F3ECE2] text-xs font-medium text-[#1E1B18] transition flex items-center gap-2 cursor-pointer">
+            <svg class="w-3.5 h-3.5 text-[#6D655C]" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
             </svg>
             <span>Back to District Board</span>
           </a>
@@ -65,30 +69,34 @@ interface CountdownDisplay {
       </section>
 
       <!-- NAVIGATION TABS -->
-      <nav class="flex items-center gap-2 border-b border-[#E5DDD3] overflow-x-auto pb-2 scrollbar-none">
+      <nav class="flex items-center gap-1.5 sm:gap-2 border-b border-[#E6DDD2] overflow-x-auto pb-0 scrollbar-none">
         <button
           type="button"
           (click)="activeTab.set('profile')"
-          [class.border-[#C85A32]]="activeTab() === 'profile'"
-          [class.text-[#C85A32]]="activeTab() === 'profile'"
+          [class.border-[#B84E29]]="activeTab() === 'profile'"
+          [class.text-[#B84E29]]="activeTab() === 'profile'"
           [class.border-transparent]="activeTab() !== 'profile'"
-          [class.text-[#6E665F]]="activeTab() !== 'profile'"
-          class="px-4 py-2 text-xs sm:text-sm font-semibold border-b-2 hover:text-[#231F20] transition whitespace-nowrap cursor-pointer flex items-center gap-2">
-          <span>⚙️</span>
+          [class.text-[#6D655C]]="activeTab() !== 'profile'"
+          class="px-4 py-3 text-xs sm:text-sm font-medium border-b-2 hover:text-[#1E1B18] transition whitespace-nowrap cursor-pointer flex items-center gap-2">
+          <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
+          </svg>
           <span>Profile Settings</span>
         </button>
 
         <button
           type="button"
           (click)="activeTab.set('unlocked-letters')"
-          [class.border-[#C85A32]]="activeTab() === 'unlocked-letters'"
-          [class.text-[#C85A32]]="activeTab() === 'unlocked-letters'"
+          [class.border-[#B84E29]]="activeTab() === 'unlocked-letters'"
+          [class.text-[#B84E29]]="activeTab() === 'unlocked-letters'"
           [class.border-transparent]="activeTab() !== 'unlocked-letters'"
-          [class.text-[#6E665F]]="activeTab() !== 'unlocked-letters'"
-          class="px-4 py-2 text-xs sm:text-sm font-semibold border-b-2 hover:text-[#231F20] transition whitespace-nowrap cursor-pointer flex items-center gap-2">
-          <span>📜</span>
+          [class.text-[#6D655C]]="activeTab() !== 'unlocked-letters'"
+          class="px-4 py-3 text-xs sm:text-sm font-medium border-b-2 hover:text-[#1E1B18] transition whitespace-nowrap cursor-pointer flex items-center gap-2">
+          <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21.75 9v.906a2.25 2.25 0 01-1.183 1.981l-6.478 3.488M2.25 9v.906a2.25 2.25 0 001.183 1.981l6.478 3.488m8.839 2.51l-4.66-2.51m0 0l-1.023-.55a2.25 2.25 0 00-2.134 0l-1.022.55m0 0l-4.661 2.51m16.5 1.615a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V8.844a2.25 2.25 0 011.183-1.98l7.5-4.04a2.25 2.25 0 012.134 0l7.5 4.04a2.25 2.25 0 011.183 1.98V19.5z" />
+          </svg>
           <span>Unlocked Letters</span>
-          <span class="px-2 py-0.5 rounded-full bg-stone-100 text-[10px] text-[#231F20]">
+          <span class="px-2 py-0.5 rounded-full bg-[#F3ECE2] text-[10px] font-semibold text-[#1E1B18]">
             {{ unlockedLetters().length }}
           </span>
         </button>
@@ -96,14 +104,16 @@ interface CountdownDisplay {
         <button
           type="button"
           (click)="activeTab.set('sealed-capsules')"
-          [class.border-[#C85A32]]="activeTab() === 'sealed-capsules'"
-          [class.text-[#C85A32]]="activeTab() === 'sealed-capsules'"
+          [class.border-[#B84E29]]="activeTab() === 'sealed-capsules'"
+          [class.text-[#B84E29]]="activeTab() === 'sealed-capsules'"
           [class.border-transparent]="activeTab() !== 'sealed-capsules'"
-          [class.text-[#6E665F]]="activeTab() !== 'sealed-capsules'"
-          class="px-4 py-2 text-xs sm:text-sm font-semibold border-b-2 hover:text-[#231F20] transition whitespace-nowrap cursor-pointer flex items-center gap-2">
-          <span>🔒</span>
+          [class.text-[#6D655C]]="activeTab() !== 'sealed-capsules'"
+          class="px-4 py-3 text-xs sm:text-sm font-medium border-b-2 hover:text-[#1E1B18] transition whitespace-nowrap cursor-pointer flex items-center gap-2">
+          <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
+          </svg>
           <span>Sealed Time Capsules</span>
-          <span class="px-2 py-0.5 rounded-full bg-amber-100 text-[10px] text-amber-900 font-bold">
+          <span class="px-2 py-0.5 rounded-full bg-[#F5E6DF] text-[10px] text-[#9E3F1E] font-semibold">
             {{ sealedLetters().length }}
           </span>
         </button>
@@ -111,14 +121,16 @@ interface CountdownDisplay {
         <button
           type="button"
           (click)="activeTab.set('media')"
-          [class.border-[#C85A32]]="activeTab() === 'media'"
-          [class.text-[#C85A32]]="activeTab() === 'media'"
+          [class.border-[#B84E29]]="activeTab() === 'media'"
+          [class.text-[#B84E29]]="activeTab() === 'media'"
           [class.border-transparent]="activeTab() !== 'media'"
-          [class.text-[#6E665F]]="activeTab() !== 'media'"
-          class="px-4 py-2 text-xs sm:text-sm font-semibold border-b-2 hover:text-[#231F20] transition whitespace-nowrap cursor-pointer flex items-center gap-2">
-          <span>📸</span>
+          [class.text-[#6D655C]]="activeTab() !== 'media'"
+          class="px-4 py-3 text-xs sm:text-sm font-medium border-b-2 hover:text-[#1E1B18] transition whitespace-nowrap cursor-pointer flex items-center gap-2">
+          <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5zm10.5-11.25h.008v.008h-.008V8.25zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
+          </svg>
           <span>My Photos & Videos</span>
-          <span class="px-2 py-0.5 rounded-full bg-stone-100 text-[10px] text-[#231F20]">
+          <span class="px-2 py-0.5 rounded-full bg-[#F3ECE2] text-[10px] font-semibold text-[#1E1B18]">
             {{ mediaList().length }}
           </span>
         </button>
@@ -126,48 +138,56 @@ interface CountdownDisplay {
 
       <!-- TAB 1: PROFILE SETTINGS -->
       @if (activeTab() === 'profile') {
-        <section class="bg-white rounded-3xl p-6 sm:p-8 border border-[#E5DDD3] shadow-sm max-w-xl space-y-6 animate-fadeIn">
+        <section class="bh-surface rounded-3xl p-6 sm:p-8 max-w-xl space-y-6 animate-fadeIn">
           <div>
-            <h2 class="font-serif-display text-xl font-bold text-[#231F20]">Profile Settings</h2>
-            <p class="text-xs text-[#6E665F] mt-1">
+            <h2 class="font-serif-display text-xl font-semibold tracking-tight text-[#1E1B18]">Profile Settings</h2>
+            <p class="text-xs text-[#6D655C] mt-1 leading-relaxed">
               Update your public display name. Nicknames are unique across the Be HERE collective memory archive.
             </p>
           </div>
 
           <!-- SUCCESS / ERROR ALERTS -->
           @if (profileSuccess()) {
-            <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs flex items-center gap-2">
-              <span>✓</span>
+            <div class="p-3.5 rounded-2xl bg-[#E7F0EE] border border-[#23534D]/20 text-[#23534D] text-xs flex items-center gap-2">
+              <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+              </svg>
               <span>{{ profileSuccess() }}</span>
             </div>
           }
 
           @if (profileError()) {
             <div class="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-center gap-2">
-              <span>⚠️</span>
+              <svg class="w-4 h-4 shrink-0 text-rose-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
+              </svg>
               <span>{{ profileError() }}</span>
             </div>
           }
 
           <!-- EMAIL VERIFICATION STATUS CARD -->
-          <div 
+          <div
             class="p-4 rounded-2xl border space-y-2.5 transition"
-            [ngClass]="auth.isEmailConfirmed() ? 'bg-emerald-50/50 border-emerald-200' : 'bg-amber-50/80 border-amber-300'"
+            [ngClass]="auth.isEmailConfirmed() ? 'bg-[#E7F0EE]/45 border-[#23534D]/20' : 'bg-[#F5E6DF]/55 border-[#B84E29]/25'"
           >
             <div class="flex items-center justify-between flex-wrap gap-2">
               <div>
-                <span class="text-xs font-semibold text-[#231F20] block">Account Email</span>
-                <span class="font-mono text-xs text-[#6E665F]">{{ auth.userEmail() }}</span>
+                <span class="text-xs font-semibold text-[#1E1B18] block">Account Email</span>
+                <span class="font-mono text-xs text-[#6D655C]">{{ auth.userEmail() }}</span>
               </div>
               <div>
                 @if (auth.isEmailConfirmed()) {
-                  <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-semibold flex items-center gap-1">
-                    <span>✓</span>
+                  <span class="px-2.5 py-1 rounded-full bg-[#E7F0EE] text-[#23534D] text-[11px] font-medium flex items-center gap-1">
+                    <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                    </svg>
                     <span>Email Confirmed</span>
                   </span>
                 } @else {
-                  <span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 text-[11px] font-semibold flex items-center gap-1">
-                    <span>⚠️</span>
+                  <span class="px-2.5 py-1 rounded-full bg-[#F5E6DF] text-[#9E3F1E] text-[11px] font-medium flex items-center gap-1">
+                    <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
+                    </svg>
                     <span>Confirmation Required</span>
                   </span>
                 }
@@ -175,21 +195,21 @@ interface CountdownDisplay {
             </div>
 
             @if (!auth.isEmailConfirmed()) {
-              <div class="pt-2 border-t border-amber-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                <p class="text-[11px] text-amber-900 leading-relaxed">
+              <div class="pt-2.5 border-t border-[#B84E29]/15 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                <p class="text-[11px] text-[#7D361B] leading-relaxed">
                   We sent a confirmation email to your email address. Please click the link in your inbox to verify.
                 </p>
                 <button
                   type="button"
                   [disabled]="isResendingInCabinet()"
                   (click)="onResendCabinetEmail()"
-                  class="px-3 py-1.5 rounded-lg bg-white border border-amber-300 text-[#C85A32] text-xs font-semibold hover:bg-stone-50 disabled:opacity-60 transition shrink-0 cursor-pointer flex items-center gap-1"
+                  class="px-3.5 py-1.5 rounded-full bg-[#FFFDF9] border border-[#B84E29]/30 text-[#B84E29] text-xs font-medium hover:bg-[#FAF6F0] disabled:opacity-60 transition shrink-0 cursor-pointer flex items-center gap-1.5"
                 >
                   @if (isResendingInCabinet()) {
-                    <span class="w-3 h-3 border-2 border-[#C85A32] border-t-transparent rounded-full animate-spin"></span>
+                    <span class="w-3 h-3 border-2 border-[#B84E29] border-t-transparent rounded-full animate-spin"></span>
                     <span>Sending...</span>
                   } @else if (cabinetResendSuccess()) {
-                    <span class="text-emerald-700">✓ Resent!</span>
+                    <span class="text-[#23534D]">Resent!</span>
                   } @else {
                     <span>Resend email</span>
                   }
@@ -200,15 +220,15 @@ interface CountdownDisplay {
 
           <form [formGroup]="profileForm" (ngSubmit)="onSaveProfile()" class="space-y-4">
             <div>
-              <label class="block text-xs font-semibold text-[#231F20] mb-1.5">
+              <label class="block text-xs font-semibold text-[#1E1B18] mb-1.5">
                 Nickname
               </label>
               <div class="relative">
-                <span class="absolute left-3 top-2.5 text-stone-400 font-mono text-sm">&#64;</span>
+                <span class="absolute left-3.5 top-2.5 text-[#8A8177] font-mono text-sm">&#64;</span>
                 <input
                   type="text"
                   formControlName="nickname"
-                  class="w-full pl-8 pr-4 py-2.5 bg-[#FAF7F2] border border-[#E5DDD3] rounded-xl text-sm font-mono text-[#231F20] focus:outline-hidden focus:border-[#C85A32] transition"
+                  class="w-full pl-8 pr-4 py-2.5 bg-[#FAF6F0] focus:bg-[#FFFDF9] border border-[#DFD5C8] rounded-xl text-sm font-mono text-[#1E1B18] focus:outline-none focus:border-[#B84E29] focus:ring-2 focus:ring-[#B84E29]/15 transition"
                   placeholder="new_nickname" />
               </div>
               @if (profileForm.get('nickname')?.touched && profileForm.get('nickname')?.invalid) {
@@ -222,9 +242,9 @@ interface CountdownDisplay {
               <button
                 type="submit"
                 [disabled]="profileForm.invalid || isSavingProfile()"
-                class="px-5 py-2.5 rounded-xl bg-[#231F20] text-white text-xs font-semibold hover:bg-[#3A3537] disabled:opacity-50 transition shadow-xs flex items-center gap-2 cursor-pointer">
+                class="px-5 py-2.5 rounded-full bg-[#1E1B18] text-[#FFFDF9] text-xs font-medium hover:bg-[#332E29] disabled:opacity-50 transition shadow-sm flex items-center gap-2 cursor-pointer">
                 @if (isSavingProfile()) {
-                  <span class="animate-spin text-sm">⏳</span>
+                  <span class="w-3.5 h-3.5 border-2 border-white/80 border-t-transparent rounded-full animate-spin"></span>
                   <span>Updating nickname...</span>
                 } @else {
                   <span>Save Changes</span>
@@ -238,44 +258,55 @@ interface CountdownDisplay {
       <!-- TAB 2: MY UNLOCKED PRIVATE LETTERS ("FOR MYSELF") -->
       @if (activeTab() === 'unlocked-letters') {
         <section class="space-y-4 animate-fadeIn">
-          <div class="bg-amber-50/70 border border-amber-200/80 rounded-2xl p-4 text-xs text-amber-900 leading-relaxed flex items-start gap-3">
-            <span class="text-xl shrink-0">📜</span>
+          <div class="bg-[#FCF9F2] border border-[#E6DDD2] rounded-2xl p-4 text-xs text-[#2C2723] leading-relaxed flex items-start gap-3">
+            <div class="w-8 h-8 rounded-xl bg-[#F5E6DF] text-[#B84E29] flex items-center justify-center shrink-0 mt-0.5">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.85">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21.75 9v.906a2.25 2.25 0 01-1.183 1.981l-6.478 3.488M2.25 9v.906a2.25 2.25 0 001.183 1.981l6.478 3.488m8.839 2.51l-4.66-2.51m0 0l-1.023-.55a2.25 2.25 0 00-2.134 0l-1.022.55m0 0l-4.661 2.51m16.5 1.615a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V8.844a2.25 2.25 0 011.183-1.98l7.5-4.04a2.25 2.25 0 012.134 0l7.5 4.04a2.25 2.25 0 011.183 1.98V19.5z" />
+              </svg>
+            </div>
             <div>
-              <strong class="font-semibold">Private Archive ("For Myself"):</strong>
-              <p class="mt-0.5 text-amber-800">
+              <strong class="font-semibold text-[#1E1B18]">Private Archive (“For Myself”):</strong>
+              <p class="mt-0.5 text-[#6D655C]">
                 These letters were sealed by you in the past and configured as private. Now that their unlock date has passed, their full text is decrypted and accessible exclusively to you.
               </p>
             </div>
           </div>
 
           @if (isLoadingLetters()) {
-            <div class="py-12 text-center text-xs text-[#6E665F]">
-              <span class="animate-spin text-xl inline-block mb-2">⏳</span>
+            <div class="py-12 text-center text-xs text-[#6D655C] flex flex-col items-center gap-2.5">
+              <span class="w-5 h-5 border-2 border-[#B84E29] border-t-transparent rounded-full animate-spin"></span>
               <p>Opening private archive...</p>
             </div>
           } @else if (unlockedLetters().length === 0) {
-            <div class="bg-white rounded-3xl p-10 border border-[#E5DDD3] text-center space-y-3">
-              <span class="text-4xl">✉️</span>
-              <h3 class="font-serif-display text-lg font-bold text-[#231F20]">No Unlocked Private Letters Yet</h3>
-              <p class="text-xs text-[#6E665F] max-w-md mx-auto">
-                You haven't written any private letters that have reached their opening date. When you seal a letter "For Myself" on the main board, it will open here.
+            <div class="bh-surface rounded-3xl p-10 text-center space-y-3">
+              <div class="w-12 h-12 rounded-2xl bg-[#FAF6F0] border border-[#E6DDD2] text-[#B84E29] flex items-center justify-center mx-auto">
+                <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.65">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75" />
+                </svg>
+              </div>
+              <h3 class="font-serif-display text-lg font-semibold text-[#1E1B18]">No Unlocked Private Letters Yet</h3>
+              <p class="text-xs text-[#6D655C] max-w-md mx-auto leading-relaxed">
+                You haven't written any private letters that have reached their opening date. When you seal a letter “For Myself” on the main board, it will open here.
               </p>
               <a
                 routerLink="/"
-                class="inline-block mt-2 px-4 py-2 rounded-xl bg-[#C85A32] text-white text-xs font-semibold hover:bg-[#B34E2A] transition shadow-xs">
+                class="inline-block mt-2 px-5 py-2.5 rounded-full bg-[#B84E29] text-white text-xs font-medium hover:bg-[#9E3F1E] transition shadow-sm">
                 Write a Letter
               </a>
             </div>
           } @else {
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
               @for (letter of unlockedLetters(); track letter.id) {
-                <article class="bg-[#FBF9F5] rounded-3xl p-6 border border-[#E5DDD3] shadow-sm hover:shadow-md transition space-y-4 relative flex flex-col justify-between">
+                <article class="bg-[#FCF9F2] rounded-3xl p-6 border border-[#E6DDD2] shadow-sm hover:shadow-md transition space-y-4 relative flex flex-col justify-between">
                   <div>
                     <!-- Badge & Date Header -->
-                    <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#6E665F] border-b border-[#E5DDD3] pb-3 mb-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#6D655C] border-b border-[#E6DDD2] pb-3 mb-3.5">
                       <div class="flex flex-wrap items-center gap-1.5">
-                        <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 font-semibold flex items-center gap-1">
-                          <span>🔓</span> Unlocked
+                        <span class="px-2.5 py-0.5 rounded-full bg-[#E7F0EE] text-[#23534D] border border-[#23534D]/15 font-medium flex items-center gap-1">
+                          <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 10.5V6.75a4.5 4.5 0 119 0v3.75M3.75 21.75h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H3.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
+                          </svg>
+                          Unlocked
                         </span>
                         @let letterBadge = getModerationBadge(letter.moderation_status);
                         <span
@@ -284,27 +315,30 @@ interface CountdownDisplay {
                           {{ letterBadge.label }}
                         </span>
                       </div>
-                      <span>Unlocked: {{ formatReadableDate(letter.unlock_date) }}</span>
+                      <span>Unlocked {{ formatReadableDate(letter.unlock_date) }}</span>
                     </div>
 
                     <!-- Title & District -->
-                    <h3 class="font-serif-display text-lg font-bold text-[#231F20] leading-snug">
+                    <h3 class="font-serif-display text-lg font-semibold text-[#1E1B18] leading-snug">
                       {{ letter.title }}
                     </h3>
-                    <p class="text-xs text-[#6E665F] mt-1 flex items-center gap-1">
-                      <span>📍</span>
+                    <p class="text-xs text-[#6D655C] mt-1 flex items-center gap-1.5">
+                      <svg class="w-3.5 h-3.5 text-[#B84E29] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" />
+                      </svg>
                       <span>{{ letter.location?.district || 'District Board' }}, {{ letter.location?.city || 'Brighton' }}</span>
                     </p>
 
-                    <!-- Letter Body in vintage paper quote style -->
-                    <div class="mt-4 p-4 rounded-2xl bg-white border border-[#E5DDD3] text-xs font-serif italic text-[#3B3531] leading-relaxed shadow-xs whitespace-pre-wrap break-words max-h-72 overflow-y-auto">
-                      "{{ letter.letter_text }}"
+                    <!-- Letter Body in vintage stationery style -->
+                    <div class="mt-4 p-4 sm:p-5 rounded-2xl bg-[#FFFDF9] border border-[#E6DDD2] text-[13px] font-serif-display italic text-[#2C2723] leading-relaxed whitespace-pre-wrap break-words max-h-72 overflow-y-auto">
+                      “{{ letter.letter_text }}”
                     </div>
                   </div>
 
-                  <div class="pt-3 border-t border-[#E5DDD3] flex items-center justify-between text-[11px] text-[#6E665F]">
-                    <span>Written on {{ formatReadableDate(letter.created_at) }}</span>
-                    <span class="font-mono text-[10px] bg-stone-100 px-2 py-0.5 rounded text-stone-500">Private</span>
+                  <div class="pt-3 border-t border-[#E6DDD2] flex items-center justify-between text-[11px] text-[#6D655C]">
+                    <span>Written {{ formatReadableDate(letter.created_at) }}</span>
+                    <span class="font-mono text-[10px] bg-[#F3ECE2] px-2.5 py-0.5 rounded-full text-[#6D655C]">Private</span>
                   </div>
                 </article>
               }
@@ -316,53 +350,64 @@ interface CountdownDisplay {
       <!-- TAB 3: MY SEALED TIME CAPSULES (LIVE COUNTDOWN TIMERS) -->
       @if (activeTab() === 'sealed-capsules') {
         <section class="space-y-4 animate-fadeIn">
-          <div class="bg-stone-100/80 border border-[#E5DDD3] rounded-2xl p-4 text-xs text-[#231F20] leading-relaxed flex items-start gap-3">
-            <span class="text-xl shrink-0">⏳</span>
+          <div class="bg-[#FAF6F0] border border-[#E6DDD2] rounded-2xl p-4 text-xs text-[#2C2723] leading-relaxed flex items-start gap-3">
+            <div class="w-8 h-8 rounded-xl bg-[#F5E6DF] text-[#B84E29] flex items-center justify-center shrink-0 mt-0.5">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.85">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
+              </svg>
+            </div>
             <div>
-              <strong class="font-semibold">Cryptographically Sealed Content:</strong>
-              <p class="mt-0.5 text-[#6E665F]">
+              <strong class="font-semibold text-[#1E1B18]">Cryptographically Sealed Content:</strong>
+              <p class="mt-0.5 text-[#6D655C]">
                 The letter text inside these capsules is locked in database storage. Nobody—including site administrators—can read the content until the countdown expires.
               </p>
             </div>
           </div>
 
           @if (isLoadingSealed()) {
-            <div class="py-12 text-center text-xs text-[#6E665F]">
-              <span class="animate-spin text-xl inline-block mb-2">⏳</span>
+            <div class="py-12 text-center text-xs text-[#6D655C] flex flex-col items-center gap-2.5">
+              <span class="w-5 h-5 border-2 border-[#B84E29] border-t-transparent rounded-full animate-spin"></span>
               <p>Checking sealed vault...</p>
             </div>
           } @else if (sealedLetters().length === 0) {
-            <div class="bg-white rounded-3xl p-10 border border-[#E5DDD3] text-center space-y-3">
-              <span class="text-4xl">🔒</span>
-              <h3 class="font-serif-display text-lg font-bold text-[#231F20]">No Active Sealed Capsules</h3>
-              <p class="text-xs text-[#6E665F] max-w-md mx-auto">
-                You do not have any sealed letters waiting for unlock. Visit the main board to seal a future letter for the district or for your future self!
+            <div class="bh-surface rounded-3xl p-10 text-center space-y-3">
+              <div class="w-12 h-12 rounded-2xl bg-[#FAF6F0] border border-[#E6DDD2] text-[#B84E29] flex items-center justify-center mx-auto">
+                <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.65">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
+                </svg>
+              </div>
+              <h3 class="font-serif-display text-lg font-semibold text-[#1E1B18]">No Active Sealed Capsules</h3>
+              <p class="text-xs text-[#6D655C] max-w-md mx-auto leading-relaxed">
+                You do not have any sealed letters waiting for unlock. Visit the main board to seal a future letter for the district or for your future self.
               </p>
               <a
                 routerLink="/"
-                class="inline-block mt-2 px-4 py-2 rounded-xl bg-[#231F20] text-white text-xs font-semibold hover:bg-[#3A3537] transition shadow-xs">
+                class="inline-block mt-2 px-5 py-2.5 rounded-full bg-[#1E1B18] text-[#FFFDF9] text-xs font-medium hover:bg-[#332E29] transition shadow-sm">
                 Seal a Time Capsule
               </a>
             </div>
           } @else {
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
               @for (capsule of sealedLetters(); track capsule.id) {
                 @let timer = getCountdown(capsule.unlock_date);
 
-                <article class="bg-white rounded-3xl p-6 border-2 border-amber-200/90 shadow-sm relative space-y-4 flex flex-col justify-between">
+                <article class="bh-surface rounded-3xl p-6 border border-[#B84E29]/25 relative space-y-4 flex flex-col justify-between">
                   <div>
                     <!-- Header -->
-                    <div class="flex flex-wrap items-center justify-between gap-2 text-xs border-b border-amber-100 pb-3 mb-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2 text-xs border-b border-[#E6DDD2] pb-3 mb-3.5">
                       <div class="flex flex-wrap items-center gap-1.5">
-                        <span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 font-bold text-[11px] flex items-center gap-1">
-                          <span>🔒</span> Sealed
+                        <span class="px-2.5 py-0.5 rounded-full bg-[#F5E6DF] text-[#9E3F1E] border border-[#B84E29]/20 font-semibold text-[11px] flex items-center gap-1">
+                          <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
+                          </svg>
+                          Sealed
                         </span>
                         @if (capsule.is_private) {
-                          <span class="px-2 py-0.5 rounded-full bg-stone-100 text-[#6E665F] text-[10px] font-semibold">
+                          <span class="px-2 py-0.5 rounded-full bg-[#F3ECE2] text-[#6D655C] text-[10px] font-semibold">
                             For Myself
                           </span>
                         } @else {
-                          <span class="px-2 py-0.5 rounded-full bg-teal-50 text-teal-800 text-[10px] font-semibold">
+                          <span class="px-2 py-0.5 rounded-full bg-[#E7F0EE] text-[#23534D] text-[10px] font-semibold">
                             Public District
                           </span>
                         }
@@ -374,56 +419,62 @@ interface CountdownDisplay {
                         </span>
                       </div>
 
-                      <span class="text-[11px] text-[#6E665F]">
+                      <span class="text-[11px] text-[#6D655C]">
                         Unlocks {{ formatReadableDate(capsule.unlock_date) }}
                       </span>
                     </div>
 
                     <!-- Title -->
-                    <h3 class="font-serif-display text-lg font-bold text-[#231F20]">
+                    <h3 class="font-serif-display text-lg font-semibold text-[#1E1B18]">
                       {{ capsule.title }}
                     </h3>
-                    <p class="text-xs text-[#6E665F] mt-1 flex items-center gap-1">
-                      <span>📍</span>
+                    <p class="text-xs text-[#6D655C] mt-1 flex items-center gap-1.5">
+                      <svg class="w-3.5 h-3.5 text-[#B84E29] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" />
+                      </svg>
                       <span>{{ capsule.location_name || 'District Board' }}</span>
                     </p>
 
                     <!-- LIVE COUNTDOWN TIMER (DAYS : HOURS : MINUTES : SECONDS) -->
-                    <div class="mt-5 p-4 rounded-2xl bg-amber-50/80 border border-amber-200 text-center">
-                      <p class="text-[10px] uppercase tracking-wider text-amber-800 font-bold mb-2">
+                    <div class="mt-5 p-4 rounded-2xl bg-[#FAF6F0] border border-[#E6DDD2] text-center">
+                      <p class="text-[10px] uppercase tracking-[0.14em] text-[#8F3A1C] font-semibold mb-2.5">
                         Time Remaining Until Opening
                       </p>
-                      
+
                       @if (timer.isExpired) {
-                        <div class="py-2 text-emerald-700 font-bold text-sm flex items-center justify-center gap-2">
-                          <span>🔓</span> Ready to unlock! Refresh to view.
+                        <div class="py-2 text-[#23534D] font-semibold text-sm flex items-center justify-center gap-2">
+                          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 10.5V6.75a4.5 4.5 0 119 0v3.75M3.75 21.75h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H3.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
+                          </svg>
+                          Ready to unlock · Refresh to view
                         </div>
                       } @else {
                         <div class="grid grid-cols-4 gap-2 max-w-xs mx-auto">
-                          <div class="bg-white p-2 rounded-xl border border-amber-200 shadow-xs">
-                            <span class="block text-lg font-mono font-bold text-amber-950 tabular-nums">{{ timer.days }}</span>
-                            <span class="text-[9px] uppercase text-[#6E665F]">Days</span>
+                          <div class="bg-[#FFFDF9] p-2.5 rounded-xl border border-[#E6DDD2]">
+                            <span class="block text-lg font-mono font-semibold text-[#1E1B18] tabular-nums">{{ timer.days }}</span>
+                            <span class="text-[9px] uppercase tracking-wider text-[#8A8177]">Days</span>
                           </div>
-                          <div class="bg-white p-2 rounded-xl border border-amber-200 shadow-xs">
-                            <span class="block text-lg font-mono font-bold text-amber-950 tabular-nums">{{ timer.hours }}</span>
-                            <span class="text-[9px] uppercase text-[#6E665F]">Hours</span>
+                          <div class="bg-[#FFFDF9] p-2.5 rounded-xl border border-[#E6DDD2]">
+                            <span class="block text-lg font-mono font-semibold text-[#1E1B18] tabular-nums">{{ timer.hours }}</span>
+                            <span class="text-[9px] uppercase tracking-wider text-[#8A8177]">Hours</span>
                           </div>
-                          <div class="bg-white p-2 rounded-xl border border-amber-200 shadow-xs">
-                            <span class="block text-lg font-mono font-bold text-amber-950 tabular-nums">{{ timer.minutes }}</span>
-                            <span class="text-[9px] uppercase text-[#6E665F]">Min</span>
+                          <div class="bg-[#FFFDF9] p-2.5 rounded-xl border border-[#E6DDD2]">
+                            <span class="block text-lg font-mono font-semibold text-[#1E1B18] tabular-nums">{{ timer.minutes }}</span>
+                            <span class="text-[9px] uppercase tracking-wider text-[#8A8177]">Min</span>
                           </div>
-                          <div class="bg-white p-2 rounded-xl border border-amber-200 shadow-xs">
-                            <span class="block text-lg font-mono font-bold text-amber-950 tabular-nums">{{ timer.seconds }}</span>
-                            <span class="text-[9px] uppercase text-[#6E665F]">Sec</span>
+                          <div class="bg-[#FFFDF9] p-2.5 rounded-xl border border-[#E6DDD2]">
+                            <span class="block text-lg font-mono font-semibold text-[#B84E29] tabular-nums">{{ timer.seconds }}</span>
+                            <span class="text-[9px] uppercase tracking-wider text-[#8A8177]">Sec</span>
                           </div>
                         </div>
                       }
                     </div>
                   </div>
 
-                  <div class="pt-3 border-t border-[#E5DDD3] text-[11px] text-[#6E665F] flex items-center justify-between">
-                    <span>Sealed on {{ formatReadableDate(capsule.created_at) }}</span>
-                    <span class="text-amber-800 font-semibold text-[10px]">Content Protected</span>
+                  <div class="pt-3 border-t border-[#E6DDD2] text-[11px] text-[#6D655C] flex items-center justify-between">
+                    <span>Sealed {{ formatReadableDate(capsule.created_at) }}</span>
+                    <span class="text-[#8F3A1C] font-medium text-[10px] uppercase tracking-wider">Content Protected</span>
                   </div>
                 </article>
               }
@@ -432,136 +483,159 @@ interface CountdownDisplay {
         </section>
       }
 
-      <!-- TAB 4: MY UPLOADED PHOTOS & VIDEOS (WITH DELETE WORKFLOW) -->
+      <!-- TAB 4: MY UPLOADED PHOTOS & VIDEOS (WITH EDIT & DELETE WORKFLOW) -->
       @if (activeTab() === 'media') {
         <section class="space-y-4 animate-fadeIn">
-          <div class="bg-white border border-[#E5DDD3] rounded-2xl p-4 text-xs text-[#231F20] leading-relaxed flex items-start gap-3 shadow-xs">
-            <span class="text-xl shrink-0">🛡️</span>
+          <div class="bh-surface rounded-2xl p-4 text-xs text-[#2C2723] leading-relaxed flex items-start gap-3">
+            <div class="w-8 h-8 rounded-xl bg-[#E7F0EE] text-[#23534D] flex items-center justify-center shrink-0 mt-0.5">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.85">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
+              </svg>
+            </div>
             <div>
-              <strong class="font-semibold">Media Ownership & Deletion:</strong>
-              <p class="mt-0.5 text-[#6E665F]">
-                You have full control over your media contributions. Deleting a photo or video removes it from the district board and calls Cloudflare R2 storage to permanently purge the asset file.
+              <strong class="font-semibold text-[#1E1B18]">Media Ownership & Control:</strong>
+              <p class="mt-0.5 text-[#6D655C]">
+                You have full control over your media contributions. Edit captions anytime, or delete a photo or video to permanently remove it from the archive and Cloudflare R2 storage.
               </p>
             </div>
           </div>
 
           @if (deleteSuccess()) {
-            <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs flex items-center gap-2">
-              <span>✓</span>
+            <div class="p-3.5 rounded-2xl bg-[#E7F0EE] border border-[#23534D]/20 text-[#23534D] text-xs flex items-center gap-2">
+              <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+              </svg>
               <span>{{ deleteSuccess() }}</span>
             </div>
           }
 
           @if (editSuccess()) {
-            <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs flex items-center justify-between gap-2">
+            <div class="p-3.5 rounded-2xl bg-[#E7F0EE] border border-[#23534D]/20 text-[#23534D] text-xs flex items-center justify-between gap-2">
               <div class="flex items-center gap-2">
-                <span>✓</span>
+                <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                </svg>
                 <span>{{ editSuccess() }}</span>
               </div>
               <button
                 type="button"
                 (click)="editSuccess.set(null)"
-                class="text-emerald-700 hover:text-emerald-900 font-bold text-xs cursor-pointer">
-                ✕
+                aria-label="Dismiss notification"
+                class="w-6 h-6 rounded-full hover:bg-[#23534D]/10 text-[#23534D] flex items-center justify-center cursor-pointer">
+                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
               </button>
             </div>
           }
 
           @if (isLoadingMedia()) {
-            <div class="py-12 text-center text-xs text-[#6E665F]">
-              <span class="animate-spin text-xl inline-block mb-2">⏳</span>
+            <div class="py-12 text-center text-xs text-[#6D655C] flex flex-col items-center gap-2.5">
+              <span class="w-5 h-5 border-2 border-[#B84E29] border-t-transparent rounded-full animate-spin"></span>
               <p>Loading your media library...</p>
             </div>
           } @else if (mediaList().length === 0) {
-            <div class="bg-white rounded-3xl p-10 border border-[#E5DDD3] text-center space-y-3">
-              <span class="text-4xl">📷</span>
-              <h3 class="font-serif-display text-lg font-bold text-[#231F20]">No Uploaded Media</h3>
-              <p class="text-xs text-[#6E665F] max-w-md mx-auto">
-                You haven't contributed any photos or videos yet. Capture or upload a local moment to help preserve the neighborhood's living memory.
+            <div class="bh-surface rounded-3xl p-10 text-center space-y-3">
+              <div class="w-12 h-12 rounded-2xl bg-[#FAF6F0] border border-[#E6DDD2] text-[#23534D] flex items-center justify-center mx-auto">
+                <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.65">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M6.827 6.175A2.31 2.31 0 015.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 00-1.134-.175 2.31 2.31 0 01-1.64-1.055l-.822-1.316a2.192 2.192 0 00-1.736-1.039 48.774 48.774 0 00-5.232 0 2.192 2.192 0 00-1.736 1.039l-.821 1.316z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 12.75a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0z" />
+                </svg>
+              </div>
+              <h3 class="font-serif-display text-lg font-semibold text-[#1E1B18]">No Uploaded Media</h3>
+              <p class="text-xs text-[#6D655C] max-w-md mx-auto leading-relaxed">
+                You haven't contributed any photos or videos yet. Capture or upload a local moment to help preserve the neighbourhood's living memory.
               </p>
               <a
                 routerLink="/"
-                class="inline-block mt-2 px-4 py-2 rounded-xl bg-[#2A6F68] text-white text-xs font-semibold hover:bg-[#215953] transition shadow-xs">
+                class="inline-block mt-2 px-5 py-2.5 rounded-full bg-[#23534D] text-white text-xs font-medium hover:bg-[#1B423D] transition shadow-sm">
                 Upload First Photo
               </a>
             </div>
           } @else {
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
               @for (item of mediaList(); track item.id) {
-                <div class="bg-white rounded-3xl overflow-hidden border border-[#E5DDD3] shadow-sm flex flex-col justify-between group">
+                <div class="bh-surface rounded-3xl overflow-hidden flex flex-col justify-between group transition-all duration-300 ease-out hover:scale-[1.03] hover:-translate-y-1 hover:shadow-xl hover:z-10">
                   <!-- Media Preview Box -->
-                  <div class="relative w-full h-48 bg-stone-200 overflow-hidden">
+                  <div class="relative w-full h-48 bg-[#EFE8DC] overflow-hidden">
                     @let mediaBadge = getModerationBadge(item.moderation_status);
                     @if (!item.media_url) {
-                      <div class="w-full h-full bg-stone-100 flex flex-col items-center justify-center p-4 text-center gap-1.5">
-                        <span class="text-2xl">🛡️</span>
-                        <span class="text-xs font-semibold text-[#231F20]">Media removed after safety review</span>
+                      <div class="w-full h-full bg-[#FAF6F0] flex flex-col items-center justify-center p-4 text-center gap-2">
+                        <svg class="w-6 h-6 text-[#8A8177]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
+                        </svg>
+                        <span class="text-xs font-medium text-[#6D655C]">Media removed after safety review</span>
                       </div>
                     } @else if (item.type === 'video') {
-                      <div class="w-full h-full bg-black flex items-center justify-center relative">
-                        <video 
-                          [src]="item.media_url" 
-                          preload="metadata" 
-                          muted 
-                          playsinline 
+                      <div class="w-full h-full bg-[#1E1B18] flex items-center justify-center relative">
+                        <video
+                          [src]="item.media_url"
+                          preload="metadata"
+                          muted
+                          playsinline
                           class="w-full h-full object-cover">
                         </video>
-                        <div class="absolute inset-0 bg-black/25 flex items-center justify-center pointer-events-none">
-                          <div class="w-10 h-10 rounded-full bg-white/90 text-stone-900 flex items-center justify-center shadow-md text-xs font-bold">
-                            ▶
+                        <div class="absolute inset-0 bg-[#1E1B18]/25 flex items-center justify-center pointer-events-none">
+                          <div class="w-10 h-10 rounded-full bg-[#FFFDF9]/95 text-[#1E1B18] flex items-center justify-center shadow-md">
+                            <svg class="w-4 h-4 ml-0.5" fill="currentColor" viewBox="0 0 24 24">
+                              <path d="M8 5v14l11-7z"/>
+                            </svg>
                           </div>
                         </div>
-                        <span class="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-black/70 text-white text-[10px] font-mono pointer-events-none">
-                          VIDEO
+                        <span class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-full bg-[#1E1B18]/75 text-[#FFFDF9] text-[10px] font-medium tracking-wider uppercase pointer-events-none">
+                          Video
                         </span>
                       </div>
                     } @else {
                       <img
                         [src]="item.media_url"
                         [alt]="item.title"
-                        class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
-                      <span class="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-black/60 text-white text-[10px] font-mono">
-                        PHOTO
+                        class="w-full h-full object-cover" />
+                      <span class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-full bg-[#1E1B18]/65 text-[#FFFDF9] text-[10px] font-medium tracking-wider uppercase">
+                        Photo
                       </span>
                     }
 
                     <!-- Moderation Status Badge -->
                     <span
-                      class="absolute top-2 right-2 px-2 py-0.5 rounded-full text-[10px] font-semibold border shadow-2xs backdrop-blur-xs"
+                      class="absolute top-2.5 right-2.5 px-2.5 py-0.5 rounded-full text-[10px] font-semibold border shadow-xs backdrop-blur-xs"
                       [ngClass]="mediaBadge.classes">
                       {{ mediaBadge.label }}
                     </span>
                   </div>
 
                   <!-- Details -->
-                  <div class="p-4 space-y-2 flex-1 flex flex-col justify-between">
+                  <div class="p-4 sm:p-5 space-y-2.5 flex-1 flex flex-col justify-between">
                     <div>
-                      <h4 class="font-serif-display font-bold text-sm text-[#231F20] line-clamp-1">
+                      <h4 class="font-serif-display font-semibold text-[15px] text-[#1E1B18] line-clamp-1">
                         {{ item.title }}
                       </h4>
-                      <p class="text-[11px] text-[#6E665F] flex items-center gap-1 mt-0.5">
-                        <span>📍</span>
+                      <p class="text-[11px] text-[#6D655C] flex items-center gap-1.5 mt-1">
+                        <svg class="w-3.5 h-3.5 text-[#B84E29] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" />
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" />
+                        </svg>
                         <span>{{ item.location?.district || 'District Board' }}</span>
                       </p>
                       @if (item.moderation_status === 'rejected' || item.moderation_status === 'flagged') {
-                        <p class="mt-2 text-[11px] text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-2.5 py-1.5 leading-snug">
+                        <p class="mt-2.5 text-[11px] text-rose-700 bg-rose-50/90 border border-rose-200 rounded-xl px-2.5 py-1.5 leading-snug">
                           {{ getFriendlyModerationReason(item.moderation_reason) }}
                         </p>
                       }
                     </div>
 
-                    <div class="pt-3 border-t border-[#E5DDD3] flex flex-wrap items-center justify-between gap-2">
-                      <span class="text-[10px] text-[#6E665F]">
-                        {{ item.captured_at ? ('🗓️ Captured ' + formatReadableDate(item.captured_at)) : formatReadableDate(item.created_at) }}
+                    <div class="pt-3 border-t border-[#E6DDD2] flex flex-wrap items-center justify-between gap-2">
+                      <span class="text-[10px] text-[#8A8177]">
+                        {{ item.captured_at ? ('Captured ' + formatReadableDate(item.captured_at)) : formatReadableDate(item.created_at) }}
                       </span>
                       <div class="flex items-center gap-1.5">
                         @if (item.moderation_status !== 'rejected') {
                           <button
                             type="button"
                             (click)="openEditCaption(item)"
-                            class="px-2.5 py-1 rounded-lg text-xs font-semibold text-[#231F20] bg-[#FAF7F2] hover:bg-[#F7E6DF] hover:text-[#C85A32] hover:border-[#C85A32]/40 border border-[#E5DDD3] transition flex items-center gap-1 cursor-pointer">
-                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                            class="px-2.5 py-1 rounded-full text-[11px] font-medium text-[#1E1B18] bg-[#FAF6F0] hover:bg-[#F5E6DF] hover:text-[#B84E29] hover:border-[#B84E29]/35 border border-[#DFD5C8] transition flex items-center gap-1 cursor-pointer">
+                            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                              <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                             </svg>
                             <span>Edit</span>
                           </button>
@@ -569,9 +643,9 @@ interface CountdownDisplay {
                         <button
                           type="button"
                           (click)="confirmDelete(item)"
-                          class="px-2.5 py-1 rounded-lg text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition flex items-center gap-1 cursor-pointer">
-                          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                          class="px-2.5 py-1 rounded-full text-[11px] font-medium text-rose-700 bg-rose-50/80 hover:bg-rose-100 border border-rose-200/80 transition flex items-center gap-1 cursor-pointer">
+                          <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                           </svg>
                           <span>Delete</span>
                         </button>
@@ -587,21 +661,23 @@ interface CountdownDisplay {
 
       <!-- CONFIRMATION MODAL FOR MEDIA DELETION -->
       @if (itemToDelete()) {
-        <div 
-          class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 animate-fadeIn"
+        <div
+          class="fixed inset-0 z-50 bg-[#1E1B18]/55 backdrop-blur-sm flex items-center justify-center p-4 animate-fadeIn"
           (click)="cancelDelete()">
-          <div 
-            class="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl border border-[#E5DDD3]"
+          <div
+            class="bg-[#FFFDF9] rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl border border-[#E6DDD2]"
             (click)="$event.stopPropagation()">
-            
-            <div class="w-12 h-12 rounded-2xl bg-rose-100 text-rose-700 flex items-center justify-center text-xl font-bold">
-              🗑️
+
+            <div class="w-11 h-11 rounded-2xl bg-rose-50 border border-rose-200/80 text-rose-700 flex items-center justify-center">
+              <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.85">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+              </svg>
             </div>
 
             <div>
-              <h3 class="font-serif-display text-lg font-bold text-[#231F20]">Delete Memory Permanently?</h3>
-              <p class="text-xs text-[#6E665F] mt-1.5 leading-relaxed">
-                Are you sure you want to delete <strong>"{{ itemToDelete()?.title }}"</strong>? This action will remove it from the district board and permanently purge the file from Cloudflare R2 storage.
+              <h3 class="font-serif-display text-lg font-semibold text-[#1E1B18]">Delete Memory Permanently?</h3>
+              <p class="text-xs text-[#6D655C] mt-1.5 leading-relaxed">
+                Are you sure you want to delete <strong class="text-[#1E1B18]">“{{ itemToDelete()?.title }}”</strong>? This action will remove it from the district board and permanently purge the file from Cloudflare R2 storage.
               </p>
             </div>
 
@@ -610,7 +686,7 @@ interface CountdownDisplay {
                 type="button"
                 (click)="cancelDelete()"
                 [disabled]="isDeleting()"
-                class="px-4 py-2 rounded-xl border border-[#E5DDD3] text-xs font-semibold text-[#231F20] hover:bg-stone-100 transition cursor-pointer">
+                class="px-4 py-2 rounded-full border border-[#DFD5C8] text-xs font-medium text-[#1E1B18] hover:bg-[#F3ECE2] transition cursor-pointer">
                 Cancel
               </button>
 
@@ -618,9 +694,9 @@ interface CountdownDisplay {
                 type="button"
                 (click)="executeDelete()"
                 [disabled]="isDeleting()"
-                class="px-4 py-2 rounded-xl bg-rose-600 text-white text-xs font-semibold hover:bg-rose-700 transition flex items-center gap-1.5 shadow-xs cursor-pointer">
+                class="px-4 py-2 rounded-full bg-rose-600 text-white text-xs font-medium hover:bg-rose-700 transition flex items-center gap-1.5 shadow-sm cursor-pointer">
                 @if (isDeleting()) {
-                  <span class="animate-spin text-xs">⏳</span>
+                  <span class="w-3.5 h-3.5 border-2 border-white/80 border-t-transparent rounded-full animate-spin"></span>
                   <span>Purging...</span>
                 } @else {
                   <span>Delete Memory</span>
@@ -634,27 +710,29 @@ interface CountdownDisplay {
       <!-- EDIT CAPTION MODAL -->
       @if (itemToEdit(); as editItem) {
         <div
-          class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 animate-fadeIn"
+          class="fixed inset-0 z-50 bg-[#1E1B18]/55 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 animate-fadeIn"
           (click)="cancelEditCaption()">
           <div
-            class="bg-white rounded-3xl max-w-md w-full p-5 sm:p-6 space-y-4 shadow-2xl border border-[#E5DDD3] max-h-[90vh] overflow-y-auto"
+            class="bg-[#FFFDF9] rounded-3xl max-w-md w-full p-5 sm:p-6 space-y-4 shadow-2xl border border-[#E6DDD2] max-h-[90vh] overflow-y-auto"
             role="dialog"
             aria-modal="true"
             aria-labelledby="edit-caption-modal-title"
             (click)="$event.stopPropagation()">
 
             <!-- Header -->
-            <div class="flex items-center justify-between border-b border-[#E5DDD3] pb-3">
+            <div class="flex items-center justify-between border-b border-[#E6DDD2] pb-3.5">
               <div class="flex items-center gap-2.5">
-                <div class="w-9 h-9 rounded-xl bg-[#F7E6DF] text-[#C85A32] flex items-center justify-center text-base shrink-0">
-                  ✏️
+                <div class="w-9 h-9 rounded-xl bg-[#F5E6DF] text-[#B84E29] flex items-center justify-center shrink-0">
+                  <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                  </svg>
                 </div>
                 <div>
-                  <h3 id="edit-caption-modal-title" class="font-serif-display text-base font-bold text-[#231F20]">
+                  <h3 id="edit-caption-modal-title" class="font-serif-display text-base font-semibold text-[#1E1B18]">
                     Edit {{ editItem.type === 'video' ? 'Video' : 'Photo' }} Caption
                   </h3>
-                  <p class="text-[11px] text-[#6E665F]">
-                    📍 {{ editItem.location?.district || 'District Board' }}
+                  <p class="text-[11px] text-[#6D655C] flex items-center gap-1">
+                    <span>{{ editItem.location?.district || 'District Board' }}</span>
                   </p>
                 </div>
               </div>
@@ -663,29 +741,33 @@ interface CountdownDisplay {
                 (click)="cancelEditCaption()"
                 [disabled]="isSavingCaption()"
                 aria-label="Close edit dialog"
-                class="w-7 h-7 rounded-full bg-stone-200/80 hover:bg-stone-300 text-stone-700 flex items-center justify-center text-xs font-bold cursor-pointer disabled:opacity-50">
-                ✕
+                class="w-8 h-8 rounded-full bg-[#F3ECE2] hover:bg-[#E6DDD2] text-[#6D655C] hover:text-[#1E1B18] flex items-center justify-center transition cursor-pointer disabled:opacity-50">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
               </button>
             </div>
 
             <!-- Media Context Preview -->
             @if (editItem.media_url) {
-              <div class="flex items-center gap-3 p-2.5 rounded-2xl bg-[#FAF7F2] border border-[#E5DDD3]">
+              <div class="flex items-center gap-3 p-2.5 rounded-2xl bg-[#FAF6F0] border border-[#E6DDD2]">
                 @if (editItem.type === 'video') {
-                  <div class="w-14 h-14 rounded-xl bg-stone-900 text-white flex items-center justify-center text-lg shrink-0">
-                    ▶
+                  <div class="w-14 h-14 rounded-xl bg-[#1E1B18] text-[#FFFDF9] flex items-center justify-center shrink-0">
+                    <svg class="w-5 h-5 ml-0.5" fill="currentColor" viewBox="0 0 24 24">
+                      <path d="M8 5v14l11-7z"/>
+                    </svg>
                   </div>
                 } @else {
                   <img
                     [src]="editItem.media_url"
                     [alt]="editItem.title"
-                    class="w-14 h-14 rounded-xl object-cover border border-white shadow-2xs shrink-0" />
+                    class="w-14 h-14 rounded-xl object-cover border border-[#FFFDF9] shadow-xs shrink-0" />
                 }
                 <div class="min-w-0 flex-1">
-                  <span class="text-[10px] uppercase font-bold tracking-wider text-[#6E665F] block">
+                  <span class="text-[10px] uppercase font-semibold tracking-[0.12em] text-[#8A8177] block">
                     Current caption
                   </span>
-                  <p class="text-xs font-medium text-[#231F20] truncate">
+                  <p class="text-xs font-medium text-[#1E1B18] truncate mt-0.5">
                     {{ editItem.title }}
                   </p>
                 </div>
@@ -694,14 +776,14 @@ interface CountdownDisplay {
 
             <!-- Caption Form -->
             <form [formGroup]="editCaptionForm" (ngSubmit)="saveEditedCaption()" class="space-y-3">
-              <div class="space-y-1">
+              <div class="space-y-1.5">
                 <div class="flex items-center justify-between text-xs">
-                  <label for="edit-caption-input" class="font-semibold text-[#231F20]">
+                  <label for="edit-caption-input" class="font-semibold text-[#1E1B18]">
                     New Caption *
                   </label>
                   <span
-                    class="text-[11px] text-[#6E665F]"
-                    [class.text-amber-700]="editCaptionLength() > 140">
+                    class="text-[11px] text-[#8A8177] font-mono tabular-nums"
+                    [class.text-[#B84E29]]="editCaptionLength() > 140">
                     {{ editCaptionLength() }} / 160
                   </span>
                 </div>
@@ -711,7 +793,7 @@ interface CountdownDisplay {
                   rows="3"
                   maxlength="160"
                   placeholder="Write a warm, descriptive caption..."
-                  class="w-full p-3 rounded-2xl border border-[#D8CEC2] text-xs bg-[#FAF7F2] focus:bg-white focus:outline-none focus:border-[#C85A32] resize-none leading-relaxed">
+                  class="w-full p-3 rounded-2xl border border-[#DFD5C8] text-xs bg-[#FAF6F0] focus:bg-[#FFFDF9] focus:outline-none focus:border-[#B84E29] focus:ring-2 focus:ring-[#B84E29]/15 resize-none leading-relaxed transition">
                 </textarea>
                 @if (editCaptionForm.get('title')?.touched && editCaptionForm.get('title')?.invalid) {
                   <p class="text-[11px] text-rose-600">
@@ -721,15 +803,17 @@ interface CountdownDisplay {
               </div>
 
               @if (isSavingCaption()) {
-                <div class="flex items-center gap-2 px-3 py-2.5 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-medium">
-                  <span class="w-3.5 h-3.5 border-2 border-amber-700 border-t-transparent rounded-full animate-spin shrink-0"></span>
+                <div class="flex items-center gap-2 px-3 py-2.5 rounded-2xl bg-[#F5E6DF]/70 border border-[#B84E29]/20 text-[#8F3A1C] text-xs font-medium">
+                  <span class="w-3.5 h-3.5 border-2 border-[#B84E29] border-t-transparent rounded-full animate-spin shrink-0"></span>
                   <span>Checking content safety...</span>
                 </div>
               }
 
               @if (editCaptionError()) {
                 <div class="p-3 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-xs flex items-start gap-2 leading-relaxed">
-                  <span class="shrink-0">🛡️</span>
+                  <svg class="w-4 h-4 shrink-0 text-rose-600 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
+                  </svg>
                   <span>{{ editCaptionError() }}</span>
                 </div>
               }
@@ -739,13 +823,13 @@ interface CountdownDisplay {
                   type="button"
                   (click)="cancelEditCaption()"
                   [disabled]="isSavingCaption()"
-                  class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl border border-[#E5DDD3] text-xs font-semibold text-[#231F20] hover:bg-stone-100 transition cursor-pointer disabled:opacity-50">
+                  class="flex-1 sm:flex-none px-4 py-2.5 rounded-full border border-[#DFD5C8] text-xs font-medium text-[#1E1B18] hover:bg-[#F3ECE2] transition cursor-pointer disabled:opacity-50">
                   Cancel
                 </button>
                 <button
                   type="submit"
                   [disabled]="editCaptionForm.invalid || isSavingCaption()"
-                  class="flex-1 sm:flex-none px-5 py-2.5 rounded-xl bg-[#C85A32] hover:bg-[#B24D28] active:scale-95 text-white text-xs font-bold shadow-xs transition cursor-pointer disabled:opacity-50">
+                  class="flex-1 sm:flex-none px-5 py-2.5 rounded-full bg-[#B84E29] hover:bg-[#9E3F1E] active:scale-95 text-white text-xs font-medium shadow-sm transition cursor-pointer disabled:opacity-50">
                   {{ isSavingCaption() ? 'Checking safety...' : 'Save Caption' }}
                 </button>
               </div>
@@ -1033,7 +1117,7 @@ export class UserCabinetComponent implements OnInit, OnDestroy {
       case 'pending':
         return {
           label: 'Pending',
-          classes: 'bg-amber-50 text-amber-800 border-amber-200'
+          classes: 'bg-[#F5E6DF] text-[#9E3F1E] border-[#B84E29]/20'
         };
       case 'rejected':
         return {
@@ -1049,7 +1133,7 @@ export class UserCabinetComponent implements OnInit, OnDestroy {
       default:
         return {
           label: 'Approved',
-          classes: 'bg-emerald-50 text-emerald-700 border-emerald-200'
+          classes: 'bg-[#E7F0EE] text-[#23534D] border-[#23534D]/20'
         };
     }
   }
