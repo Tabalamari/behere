@@ -24,12 +24,12 @@ import { AuthModalService } from '../../services/auth-modal.service';
               <circle cx="12" cy="11" r="2.2" fill="currentColor" />
             </svg>
           </div>
-          <div>
+          <div class="min-w-0">
             <h1 class="font-serif-display text-xl font-bold tracking-tight text-[#231F20] leading-none group-hover:text-[#C85A32] transition-colors">
               Be HERE
             </h1>
-            <p class="hidden xs:block text-[11px] text-[#6E665F] mt-0.5 tracking-wide">
-              Hyperlocal Collective Memory
+            <p class="text-[11px] sm:text-xs text-[#6E665F] mt-1 leading-snug tracking-wide">
+              Local memories, time capsules and neighbourhood stories
             </p>
           </div>
         </div>
