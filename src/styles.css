@@ -79,6 +79,24 @@ body {
   box-shadow: var(--shadow-polaroid-hover);
 }
 
+/* Silky-smooth editorial button hover scale */
+.bh-btn-lift {
+  will-change: transform;
+  transition:
+    transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.25s ease,
+    border-color 0.25s ease;
+}
+.bh-btn-lift:hover:not(:disabled) {
+  transform: scale(1.06) translateY(-1px);
+  box-shadow: 0 8px 20px -8px rgba(30, 27, 24, 0.24);
+}
+.bh-btn-lift:active:not(:disabled) {
+  transform: scale(0.98) translateY(0);
+  transition-duration: 0.14s;
+}
+
 @keyframes fadeIn {
   from { opacity: 0; transform: translateY(-4px); }
   to { opacity: 1; transform: translateY(0); }

@@ -21,7 +21,7 @@ import { ReportModalComponent } from '../report-modal/report-modal.component';
             type="button"
             (click)="onWishForMe()"
             [disabled]="wishService.isLoading()"
-            class="px-4 py-2 rounded-full bg-[#23534D] hover:bg-[#1B423D] active:scale-[0.98] text-[#FFFDF9] text-xs font-semibold transition flex items-center gap-1.5 shadow-xs cursor-pointer disabled:opacity-50">
+            class="bh-btn-lift px-4 py-2 rounded-full bg-[#23534D] hover:bg-[#1B423D] text-[#FFFDF9] text-xs font-semibold flex items-center gap-1.5 shadow-xs cursor-pointer disabled:opacity-50">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z" />
             </svg>
@@ -32,7 +32,7 @@ import { ReportModalComponent } from '../report-modal/report-modal.component';
           <button 
             type="button"
             (click)="onAddWishClick()"
-            class="px-4 py-2 rounded-full bg-[#FAF6F0] hover:bg-[#F0E8DC] border border-[#DFD5C8] text-[#1E1B18] text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer">
+            class="bh-btn-lift px-4 py-2 rounded-full bg-[#FAF6F0] hover:bg-[#F0E8DC] border border-[#DFD5C8] text-[#1E1B18] text-xs font-semibold flex items-center gap-1.5 cursor-pointer">
             <svg class="w-3.5 h-3.5 text-[#6D655C]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z" />
             </svg>
