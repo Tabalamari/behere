@@ -29,7 +29,7 @@ import { AuthModalService } from '../../services/auth-modal.service';
               Be HERE
             </h1>
             <p class="text-[11px] sm:text-xs text-[#6E665F] mt-1 leading-snug tracking-wide">
-              Local memories, time capsules and neighbourhood stories
+              Neighbourhood memories: photos, videos and letters to the future
             </p>
           </div>
         </div>
