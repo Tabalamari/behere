@@ -63,13 +63,19 @@ body {
 
 /* Tactile Polaroid / Archival Card Physics */
 .bh-polaroid {
+  z-index: var(--card-z, 1);
+  transform: rotate(var(--card-rotate, 0deg)) scale(1);
   box-shadow: var(--shadow-polaroid);
+  will-change: transform;
   transition:
-    transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.42s cubic-bezier(0.22, 1, 0.36, 1),
     border-color 0.25s ease;
 }
-.bh-polaroid:hover {
+.bh-polaroid:hover,
+.bh-polaroid.bh-polaroid-focused {
+  z-index: 35;
+  transform: rotate(0deg) scale(1.32) translateY(-6px);
   box-shadow: var(--shadow-polaroid-hover);
 }
 

@@ -555,7 +555,7 @@ interface CountdownDisplay {
           } @else {
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
               @for (item of mediaList(); track item.id) {
-                <div class="bh-surface rounded-3xl overflow-hidden flex flex-col justify-between group">
+                <div class="bh-surface rounded-3xl overflow-hidden flex flex-col justify-between group transition-all duration-300 ease-out hover:scale-[1.03] hover:-translate-y-1 hover:shadow-xl hover:z-10">
                   <!-- Media Preview Box -->
                   <div class="relative w-full h-48 bg-[#EFE8DC] overflow-hidden">
                     @let mediaBadge = getModerationBadge(item.moderation_status);
@@ -590,7 +590,7 @@ interface CountdownDisplay {
                       <img
                         [src]="item.media_url"
                         [alt]="item.title"
-                        class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out" />
+                        class="w-full h-full object-cover" />
                       <span class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-full bg-[#1E1B18]/65 text-[#FFFDF9] text-[10px] font-medium tracking-wider uppercase">
                         Photo
                       </span>

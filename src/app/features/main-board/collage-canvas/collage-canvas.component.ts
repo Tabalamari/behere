@@ -68,15 +68,15 @@ interface CardLayout {
 
       <!-- STRATIFIED 5x5 ARCHIVAL GALLERY BOARD -->
       <div 
-        class="bh-canvas-board relative w-full h-[560px] sm:h-[670px] rounded-3xl border border-[#DFD5C8] overflow-hidden select-none">
+        class="bh-canvas-board relative w-full h-[560px] sm:h-[670px] rounded-3xl border border-[#DFD5C8] overflow-visible select-none">
         
         <!-- Subtle Museum Pinboard Dot Texture -->
-        <div class="absolute inset-0 opacity-[0.11] pointer-events-none"
+        <div class="absolute inset-0 rounded-3xl overflow-hidden opacity-[0.11] pointer-events-none"
              style="background-image: radial-gradient(#574F47 0.9px, transparent 0.9px); background-size: 26px 26px;">
         </div>
 
         @if (memoryService.isLoading()) {
-          <div class="absolute inset-0 flex items-center justify-center bg-[#FAF6F0]/55 backdrop-blur-xs z-30">
+          <div class="absolute inset-0 rounded-3xl flex items-center justify-center bg-[#FAF6F0]/55 backdrop-blur-xs z-40">
             <div class="flex items-center gap-2.5 px-4 py-2.5 rounded-full bg-[#FFFDF9] border border-[#E6DDD2] shadow-lg text-xs font-medium text-[#1E1B18]">
               <span class="w-3.5 h-3.5 border-2 border-[#B84E29] border-t-transparent rounded-full animate-spin"></span>
               <span>Loading archive...</span>
@@ -90,12 +90,11 @@ interface CardLayout {
             (click)="onCardClick(card.item)"
             [style.left]="card.left"
             [style.top]="card.top"
-            [style.transform]="'rotate(' + card.rotate + 'deg)'"
-            [style.z-index]="focusedCardId() === card.item.id ? 40 : card.zIndex"
-            [class.scale-125]="focusedCardId() === card.item.id"
-            [class.rotate-0]="focusedCardId() === card.item.id"
+            [style.--card-rotate]="card.rotate + 'deg'"
+            [style.--card-z]="card.zIndex"
+            [class.bh-polaroid-focused]="focusedCardId() === card.item.id"
             [class.border-[#B84E29]]="focusedCardId() === card.item.id"
-            class="bh-polaroid absolute w-[19%] h-[19%] sm:w-[18.8%] sm:h-[19%] rounded-lg border border-[#E6DDD2]/95 bg-[#FFFDF9] cursor-pointer hover:scale-[1.28] hover:rotate-0 hover:z-40 hover:border-[#B84E29]/60 flex flex-col group overflow-hidden"
+            class="bh-polaroid absolute w-[19%] h-[19%] sm:w-[18.8%] sm:h-[19%] rounded-lg border border-[#E6DDD2]/95 bg-[#FFFDF9] cursor-pointer hover:border-[#B84E29]/65 flex flex-col group overflow-hidden"
             [ngClass]="card.item.type === 'letter' ? 'p-1 sm:p-1.5' : 'p-1 pb-1.5 sm:p-1.5 sm:pb-2'">
             
             @if (card.item.type === 'letter') {
@@ -159,7 +158,7 @@ interface CardLayout {
                       preload="metadata" 
                       muted 
                       playsinline 
-                      class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 pointer-events-none">
+                      class="w-full h-full object-cover pointer-events-none">
                     </video>
                   } @else {
                     <div class="w-full h-full bg-gradient-to-br from-[#231F1D] via-[#352923] to-[#1D3531] flex flex-col items-center justify-center p-2 text-center">
@@ -181,7 +180,7 @@ interface CardLayout {
                     [src]="card.item.media_url || 'https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=400&q=80'" 
                     [alt]="card.item.title"
                     loading="lazy"
-                    class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                    class="w-full h-full object-cover" />
                 }
 
                 @if (card.item.captured_at) {
