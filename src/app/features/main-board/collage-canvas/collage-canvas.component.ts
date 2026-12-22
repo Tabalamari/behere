@@ -13,6 +13,7 @@ interface CardLayout {
   item: MemoryItem;
   left: string;
   top: string;
+  height: string;
   rotate: number;
   zIndex: number;
 }
@@ -25,20 +26,21 @@ interface CardLayout {
     <section class="space-y-2.5">
       <!-- CANVAS HEADER BAR -->
       <div class="flex flex-wrap items-center justify-between gap-2 px-0.5">
-        <div class="flex items-center gap-2.5">
+        <div class="flex items-center gap-2.5 flex-wrap">
           <span class="w-2 h-2 rounded-full bg-[#B84E29]"></span>
           <h2 class="font-serif-display text-sm sm:text-base font-semibold text-[#1E1B18] tracking-tight">
-            @if (boardState.selectedLocation(); as loc) {
-              {{ loc.district }}, {{ loc.city }} — Archive
-            } @else {
-              Neighbourhood Archive · Latest 25 Memories
-            }
+            {{ archiveScopeTitle() }}
+            <span class="text-[#6D655C] font-normal">
+              · {{ memoryCountLabel() }}
+            </span>
           </h2>
         </div>
         <div class="flex items-center gap-2.5">
-          <span class="text-[11px] text-[#8A8177] select-none hidden sm:inline">
-            Hover to lift · Click to open
-          </span>
+          @if (cardLayouts().length > 0) {
+            <span class="text-[11px] text-[#8A8177] select-none hidden sm:inline">
+              Hover to lift · Click to open
+            </span>
+          }
           <button
             type="button"
             (click)="refreshBoard()"
@@ -66,9 +68,10 @@ interface CardLayout {
         </div>
       }
 
-      <!-- STRATIFIED 5x5 ARCHIVAL GALLERY BOARD -->
+      <!-- STRATIFIED ARCHIVAL GALLERY BOARD -->
       <div 
-        class="bh-canvas-board relative w-full h-[560px] sm:h-[670px] rounded-3xl border border-[#DFD5C8] overflow-visible select-none">
+        class="bh-canvas-board relative w-full rounded-3xl border border-[#DFD5C8] overflow-visible select-none transition-[height] duration-300"
+        [ngClass]="boardHeightClass()">
         
         <!-- Subtle Museum Pinboard Dot Texture -->
         <div class="absolute inset-0 rounded-3xl overflow-hidden opacity-[0.11] pointer-events-none"
@@ -84,17 +87,52 @@ interface CardLayout {
           </div>
         }
 
-        <!-- 25 Tactile Polaroid & Archival Letter Cards -->
+        @if (!memoryService.isLoading() && cardLayouts().length === 0) {
+          <!-- Editorial Empty State (No real memories for this location/filter) -->
+          <div class="absolute inset-0 flex flex-col items-center justify-center p-6 text-center z-10">
+            <div class="max-w-sm bg-[#FFFDF9]/90 backdrop-blur-xs border border-[#E6DDD2] rounded-3xl px-6 py-7 shadow-sm space-y-3">
+              <div class="w-11 h-11 rounded-2xl bg-[#F5E6DF] text-[#B84E29] flex items-center justify-center mx-auto">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z" />
+                  <circle cx="12" cy="13" r="4" />
+                </svg>
+              </div>
+              <h3 class="font-serif-display text-base sm:text-lg font-semibold text-[#1E1B18]">
+                @if (hasActiveLocationFilter()) {
+                  No memories in {{ activeLocationLabel() }} yet
+                } @else if (boardState.filterDate()) {
+                  No memories recorded for this date
+                } @else {
+                  No memories in the archive yet
+                }
+              </h3>
+              <p class="text-xs text-[#6D655C] leading-relaxed">
+                Real community photos, videos and time-capsule letters will appear here as soon as someone shares a memory.
+              </p>
+              @if (hasActiveFilters()) {
+                <button
+                  type="button"
+                  (click)="resetBoardFilters()"
+                  class="bh-btn-lift inline-flex items-center gap-1.5 mt-1 px-4 py-2 rounded-full bg-[#1E1B18] hover:bg-[#35302B] text-[#FFFDF9] text-xs font-medium cursor-pointer">
+                  <span>Show all locations</span>
+                </button>
+              }
+            </div>
+          </div>
+        }
+
+        <!-- Real Tactile Polaroid & Archival Letter Cards (0 to 25) -->
         @for (card of cardLayouts(); track card.item.id; let idx = $index) {
           <div 
             (click)="onCardClick(card.item)"
             [style.left]="card.left"
             [style.top]="card.top"
+            [style.height]="card.height"
             [style.--card-rotate]="card.rotate + 'deg'"
             [style.--card-z]="card.zIndex"
             [class.bh-polaroid-focused]="focusedCardId() === card.item.id"
             [class.border-[#B84E29]]="focusedCardId() === card.item.id"
-            class="bh-polaroid absolute w-[19%] h-[19%] sm:w-[18.8%] sm:h-[19%] rounded-lg border border-[#E6DDD2]/95 bg-[#FFFDF9] cursor-pointer hover:border-[#B84E29]/65 flex flex-col group overflow-hidden"
+            class="bh-polaroid absolute w-[19%] sm:w-[18.8%] rounded-lg border border-[#E6DDD2]/95 bg-[#FFFDF9] cursor-pointer hover:border-[#B84E29]/65 flex flex-col group overflow-hidden"
             [ngClass]="card.item.type === 'letter' ? 'p-1 sm:p-1.5' : 'p-1 pb-1.5 sm:p-1.5 sm:pb-2'">
             
             @if (card.item.type === 'letter') {
@@ -176,11 +214,17 @@ interface CardLayout {
                     Video
                   </span>
                 } @else {
-                  <img 
-                    [src]="card.item.media_url || 'https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=400&q=80'" 
-                    [alt]="card.item.title"
-                    loading="lazy"
-                    class="w-full h-full object-cover" />
+                  @if (card.item.media_url) {
+                    <img 
+                      [src]="card.item.media_url" 
+                      [alt]="card.item.title"
+                      loading="lazy"
+                      class="w-full h-full object-cover" />
+                  } @else {
+                    <div class="w-full h-full bg-[#EFE8DC] flex items-center justify-center p-2 text-center text-[9px] text-[#8A8177]">
+                      Photo unavailable
+                    </div>
+                  }
                 }
 
                 @if (card.item.captured_at) {
@@ -501,13 +545,87 @@ export class CollageCanvasComponent implements OnDestroy {
     this.memoryService.loadCanvasMemories(loc ? loc.id : null);
   }
 
+  resetBoardFilters(): void {
+    this.boardState.clearLocation();
+    this.memoryService.loadCanvasMemories(null);
+  }
+
+  readonly hasActiveLocationFilter = computed(() =>
+    Boolean(
+      this.boardState.selectedLocation() ||
+        this.boardState.filterCountry().trim() ||
+        this.boardState.filterCity().trim() ||
+        this.boardState.filterDistrict().trim()
+    )
+  );
+
+  readonly hasActiveFilters = computed(
+    () => this.hasActiveLocationFilter() || Boolean(this.boardState.filterDate().trim())
+  );
+
+  readonly activeLocationLabel = computed(() => {
+    const loc = this.boardState.selectedLocation();
+    if (loc) {
+      return [loc.district, loc.city].filter(Boolean).join(', ');
+    }
+    return [
+      this.boardState.filterDistrict().trim(),
+      this.boardState.filterCity().trim(),
+      this.boardState.filterCountry().trim()
+    ]
+      .filter(Boolean)
+      .join(', ');
+  });
+
+  readonly archiveScopeTitle = computed(() => {
+    const label = this.activeLocationLabel();
+    return label ? `${label} — Archive` : 'Neighbourhood Archive';
+  });
+
+  readonly memoryCountLabel = computed(() => {
+    const count = this.cardLayouts().length;
+    if (count === 0) return 'No memories yet';
+    if (count === 25) return 'Latest 25 Memories';
+    return `${count} ${count === 1 ? 'Memory' : 'Memories'}`;
+  });
+
+  readonly boardHeightClass = computed(() => {
+    const count = this.cardLayouts().length;
+    if (count === 0) return 'h-[300px] sm:h-[340px]';
+    const rows = Math.ceil(count / 5);
+    switch (rows) {
+      case 1:
+        return 'h-[180px] sm:h-[215px]';
+      case 2:
+        return 'h-[265px] sm:h-[315px]';
+      case 3:
+        return 'h-[365px] sm:h-[435px]';
+      case 4:
+        return 'h-[465px] sm:h-[555px]';
+      default:
+        return 'h-[560px] sm:h-[670px]';
+    }
+  });
+
   /**
-   * Deterministic 5x5 Stratified Jittered Grid computation.
-   * Assigns row/col slots, offset (±12%), tilt (-4° to +4°), and bounded overlap <= 25%.
+   * Deterministic Stratified Jittered Grid computation for 0..25 real memories.
+   * Preserves identical Polaroid card proportions across 1 to 5 rows and balanced margins.
    */
   readonly cardLayouts = computed<CardLayout[]>(() => {
-    const items = this.boardState.canvasCards();
-    return items.slice(0, 25).map((item, idx) => {
+    const items = this.boardState.canvasCards().slice(0, 25);
+    if (items.length === 0) return [];
+
+    const totalRows = Math.ceil(items.length / 5);
+    const rowConfigs: Record<number, { height: string; baseTop: number; stepY: number; jitterScaleY: number; minTop: number; maxTop: number }> = {
+      1: { height: '63%', baseTop: 18.5, stepY: 0, jitterScaleY: 4.0, minTop: 13, maxTop: 24 },
+      2: { height: '42%', baseTop: 4.5, stepY: 48.5, jitterScaleY: 3.0, minTop: 2.0, maxTop: 55.5 },
+      3: { height: '29.5%', baseTop: 3.0, stepY: 32.25, jitterScaleY: 2.4, minTop: 1.5, maxTop: 69.0 },
+      4: { height: '23%', baseTop: 2.2, stepY: 24.2, jitterScaleY: 2.0, minTop: 1.2, maxTop: 75.8 },
+      5: { height: '19%', baseTop: 1.5, stepY: 19.5, jitterScaleY: 1.8, minTop: 0.8, maxTop: 80.2 }
+    };
+    const cfg = rowConfigs[totalRows] || rowConfigs[5];
+
+    return items.map((item, idx) => {
       const row = Math.floor(idx / 5);
       const col = idx % 5;
 
@@ -516,23 +634,23 @@ export class CollageCanvasComponent implements OnDestroy {
       const seed2 = ((hash * 73) % 100) / 100 - 0.5;
       const rotate = (((hash * 19) % 9) - 4); // -4 deg to +4 deg
 
-      // Symmetric 5x5 grid: 5 cards of width 18.8% -> equal 1.6% left/right outer margins (step 19.5%)
-      // and 5 rows of height 19% -> equal 1.5% top/bottom outer margins (step 19.5%)
+      // Symmetric 5-column spacing: 5 cards of width 18.8% -> equal 1.6% left/right outer margins
       const baseLeft = 1.6 + col * 19.5;
-      const baseTop = 1.5 + row * 19.5;
+      const baseTop = cfg.baseTop + row * cfg.stepY;
 
       // Deterministic Jitter capped to keep organic collage feel while preserving balanced edges
       const jitterX = seed1 * 1.8;
-      const jitterY = seed2 * 1.8;
+      const jitterY = seed2 * cfg.jitterScaleY;
 
       const left = Math.max(0.8, Math.min(80.2, baseLeft + jitterX));
-      const top = Math.max(0.8, Math.min(80.2, baseTop + jitterY));
+      const top = Math.max(cfg.minTop, Math.min(cfg.maxTop, baseTop + jitterY));
       const zIndex = (idx % 12) + 1;
 
       return {
         item,
         left: `${left}%`,
         top: `${top}%`,
+        height: cfg.height,
         rotate,
         zIndex
       };

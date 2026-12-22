@@ -65,6 +65,7 @@ import { POPULAR_LOCATIONS_SEED } from '../../../core/constants/geo-data';
               (ngModelChange)="onCountryInput($event)"
               (focus)="onCountryFocus()"
               (blur)="onBlurField('country')"
+              (keyup.enter)="applyTextFilters()"
               class="w-full px-3 py-2 rounded-xl border border-[#DFD5C8] text-xs bg-[#FAF6F0] focus:bg-white focus:outline-none focus:border-[#B84E29] focus:ring-2 focus:ring-[#B84E29]/12 transition placeholder:text-[#9A9086]" />
             @if (countrySuggestions().length > 0) {
               <ul class="absolute z-30 left-0 right-0 top-full mt-1.5 bg-[#FFFDF9] border border-[#E6DDD2] rounded-xl shadow-xl max-h-48 overflow-y-auto text-xs py-1">
@@ -88,6 +89,7 @@ import { POPULAR_LOCATIONS_SEED } from '../../../core/constants/geo-data';
               (ngModelChange)="onCityInput($event)"
               (focus)="onCityFocus()"
               (blur)="onBlurField('city')"
+              (keyup.enter)="applyTextFilters()"
               class="w-full px-3 py-2 rounded-xl border border-[#DFD5C8] text-xs bg-[#FAF6F0] focus:bg-white focus:outline-none focus:border-[#B84E29] focus:ring-2 focus:ring-[#B84E29]/12 transition placeholder:text-[#9A9086]" />
             @if (citySuggestions().length > 0) {
               <ul class="absolute z-30 left-0 right-0 top-full mt-1.5 bg-[#FFFDF9] border border-[#E6DDD2] rounded-xl shadow-xl max-h-48 overflow-y-auto text-xs py-1">
@@ -111,6 +113,7 @@ import { POPULAR_LOCATIONS_SEED } from '../../../core/constants/geo-data';
               (ngModelChange)="onDistrictInput($event)"
               (focus)="onDistrictFocus()"
               (blur)="onBlurField('district')"
+              (keyup.enter)="applyTextFilters()"
               class="w-full px-3 py-2 rounded-xl border border-[#DFD5C8] text-xs bg-[#FAF6F0] focus:bg-white focus:outline-none focus:border-[#B84E29] focus:ring-2 focus:ring-[#B84E29]/12 transition font-medium placeholder:font-normal placeholder:text-[#9A9086]" />
             @if (districtSuggestions().length > 0) {
               <ul class="absolute z-30 left-0 right-0 top-full mt-1.5 bg-[#FFFDF9] border border-[#E6DDD2] rounded-xl shadow-xl max-h-48 overflow-y-auto text-xs py-1">
@@ -165,7 +168,26 @@ import { POPULAR_LOCATIONS_SEED } from '../../../core/constants/geo-data';
               type="button"
               (click)="clearLocationFilter()"
               class="text-xs font-semibold text-[#B84E29] hover:underline underline-offset-2 cursor-pointer shrink-0">
-              Show all districts
+              Show all locations
+            </button>
+          </div>
+        } @else if (boardState.filterDistrict() || boardState.filterCity() || boardState.filterCountry()) {
+          <div class="flex items-center justify-between px-4 py-2 rounded-xl bg-[#EFE8DC]/85 border border-[#DFD5C8] text-xs text-[#3B3531] animate-fadeIn">
+            <div class="flex items-center gap-2">
+              <svg class="w-3.5 h-3.5 text-[#B84E29] shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 21s-6-5.686-6-10a6 6 0 1112 0c0 4.314-6 10-6 10z" />
+                <circle cx="12" cy="11" r="2" fill="currentColor" />
+              </svg>
+              <span>
+                Viewing archive for
+                <strong class="font-semibold text-[#1E1B18]">{{ activeTextLocationLabel() }}</strong>
+              </span>
+            </div>
+            <button
+              type="button"
+              (click)="clearLocationFilter()"
+              class="text-xs font-semibold text-[#B84E29] hover:underline underline-offset-2 cursor-pointer shrink-0">
+              Show all locations
             </button>
           </div>
         }
@@ -762,6 +784,23 @@ export class ControlsFilterBarComponent {
   }
 
   // --- LOCATION FILTER HANDLERS ---
+  activeTextLocationLabel(): string {
+    return [
+      this.boardState.filterDistrict().trim(),
+      this.boardState.filterCity().trim(),
+      this.boardState.filterCountry().trim()
+    ]
+      .filter(Boolean)
+      .join(', ');
+  }
+
+  applyTextFilters(): void {
+    this.countrySuggestions.set([]);
+    this.citySuggestions.set([]);
+    this.districtSuggestions.set([]);
+    this.memoryService.loadCanvasMemories(this.boardState.selectedLocation()?.id ?? null);
+  }
+
   async onCountryFocus(): Promise<void> {
     const results = await this.geoService.search('country', this.boardState.filterCountry());
     this.countrySuggestions.set(results);
@@ -769,13 +808,27 @@ export class ControlsFilterBarComponent {
 
   async onCountryInput(val: string): Promise<void> {
     this.boardState.filterCountry.set(val);
+    if (!val.trim()) {
+      this.boardState.selectedLocation.set(null);
+      this.boardState.filterCity.set('');
+      this.boardState.filterDistrict.set('');
+      this.memoryService.loadCanvasMemories(null);
+    }
     const results = await this.geoService.search('country', val);
     this.countrySuggestions.set(results);
   }
 
   selectCountry(item: LocationPin): void {
+    const prevCountry = this.boardState.filterCountry().trim().toLowerCase();
+    const nextCountry = (item.country || '').trim().toLowerCase();
     this.boardState.filterCountry.set(item.country);
+    if (prevCountry !== nextCountry) {
+      this.boardState.selectedLocation.set(null);
+      this.boardState.filterCity.set('');
+      this.boardState.filterDistrict.set('');
+    }
     this.countrySuggestions.set([]);
+    this.memoryService.loadCanvasMemories(null);
     this.onCityFocus();
   }
 
@@ -790,6 +843,11 @@ export class ControlsFilterBarComponent {
 
   async onCityInput(val: string): Promise<void> {
     this.boardState.filterCity.set(val);
+    if (!val.trim()) {
+      this.boardState.selectedLocation.set(null);
+      this.boardState.filterDistrict.set('');
+      this.memoryService.loadCanvasMemories(null);
+    }
     const results = await this.geoService.search(
       'city',
       val,
@@ -799,11 +857,18 @@ export class ControlsFilterBarComponent {
   }
 
   selectCity(item: LocationPin): void {
+    const prevCity = this.boardState.filterCity().trim().toLowerCase();
+    const nextCity = (item.city || '').trim().toLowerCase();
     this.boardState.filterCity.set(item.city);
     if (item.country) {
       this.boardState.filterCountry.set(item.country);
     }
+    if (prevCity !== nextCity) {
+      this.boardState.selectedLocation.set(null);
+      this.boardState.filterDistrict.set('');
+    }
     this.citySuggestions.set([]);
+    this.memoryService.loadCanvasMemories(null);
     this.onDistrictFocus();
   }
 
@@ -819,6 +884,10 @@ export class ControlsFilterBarComponent {
 
   async onDistrictInput(val: string): Promise<void> {
     this.boardState.filterDistrict.set(val);
+    if (!val.trim()) {
+      this.boardState.selectedLocation.set(null);
+      this.memoryService.loadCanvasMemories(null);
+    }
     const results = await this.geoService.search(
       'district',
       val,
