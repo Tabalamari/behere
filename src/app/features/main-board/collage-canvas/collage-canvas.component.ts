@@ -1,4 +1,4 @@
-import { Component, inject, signal, computed, effect } from '@angular/core';
+import { Component, OnDestroy, inject, signal, computed, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { BoardStateService } from '../../../core/services/board-state.service';
@@ -35,10 +35,33 @@ interface CardLayout {
             }
           </h2>
         </div>
-        <span class="text-[11px] text-[#6E665F] select-none">
-          Hover or tap to inspect • Click to expand
-        </span>
+        <div class="flex items-center gap-2">
+          <span class="text-[11px] text-[#6E665F] select-none hidden sm:inline">
+            Hover or tap to inspect • Click to expand
+          </span>
+          <button
+            type="button"
+            (click)="refreshBoard()"
+            [disabled]="memoryService.isLoading()"
+            title="Refresh live memories"
+            class="px-2.5 py-1 rounded-lg border border-[#E5DDD3] bg-white hover:bg-[#FAF7F2] hover:border-[#C85A32] text-[11px] font-semibold text-[#6E665F] hover:text-[#231F20] transition flex items-center gap-1 cursor-pointer disabled:opacity-50">
+            <span [class.animate-spin]="memoryService.isLoading()">↻</span>
+            <span>Refresh</span>
+          </button>
+        </div>
       </div>
+
+      @if (memoryService.loadError(); as errMsg) {
+        <div class="flex items-center justify-between gap-2 px-3.5 py-2 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900">
+          <span>⚠️ {{ errMsg }}</span>
+          <button
+            type="button"
+            (click)="refreshBoard()"
+            class="px-2.5 py-1 rounded-lg bg-white border border-amber-300 text-amber-900 hover:bg-amber-100 text-[11px] font-semibold cursor-pointer shrink-0">
+            Retry
+          </button>
+        </div>
+      }
 
       <!-- STRATIFIED 5x5 COLLAGE BOARD -->
       <div 
@@ -116,13 +139,24 @@ interface CardLayout {
               <!-- Photo or Video Card -->
               <div class="relative w-full h-full rounded-lg overflow-hidden bg-stone-900">
                 @if (card.item.type === 'video') {
-                  <video 
-                    [src]="card.item.media_url" 
-                    preload="metadata" 
-                    muted 
-                    playsinline 
-                    class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 pointer-events-none">
-                  </video>
+                  @if (card.item.media_url) {
+                    <video 
+                      [src]="card.item.media_url" 
+                      preload="metadata" 
+                      muted 
+                      playsinline 
+                      class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 pointer-events-none">
+                    </video>
+                  } @else {
+                    <div class="w-full h-full bg-gradient-to-br from-[#231F20] via-[#3A2B26] to-[#1E3A36] flex flex-col items-center justify-center p-2 text-center">
+                      <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-white/15 border border-white/25 backdrop-blur-xs flex items-center justify-center text-white text-xs sm:text-sm shadow-sm group-hover:scale-110 transition-transform">
+                        ▶
+                      </div>
+                      <span class="text-[8px] sm:text-[9px] text-amber-200/90 font-semibold uppercase tracking-wider mt-1">
+                        Tap to watch
+                      </span>
+                    </div>
+                  }
                   <span class="absolute top-1 right-1 bg-black/75 backdrop-blur-xs text-white text-[8px] sm:text-[9px] px-1 py-0.5 rounded-md font-bold flex items-center gap-0.5 z-10 pointer-events-none">
                     <span>▶</span> 1m
                   </span>
@@ -234,13 +268,24 @@ interface CardLayout {
                 }
               } @else if (item.type === 'video') {
                 <div class="relative bg-black flex items-center justify-center rounded-2xl overflow-hidden min-h-[220px]">
-                  <video 
-                    [src]="item.media_url" 
-                    controls 
-                    autoplay 
-                    playsinline 
-                    class="w-full max-h-[60vh] object-contain rounded-2xl bg-black">
-                  </video>
+                  @if (isLoadingExpandedVideo()) {
+                    <div class="flex flex-col items-center justify-center gap-2 py-12 text-stone-200 text-xs">
+                      <span class="w-6 h-6 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
+                      <span>Loading video...</span>
+                    </div>
+                  } @else if (item.media_url) {
+                    <video 
+                      [src]="item.media_url" 
+                      controls 
+                      autoplay 
+                      playsinline 
+                      class="w-full max-h-[60vh] object-contain rounded-2xl bg-black">
+                    </video>
+                  } @else {
+                    <div class="py-12 text-center text-stone-300 text-xs px-4">
+                      Video could not be loaded. Please try again.
+                    </div>
+                  }
                 </div>
               } @else {
                 <img 
@@ -360,13 +405,14 @@ interface CardLayout {
       (closed)="closeReportModal()" />
   `
 })
-export class CollageCanvasComponent {
+export class CollageCanvasComponent implements OnDestroy {
   readonly boardState = inject(BoardStateService);
   readonly memoryService = inject(MemoryService);
   private auth = inject(AuthService);
   private authModal = inject(AuthModalService);
 
   readonly activeExpandedMemory = signal<MemoryItem | null>(null);
+  readonly isLoadingExpandedVideo = signal<boolean>(false);
   readonly focusedCardId = signal<string | null>(null);
   readonly comments = signal<CommentItem[]>([]);
   readonly isPostingComment = signal<boolean>(false);
@@ -374,11 +420,37 @@ export class CollageCanvasComponent {
   readonly reportTarget = signal<{ type: ModerationTargetType; id: string; label: string } | null>(null);
   newCommentText = '';
 
+  private lastVisibilityRefreshAt = Date.now();
+  private readonly handleVisibilityChange = () => {
+    if (typeof document !== 'undefined' && document.visibilityState === 'visible') {
+      const now = Date.now();
+      if (now - this.lastVisibilityRefreshAt > 30000 && !this.memoryService.isLoading()) {
+        this.lastVisibilityRefreshAt = now;
+        this.refreshBoard();
+      }
+    }
+  };
+
   constructor() {
     effect(() => {
       const loc = this.boardState.selectedLocation();
       this.memoryService.loadCanvasMemories(loc ? loc.id : null);
     });
+
+    if (typeof document !== 'undefined') {
+      document.addEventListener('visibilitychange', this.handleVisibilityChange);
+    }
+  }
+
+  ngOnDestroy(): void {
+    if (typeof document !== 'undefined') {
+      document.removeEventListener('visibilitychange', this.handleVisibilityChange);
+    }
+  }
+
+  refreshBoard(): void {
+    const loc = this.boardState.selectedLocation();
+    this.memoryService.loadCanvasMemories(loc ? loc.id : null);
   }
 
   /**
@@ -500,12 +572,30 @@ export class CollageCanvasComponent {
     this.activeExpandedMemory.set(item);
     this.newCommentText = '';
     this.commentModerationError.set(null);
-    const comms = await this.memoryService.fetchComments(item.id);
+
+    const commentsPromise = this.memoryService.fetchComments(item.id);
+
+    if (item.type === 'video' && !item.media_url) {
+      this.isLoadingExpandedVideo.set(true);
+      try {
+        const videoUrl = await this.memoryService.fetchMemoryMediaUrl(item.id);
+        if (videoUrl && this.activeExpandedMemory()?.id === item.id) {
+          this.activeExpandedMemory.set({ ...item, media_url: videoUrl });
+        }
+      } finally {
+        this.isLoadingExpandedVideo.set(false);
+      }
+    } else {
+      this.isLoadingExpandedVideo.set(false);
+    }
+
+    const comms = await commentsPromise;
     this.comments.set(comms);
   }
 
   closeExpandedModal(): void {
     this.activeExpandedMemory.set(null);
+    this.isLoadingExpandedVideo.set(false);
     this.comments.set([]);
     this.newCommentText = '';
     this.commentModerationError.set(null);

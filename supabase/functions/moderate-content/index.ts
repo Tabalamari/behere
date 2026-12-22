@@ -265,25 +265,55 @@ ${params.textContent || "(no text content)"}`;
     (params.memoryType === "photo" || params.memoryType === "video") &&
     params.mediaUrl
   ) {
-    const { bytes, mimeType } = await fetchMediaBytes(params.mediaUrl, params.memoryType);
+    // Fast-path for data:<mime>;base64,... URLs to avoid redundant fetch + re-encoding in Deno RAM
+    const dataUrlMatch = params.mediaUrl.startsWith("data:")
+      ? params.mediaUrl.match(/^data:([^;,]+);base64,(.+)$/s)
+      : null;
 
-    if (bytes.byteLength <= INLINE_MEDIA_BYTE_LIMIT) {
-      const base64Data = encodeBase64(bytes);
-      parts.push({
-        inline_data: {
-          mime_type: mimeType,
-          data: base64Data,
-        },
-      });
+    if (dataUrlMatch) {
+      const mimeType = dataUrlMatch[1].trim();
+      const base64Data = dataUrlMatch[2].trim();
+      const estimatedBytes = Math.floor(base64Data.length * 0.75);
+
+      if (estimatedBytes <= INLINE_MEDIA_BYTE_LIMIT) {
+        parts.push({
+          inline_data: {
+            mime_type: mimeType,
+            data: base64Data,
+          },
+        });
+      } else {
+        const { bytes } = await fetchMediaBytes(params.mediaUrl, params.memoryType);
+        const uploaded = await uploadToGeminiFileApi(geminiApiKey, bytes, mimeType);
+        uploadedGeminiFileName = uploaded.fileName;
+        parts.push({
+          file_data: {
+            mime_type: mimeType,
+            file_uri: uploaded.fileUri,
+          },
+        });
+      }
     } else {
-      const uploaded = await uploadToGeminiFileApi(geminiApiKey, bytes, mimeType);
-      uploadedGeminiFileName = uploaded.fileName;
-      parts.push({
-        file_data: {
-          mime_type: mimeType,
-          file_uri: uploaded.fileUri,
-        },
-      });
+      const { bytes, mimeType } = await fetchMediaBytes(params.mediaUrl, params.memoryType);
+
+      if (bytes.byteLength <= INLINE_MEDIA_BYTE_LIMIT) {
+        const base64Data = encodeBase64(bytes);
+        parts.push({
+          inline_data: {
+            mime_type: mimeType,
+            data: base64Data,
+          },
+        });
+      } else {
+        const uploaded = await uploadToGeminiFileApi(geminiApiKey, bytes, mimeType);
+        uploadedGeminiFileName = uploaded.fileName;
+        parts.push({
+          file_data: {
+            mime_type: mimeType,
+            file_uri: uploaded.fileUri,
+          },
+        });
+      }
     }
   }
 
