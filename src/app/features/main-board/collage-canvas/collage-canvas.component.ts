@@ -95,7 +95,7 @@ interface CardLayout {
             [class.scale-125]="focusedCardId() === card.item.id"
             [class.rotate-0]="focusedCardId() === card.item.id"
             [class.border-[#B84E29]]="focusedCardId() === card.item.id"
-            class="bh-polaroid absolute w-[19.5%] h-[19.4%] sm:w-[18.8%] sm:h-[19%] rounded-lg border border-[#E6DDD2]/95 bg-[#FFFDF9] cursor-pointer hover:scale-[1.28] hover:rotate-0 hover:z-40 hover:border-[#B84E29]/60 flex flex-col group overflow-hidden"
+            class="bh-polaroid absolute w-[19%] h-[19%] sm:w-[18.8%] sm:h-[19%] rounded-lg border border-[#E6DDD2]/95 bg-[#FFFDF9] cursor-pointer hover:scale-[1.28] hover:rotate-0 hover:z-40 hover:border-[#B84E29]/60 flex flex-col group overflow-hidden"
             [ngClass]="card.item.type === 'letter' ? 'p-1 sm:p-1.5' : 'p-1 pb-1.5 sm:p-1.5 sm:pb-2'">
             
             @if (card.item.type === 'letter') {
@@ -517,16 +517,17 @@ export class CollageCanvasComponent implements OnDestroy {
       const seed2 = ((hash * 73) % 100) / 100 - 0.5;
       const rotate = (((hash * 19) % 9) - 4); // -4 deg to +4 deg
 
-      // Base percentage position for 5x5 grid with enlarged cards
-      const baseLeft = col * 19.3 + 1.2;
-      const baseTop = row * 19.3 + 1.2;
+      // Symmetric 5x5 grid: 5 cards of width 18.8% -> equal 1.6% left/right outer margins (step 19.5%)
+      // and 5 rows of height 19% -> equal 1.5% top/bottom outer margins (step 19.5%)
+      const baseLeft = 1.6 + col * 19.5;
+      const baseTop = 1.5 + row * 19.5;
 
-      // Deterministic Jitter capped to guarantee overlap <= 25% of card area
-      const jitterX = seed1 * 2.5;
-      const jitterY = seed2 * 2.5;
+      // Deterministic Jitter capped to keep organic collage feel while preserving balanced edges
+      const jitterX = seed1 * 1.8;
+      const jitterY = seed2 * 1.8;
 
-      const left = Math.max(0.5, Math.min(79.5, baseLeft + jitterX));
-      const top = Math.max(0.5, Math.min(79.5, baseTop + jitterY));
+      const left = Math.max(0.8, Math.min(80.2, baseLeft + jitterX));
+      const top = Math.max(0.8, Math.min(80.2, baseTop + jitterY));
       const zIndex = (idx % 12) + 1;
 
       return {
