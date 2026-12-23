@@ -132,8 +132,7 @@ interface CardLayout {
             [style.--card-z]="card.zIndex"
             [class.bh-polaroid-focused]="focusedCardId() === card.item.id"
             [class.border-[#B84E29]]="focusedCardId() === card.item.id"
-            class="bh-polaroid absolute w-[19%] sm:w-[18.8%] rounded-lg border border-[#E6DDD2]/95 bg-[#FFFDF9] cursor-pointer hover:border-[#B84E29]/65 flex flex-col group overflow-hidden"
-            [ngClass]="card.item.type === 'letter' ? 'p-1 sm:p-1.5' : 'p-1 pb-1.5 sm:p-1.5 sm:pb-2'">
+            class="bh-polaroid absolute w-[19%] sm:w-[18.8%] rounded-lg border border-[#E6DDD2]/95 bg-[#FFFDF9] cursor-pointer hover:border-[#B84E29]/65 flex flex-col group overflow-hidden p-1 sm:p-1.5">
             
             @if (card.item.type === 'letter') {
               <!-- Vintage Stationery Letter Card -->
@@ -148,7 +147,7 @@ interface CardLayout {
                       </svg>
                       <span>Sealed</span>
                     </span>
-                    <span class="truncate max-w-[52px] text-[#8A8177] normal-case">{{ card.item.location?.district || 'Capsule' }}</span>
+                    <span class="truncate max-w-[56px] text-[#8A8177] normal-case">{{ card.item.location?.district || 'Capsule' }}</span>
                   </div>
 
                   <!-- Blurred archival letter with terracotta wax seal -->
@@ -168,26 +167,18 @@ interface CardLayout {
                       </span>
                     </div>
                   </div>
-
-                  <div class="flex items-center justify-between text-[7px] sm:text-[8px] text-[#8A8177] truncate pt-0.5 border-t border-[#EDE5D8]">
-                    <span class="truncate">&#64;{{ card.item.author_nickname || 'Neighbor' }}</span>
-                    <span class="text-[#8F3A1C] font-medium">Capsule</span>
-                  </div>
                 } @else {
                   <div class="flex items-center justify-between text-[7px] sm:text-[9px] font-semibold uppercase tracking-wider text-[#B84E29]">
                     <span>Letter</span>
                     <span class="truncate max-w-[68px] text-[#8A8177] normal-case font-normal">{{ card.item.captured_at ? formatCardDate(card.item.captured_at) : (card.item.location?.district || 'Archive') }}</span>
                   </div>
-                  <p class="font-serif-display text-[9px] sm:text-[10.5px] text-[#1E1B18] leading-snug line-clamp-3 sm:line-clamp-4 italic my-auto">
+                  <p class="font-serif-display text-[9px] sm:text-[10.5px] text-[#1E1B18] leading-snug line-clamp-4 sm:line-clamp-5 italic my-auto">
                     “{{ card.item.letter_text || card.item.title }}”
                   </p>
-                  <div class="text-[7px] sm:text-[8.5px] text-[#8A8177] truncate pt-0.5 border-t border-[#EDE5D8]">
-                    &#64;{{ card.item.author_nickname || 'Neighbor' }}
-                  </div>
                 }
               </div>
             } @else {
-              <!-- Polaroid Photo or Film Video Card -->
+              <!-- Clean Full-Frame Photo or Video Thumbnail (caption & author shown in expanded modal) -->
               <div class="relative flex-1 min-h-0 w-full rounded-[4px] overflow-hidden bg-[#1E1B18]">
                 @if (card.item.type === 'video') {
                   @if (card.item.media_url) {
@@ -232,16 +223,6 @@ interface CardLayout {
                     {{ formatCardDate(card.item.captured_at) }}
                   </span>
                 }
-              </div>
-
-              <!-- Crisp Polaroid Paper Caption Margin -->
-              <div class="pt-1 sm:pt-1.5 px-0.5 shrink-0">
-                <p class="font-serif-display text-[8.5px] sm:text-[10px] text-[#1E1B18] font-medium truncate leading-tight">
-                  {{ card.item.title }}
-                </p>
-                <p class="text-[7px] sm:text-[8.5px] text-[#8A8177] truncate leading-tight mt-0.5">
-                  &#64;{{ card.item.author_nickname }}
-                </p>
               </div>
             }
           </div>
@@ -373,7 +354,11 @@ interface CardLayout {
                     <path stroke-linecap="round" stroke-linejoin="round" d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2" />
                     <circle cx="12" cy="7" r="4" />
                   </svg>
-                  <strong class="text-[#1E1B18] font-semibold">&#64;{{ item.author_nickname }}</strong>
+                  @if (item.is_anonymous) {
+                    <strong class="text-[#6D655C] font-medium italic">Anonymous</strong>
+                  } @else {
+                    <strong class="text-[#1E1B18] font-semibold">&#64;{{ item.author_nickname }}</strong>
+                  }
                 </span>
                 <span class="inline-flex items-center gap-1">
                   <svg class="w-3.5 h-3.5 text-[#B84E29]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
