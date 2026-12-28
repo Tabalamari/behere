@@ -770,7 +770,8 @@ export class CollageCanvasComponent implements AfterViewInit, OnDestroy {
         const item = items[k];
         const r = ratios[k];
         const hash = this.hashString(item.id);
-        const rotate = (((hash * 19) % 9) - 4) * 1.1; // -4.4° to +4.4°
+        const tiltMag = 1.5 + ((hash * 19) % 5); // 1.5° to 5.5° (subtle, natural sticker angle)
+        const rotate = (hash % 2 === 0 ? 1 : -1) * tiltMag;
         const offsetX = (((hash * 37) % 11) - 5); // -5px to +5px
         const offsetY = (((hash * 73) % 13) - 6); // -6px to +6px
         const zIndex = (hash % 14) + 1;

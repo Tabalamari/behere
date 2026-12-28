@@ -83,7 +83,7 @@ body {
 .bh-justified-tile {
   position: relative;
   z-index: var(--tile-z, 1);
-  transform: translate(var(--tile-x, 0px), var(--tile-y, 0px)) rotate(var(--tile-rotate, 0deg)) scale(1.055);
+  transform: translate(var(--tile-x, 0px), var(--tile-y, 0px)) rotate(var(--tile-rotate, 0deg)) scale(1.06);
   box-shadow: var(--shadow-polaroid);
   will-change: transform;
   transition:
