@@ -33,6 +33,7 @@ export interface MemoryItem {
   media_url?: string | null;
   letter_text?: string | null;
   is_private: boolean;
+  is_anonymous?: boolean;
   unlock_date: string;
   created_at: string;
   captured_at?: string | null;
