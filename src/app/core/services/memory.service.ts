@@ -12,6 +12,7 @@ export interface LockedLetterItem {
   location_id?: string;
   location_name?: string;
   is_private: boolean;
+  is_anonymous?: boolean;
   unlock_date: string;
   created_at: string;
   moderation_status?: ModerationStatus;
@@ -559,6 +560,7 @@ export class MemoryService {
       media_url,
       letter_text,
       is_private,
+      is_anonymous,
       unlock_date,
       created_at,
       captured_at,
@@ -577,6 +579,7 @@ export class MemoryService {
       title,
       letter_text,
       is_private,
+      is_anonymous,
       unlock_date,
       created_at,
       captured_at,
@@ -618,15 +621,19 @@ export class MemoryService {
       targetLocationIds = [filters.locationId];
     }
 
-    const buildQueries = (includeModerationColumns: boolean) => {
+    const buildQueries = (includeModerationColumns: boolean, includeAnonymousColumn: boolean) => {
       const plSelect = includeModerationColumns
-        ? photoLetterSelect
+        ? includeAnonymousColumn
+          ? photoLetterSelect
+          : photoLetterSelect.replace('is_anonymous,', '')
         : `
             id, user_id, location_id, type, title, media_url, letter_text,
             is_private, unlock_date, created_at, profiles(nickname), locations(*)
           `;
       const vSelect = includeModerationColumns
-        ? videoMetadataSelect
+        ? includeAnonymousColumn
+          ? videoMetadataSelect
+          : videoMetadataSelect.replace('is_anonymous,', '')
         : `
             id, user_id, location_id, type, title, letter_text,
             is_private, unlock_date, created_at, profiles(nickname), locations(*)
@@ -661,7 +668,14 @@ export class MemoryService {
       return Promise.all([plQuery, vQuery]);
     };
 
-    let [plRes, vRes] = await buildQueries(true);
+    let [plRes, vRes] = await buildQueries(true, true);
+
+    const isMissingAnonymousError = (err: any) =>
+      err && (err.message?.includes('is_anonymous') || err.code === '42703');
+
+    if (isMissingAnonymousError(plRes.error) || isMissingAnonymousError(vRes.error)) {
+      [plRes, vRes] = await buildQueries(true, false);
+    }
 
     const isMissingColumnError = (err: any) =>
       err &&
@@ -670,7 +684,7 @@ export class MemoryService {
         err.code === '42703');
 
     if (isMissingColumnError(plRes.error) || isMissingColumnError(vRes.error)) {
-      [plRes, vRes] = await buildQueries(false);
+      [plRes, vRes] = await buildQueries(false, false);
     }
 
     if (plRes.error && vRes.error) {
@@ -724,13 +738,14 @@ export class MemoryService {
             media_url: row.type === 'video' ? (this.videoMediaCache.get(row.id) ?? row.media_url ?? null) : row.media_url,
             letter_text: row.letter_text,
             is_private: row.is_private,
+            is_anonymous: Boolean(row.is_anonymous),
             unlock_date: row.unlock_date,
             created_at: row.created_at,
             captured_at: row.captured_at || null,
             moderation_status: row.moderation_status || 'approved',
             moderation_reason: row.moderation_reason || null,
             moderated_at: row.moderated_at || null,
-            author_nickname: row.profiles?.nickname || 'Anonymous Neighbor',
+            author_nickname: row.is_anonymous ? 'Anonymous' : (row.profiles?.nickname || 'Anonymous Neighbor'),
             location: row.locations
               ? {
                   ...row.locations,
@@ -958,6 +973,7 @@ export class MemoryService {
     mediaUrl?: string | null;
     letterText?: string | null;
     isPrivate?: boolean;
+    isAnonymous?: boolean;
     unlockDate?: string;
     capturedAt?: string | null;
   }): Promise<{
@@ -1051,6 +1067,7 @@ export class MemoryService {
         media_url: params.mediaUrl ?? null,
         letter_text: params.letterText ? params.letterText.trim() : null,
         is_private: !!params.isPrivate,
+        is_anonymous: !!params.isAnonymous,
         unlock_date: unlockDate,
         ...(params.capturedAt ? { captured_at: params.capturedAt } : {})
       };
@@ -1067,11 +1084,34 @@ export class MemoryService {
           media_url,
           letter_text,
           is_private,
+          is_anonymous,
           unlock_date,
           created_at,
           captured_at
         `)
         .single();
+
+      // Gracefully retry without is_anonymous if column is not yet migrated in Supabase
+      if (insertResult.error && (insertResult.error.message?.includes('is_anonymous') || insertResult.error.code === '42703')) {
+        delete insertPayload['is_anonymous'];
+        insertResult = await this.supabase.client
+          .from('memories')
+          .insert(insertPayload)
+          .select(`
+            id,
+            user_id,
+            location_id,
+            type,
+            title,
+            media_url,
+            letter_text,
+            is_private,
+            unlock_date,
+            created_at,
+            captured_at
+          `)
+          .single();
+      }
 
       // Gracefully retry without captured_at if column is not yet migrated in Supabase
       if (insertResult.error && (insertResult.error.message?.includes('captured_at') || insertResult.error.code === '42703')) {
@@ -1102,6 +1142,7 @@ export class MemoryService {
       // Single-pass server-side AI safety moderation immediately after creation / Direct-to-R2 upload
       const modResult = await this.moderation.moderateItem('memory', data.id);
 
+      const isAnonymous = Boolean(data.is_anonymous ?? params.isAnonymous);
       const newItem: MemoryItem = {
         id: data.id,
         user_id: data.user_id,
@@ -1111,12 +1152,13 @@ export class MemoryService {
         media_url: modResult.r2Purged ? null : data.media_url,
         letter_text: data.letter_text,
         is_private: data.is_private,
+        is_anonymous: isAnonymous,
         unlock_date: data.unlock_date,
         created_at: data.created_at,
         captured_at: data.captured_at || params.capturedAt || null,
         moderation_status: modResult.status,
         moderation_reason: modResult.reason ?? null,
-        author_nickname: user.nickname,
+        author_nickname: isAnonymous ? 'Anonymous' : user.nickname,
         location: params.location
       };
 
@@ -1191,6 +1233,7 @@ export class MemoryService {
           media_url: d.media_url,
           letter_text: d.letter_text,
           is_private: d.is_private,
+          is_anonymous: Boolean(d.is_anonymous),
           unlock_date: d.unlock_date,
           created_at: d.created_at,
           captured_at: d.captured_at || null,
@@ -1238,13 +1281,13 @@ export class MemoryService {
       // 1. Direct query on memories table for all locked letters belonging to user
       let dbQuery: any = await this.supabase.client
         .from('memories')
-        .select('id, title, location_id, is_private, unlock_date, created_at, moderation_status, moderation_reason, locations(district, city)')
+        .select('id, title, location_id, is_private, is_anonymous, unlock_date, created_at, moderation_status, moderation_reason, locations(district, city)')
         .eq('user_id', user.id)
         .eq('type', 'letter')
         .gt('unlock_date', new Date().toISOString())
         .order('unlock_date', { ascending: true });
 
-      if (dbQuery.error && (dbQuery.error.message?.includes('moderation_status') || dbQuery.error.code === '42703')) {
+      if (dbQuery.error && (dbQuery.error.message?.includes('is_anonymous') || dbQuery.error.message?.includes('moderation_status') || dbQuery.error.code === '42703')) {
         dbQuery = await this.supabase.client
           .from('memories')
           .select('id, title, location_id, is_private, unlock_date, created_at, locations(district, city)')
@@ -1264,6 +1307,7 @@ export class MemoryService {
           location_id: d.location_id,
           location_name: d.locations?.district ? `${d.locations.district}, ${d.locations.city || ''}` : 'District Board',
           is_private: d.is_private,
+          is_anonymous: Boolean(d.is_anonymous),
           unlock_date: d.unlock_date,
           created_at: d.created_at,
           moderation_status: d.moderation_status || 'approved',
@@ -1297,6 +1341,7 @@ export class MemoryService {
         location_id: m.location_id,
         location_name: m.location?.district || 'District Board',
         is_private: m.is_private,
+        is_anonymous: Boolean(m.is_anonymous),
         unlock_date: m.unlock_date,
         created_at: m.created_at,
         moderation_status: m.moderation_status || 'approved',
@@ -1333,6 +1378,7 @@ export class MemoryService {
           media_url: d.media_url,
           letter_text: null,
           is_private: d.is_private,
+          is_anonymous: Boolean(d.is_anonymous),
           unlock_date: d.unlock_date,
           created_at: d.created_at,
           captured_at: d.captured_at || null,

@@ -417,6 +417,11 @@ interface CountdownDisplay {
                           [ngClass]="capsuleBadge.classes">
                           {{ capsuleBadge.label }}
                         </span>
+                        @if (capsule.is_anonymous) {
+                          <span class="px-2 py-0.5 rounded-full bg-[#F3ECE2] text-[#6D655C] text-[10px] font-medium italic">
+                            Anonymous
+                          </span>
+                        }
                       </div>
 
                       <span class="text-[11px] text-[#6D655C]">
@@ -610,13 +615,20 @@ interface CountdownDisplay {
                       <h4 class="font-serif-display font-semibold text-[15px] text-[#1E1B18] line-clamp-1">
                         {{ item.title }}
                       </h4>
-                      <p class="text-[11px] text-[#6D655C] flex items-center gap-1.5 mt-1">
-                        <svg class="w-3.5 h-3.5 text-[#B84E29] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9">
-                          <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" />
-                          <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" />
-                        </svg>
-                        <span>{{ item.location?.district || 'District Board' }}</span>
-                      </p>
+                      <div class="flex items-center justify-between gap-2 mt-1">
+                        <p class="text-[11px] text-[#6D655C] flex items-center gap-1.5 min-w-0">
+                          <svg class="w-3.5 h-3.5 text-[#B84E29] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" />
+                          </svg>
+                          <span class="truncate">{{ item.location?.district || 'District Board' }}</span>
+                        </p>
+                        @if (item.is_anonymous) {
+                          <span class="px-2 py-0.5 rounded-full bg-[#F3ECE2] text-[#6D655C] text-[10px] font-medium italic shrink-0">
+                            Anonymous
+                          </span>
+                        }
+                      </div>
                       @if (item.moderation_status === 'rejected' || item.moderation_status === 'flagged') {
                         <p class="mt-2.5 text-[11px] text-rose-700 bg-rose-50/90 border border-rose-200 rounded-xl px-2.5 py-1.5 leading-snug">
                           {{ getFriendlyModerationReason(item.moderation_reason) }}

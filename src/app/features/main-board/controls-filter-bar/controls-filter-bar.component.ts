@@ -726,6 +726,23 @@ import { POPULAR_LOCATIONS_SEED } from '../../../core/constants/geo-data';
                 class="w-full px-2.5 py-1.5 rounded-xl border border-[#DFD5C8] text-xs bg-[#FFFDF9] focus:outline-none focus:border-[#B84E29]" />
             </div>
 
+            <!-- OPTIONAL ANONYMOUS PUBLICATION TOGGLE (PHOTOS, VIDEOS & LETTERS) -->
+            <label
+              class="flex items-start gap-3 p-3.5 rounded-2xl bg-[#FAF6F0] border border-[#E6DDD2] hover:border-[#B84E29]/35 transition cursor-pointer select-none">
+              <input
+                type="checkbox"
+                formControlName="isAnonymous"
+                class="mt-0.5 w-4 h-4 rounded border-[#DFD5C8] text-[#B84E29] accent-[#B84E29] focus:ring-[#B84E29]/25 cursor-pointer shrink-0" />
+              <div class="min-w-0">
+                <span class="block text-xs font-semibold text-[#1E1B18]">
+                  Publish anonymously
+                </span>
+                <span class="block text-[11px] text-[#6D655C] leading-snug mt-0.5">
+                  Hide your &#64;nickname publicly on the board (you still manage this memory in your Cabinet).
+                </span>
+              </div>
+            </label>
+
             @if (isCheckingSafety()) {
               <div class="flex items-center gap-2.5 p-3 rounded-2xl bg-[#F5E6DF]/70 border border-[#B84E29]/20 text-[#8F3A1C] text-xs font-medium">
                 <span class="w-4 h-4 border-2 border-[#B84E29] border-t-transparent rounded-full animate-spin shrink-0"></span>
@@ -875,7 +892,8 @@ export class ControlsFilterBarComponent {
     letterText: [''],
     unlockDate: [this.getDefaultUnlockDate(), [Validators.required]],
     visibility: ['public', [Validators.required]],
-    capturedAt: ['']
+    capturedAt: [''],
+    isAnonymous: [false]
   });
 
   constructor() {
@@ -1296,7 +1314,8 @@ export class ControlsFilterBarComponent {
       letterText: '',
       unlockDate: this.getDefaultUnlockDate(),
       visibility: 'public',
-      capturedAt: ''
+      capturedAt: '',
+      isAnonymous: false
     });
 
     this.isCreateModalOpen.set(true);
@@ -1491,6 +1510,7 @@ export class ControlsFilterBarComponent {
         mediaUrl: mediaUrl,
         letterText: formVals.letterText,
         isPrivate: formVals.visibility === 'private',
+        isAnonymous: !!formVals.isAnonymous,
         unlockDate: type === 'letter' && formVals.unlockDate 
           ? new Date(formVals.unlockDate).toISOString() 
           : new Date().toISOString(),
