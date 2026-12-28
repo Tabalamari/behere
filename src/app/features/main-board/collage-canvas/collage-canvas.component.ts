@@ -24,6 +24,10 @@ interface JustifiedTile {
   widthPx: number;
   heightPx: number;
   ratio: number;
+  rotate: number;
+  offsetX: number;
+  offsetY: number;
+  zIndex: number;
 }
 
 interface JustifiedRow {
@@ -86,7 +90,7 @@ interface JustifiedRow {
       <!-- JUSTIFIED ASPECT-RATIO ARCHIVAL GALLERY BOARD -->
       <div
         #collageContainer
-        class="bh-canvas-board relative w-full rounded-3xl border border-[#DFD5C8] overflow-visible select-none p-2.5 sm:p-3.5"
+        class="bh-canvas-board relative w-full rounded-3xl border border-[#DFD5C8] overflow-visible select-none p-4 sm:p-5"
         [ngClass]="visibleMemories().length === 0 ? 'min-h-[300px] sm:min-h-[340px]' : ''">
 
         <!-- Subtle Museum Pinboard Dot Texture -->
@@ -148,9 +152,13 @@ interface JustifiedRow {
                     [style.width.px]="tile.widthPx"
                     [style.height.px]="tile.heightPx"
                     [style.flex]="row.isFullWidth ? tile.ratio + ' 1 0%' : '0 0 ' + tile.widthPx + 'px'"
+                    [style.--tile-rotate]="tile.rotate + 'deg'"
+                    [style.--tile-x]="tile.offsetX + 'px'"
+                    [style.--tile-y]="tile.offsetY + 'px'"
+                    [style.--tile-z]="tile.zIndex"
                     [class.bh-tile-focused]="focusedCardId() === tile.item.id"
                     [class.border-[#B84E29]]="focusedCardId() === tile.item.id"
-                    class="bh-justified-tile rounded-xl border border-[#E6DDD2]/95 bg-[#FFFDF9] cursor-pointer hover:border-[#B84E29]/65 flex flex-col group overflow-hidden p-1 sm:p-1.5">
+                    class="bh-justified-tile rounded-xl border border-[#E6DDD2] bg-[#FFFDF9] cursor-pointer hover:border-[#B84E29]/65 flex flex-col group overflow-hidden p-1 sm:p-1.5">
 
                     @if (tile.item.type === 'letter') {
                       <!-- Vintage Stationery Letter Card -->
@@ -618,7 +626,7 @@ export class CollageCanvasComponent implements AfterViewInit, OnDestroy {
     this.boardState.canvasCards().slice(0, 25)
   );
 
-  readonly tileGapPx = computed<number>(() => (this.containerWidth() < 640 ? 8 : 10));
+  readonly tileGapPx = computed<number>(() => (this.containerWidth() < 640 ? 2 : 3));
 
   refreshBoard(): void {
     const loc = this.boardState.selectedLocation();
@@ -683,7 +691,7 @@ export class CollageCanvasComponent implements AfterViewInit, OnDestroy {
     const ratios = items.map((item) => this.getRatioForItem(item, ratioMap));
 
     const outerWidth = Math.max(280, this.containerWidth());
-    const padX = outerWidth < 640 ? 20 : 28; // matches p-2.5 / sm:p-3.5
+    const padX = outerWidth < 640 ? 32 : 40; // matches p-4 / sm:p-5
     const innerWidth = Math.max(240, outerWidth - padX);
     const gap = this.tileGapPx();
 
@@ -759,12 +767,23 @@ export class CollageCanvasComponent implements AfterViewInit, OnDestroy {
 
       const tiles: JustifiedTile[] = [];
       for (let k = start; k < end; k++) {
+        const item = items[k];
         const r = ratios[k];
+        const hash = this.hashString(item.id);
+        const rotate = (((hash * 19) % 9) - 4) * 1.1; // -4.4° to +4.4°
+        const offsetX = (((hash * 37) % 11) - 5); // -5px to +5px
+        const offsetY = (((hash * 73) % 13) - 6); // -6px to +6px
+        const zIndex = (hash % 14) + 1;
+
         tiles.push({
-          item: items[k],
+          item,
           widthPx: Math.round(r * heightPx),
           heightPx,
-          ratio: r
+          ratio: r,
+          rotate,
+          offsetX,
+          offsetY,
+          zIndex
         });
       }
 
@@ -775,6 +794,15 @@ export class CollageCanvasComponent implements AfterViewInit, OnDestroy {
 
     return rows;
   });
+
+  private hashString(str: string): number {
+    let hash = 0;
+    for (let i = 0; i < str.length; i++) {
+      hash = (hash << 5) - hash + str.charCodeAt(i);
+      hash |= 0;
+    }
+    return Math.abs(hash);
+  }
 
   formatCardDate(isoDate?: string | null): string {
     if (!isoDate) return '';
