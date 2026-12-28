@@ -1,4 +1,14 @@
-import { Component, OnDestroy, inject, signal, computed, effect } from '@angular/core';
+import {
+  Component,
+  AfterViewInit,
+  OnDestroy,
+  ElementRef,
+  ViewChild,
+  inject,
+  signal,
+  computed,
+  effect
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { BoardStateService } from '../../../core/services/board-state.service';
@@ -9,13 +19,18 @@ import { requireAuth } from '../../../core/guards/guest-prompt.guard';
 import { MemoryItem, CommentItem, ModerationTargetType } from '../../../core/models/memory.model';
 import { ReportModalComponent } from '../report-modal/report-modal.component';
 
-interface CardLayout {
+interface JustifiedTile {
   item: MemoryItem;
-  left: string;
-  top: string;
-  height: string;
-  rotate: number;
-  zIndex: number;
+  widthPx: number;
+  heightPx: number;
+  ratio: number;
+}
+
+interface JustifiedRow {
+  rowIndex: number;
+  heightPx: number;
+  isFullWidth: boolean;
+  tiles: JustifiedTile[];
 }
 
 @Component({
@@ -36,7 +51,7 @@ interface CardLayout {
           </h2>
         </div>
         <div class="flex items-center gap-2.5">
-          @if (cardLayouts().length > 0) {
+          @if (visibleMemories().length > 0) {
             <span class="text-[11px] text-[#8A8177] select-none hidden sm:inline">
               Hover to lift · Click to open
             </span>
@@ -68,11 +83,12 @@ interface CardLayout {
         </div>
       }
 
-      <!-- STRATIFIED ARCHIVAL GALLERY BOARD -->
-      <div 
-        class="bh-canvas-board relative w-full rounded-3xl border border-[#DFD5C8] overflow-visible select-none transition-[height] duration-300"
-        [ngClass]="boardHeightClass()">
-        
+      <!-- JUSTIFIED ASPECT-RATIO ARCHIVAL GALLERY BOARD -->
+      <div
+        #collageContainer
+        class="bh-canvas-board relative w-full rounded-3xl border border-[#DFD5C8] overflow-visible select-none p-2.5 sm:p-3.5"
+        [ngClass]="visibleMemories().length === 0 ? 'min-h-[300px] sm:min-h-[340px]' : ''">
+
         <!-- Subtle Museum Pinboard Dot Texture -->
         <div class="absolute inset-0 rounded-3xl overflow-hidden opacity-[0.11] pointer-events-none"
              style="background-image: radial-gradient(#574F47 0.9px, transparent 0.9px); background-size: 26px 26px;">
@@ -87,9 +103,9 @@ interface CardLayout {
           </div>
         }
 
-        @if (!memoryService.isLoading() && cardLayouts().length === 0) {
+        @if (!memoryService.isLoading() && visibleMemories().length === 0) {
           <!-- Editorial Empty State (No real memories for this location/filter) -->
-          <div class="absolute inset-0 flex flex-col items-center justify-center p-6 text-center z-10">
+          <div class="relative min-h-[270px] sm:min-h-[300px] flex flex-col items-center justify-center p-4 text-center z-10">
             <div class="max-w-sm bg-[#FFFDF9]/90 backdrop-blur-xs border border-[#E6DDD2] rounded-3xl px-6 py-7 shadow-sm space-y-3">
               <div class="w-11 h-11 rounded-2xl bg-[#F5E6DF] text-[#B84E29] flex items-center justify-center mx-auto">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
@@ -119,109 +135,117 @@ interface CardLayout {
               }
             </div>
           </div>
-        }
+        } @else {
+          <!-- Justified Natural-Aspect-Ratio Rows (0..25 items) -->
+          <div class="relative z-10 flex flex-col" [style.gap.px]="tileGapPx()">
+            @for (row of justifiedRows(); track row.rowIndex) {
+              <div
+                class="flex items-stretch w-full overflow-visible"
+                [style.gap.px]="tileGapPx()">
+                @for (tile of row.tiles; track tile.item.id) {
+                  <div
+                    (click)="onCardClick(tile.item)"
+                    [style.width.px]="tile.widthPx"
+                    [style.height.px]="tile.heightPx"
+                    [style.flex]="row.isFullWidth ? tile.ratio + ' 1 0%' : '0 0 ' + tile.widthPx + 'px'"
+                    [class.bh-tile-focused]="focusedCardId() === tile.item.id"
+                    [class.border-[#B84E29]]="focusedCardId() === tile.item.id"
+                    class="bh-justified-tile rounded-xl border border-[#E6DDD2]/95 bg-[#FFFDF9] cursor-pointer hover:border-[#B84E29]/65 flex flex-col group overflow-hidden p-1 sm:p-1.5">
 
-        <!-- Real Tactile Polaroid & Archival Letter Cards (0 to 25) -->
-        @for (card of cardLayouts(); track card.item.id; let idx = $index) {
-          <div 
-            (click)="onCardClick(card.item)"
-            [style.left]="card.left"
-            [style.top]="card.top"
-            [style.height]="card.height"
-            [style.--card-rotate]="card.rotate + 'deg'"
-            [style.--card-z]="card.zIndex"
-            [class.bh-polaroid-focused]="focusedCardId() === card.item.id"
-            [class.border-[#B84E29]]="focusedCardId() === card.item.id"
-            class="bh-polaroid absolute w-[19%] sm:w-[18.8%] rounded-lg border border-[#E6DDD2]/95 bg-[#FFFDF9] cursor-pointer hover:border-[#B84E29]/65 flex flex-col group overflow-hidden p-1 sm:p-1.5">
-            
-            @if (card.item.type === 'letter') {
-              <!-- Vintage Stationery Letter Card -->
-              <div class="w-full h-full rounded-[5px] bg-[#FCF9F2] border border-[#E8DFD1] p-1.5 sm:p-2 flex flex-col justify-between overflow-hidden relative">
-                @if (isSealed(card.item)) {
-                  <!-- SEALED TIME CAPSULE CARD -->
-                  <div class="flex items-center justify-between text-[7px] sm:text-[9px] font-semibold text-[#8F3A1C] tracking-wide uppercase">
-                    <span class="flex items-center gap-0.5">
-                      <svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <rect x="5" y="11" width="14" height="10" rx="2" />
-                        <path stroke-linecap="round" d="M8 11V7a4 4 0 018 0v4" />
-                      </svg>
-                      <span>Sealed</span>
-                    </span>
-                    <span class="truncate max-w-[56px] text-[#8A8177] normal-case">{{ card.item.location?.district || 'Capsule' }}</span>
-                  </div>
+                    @if (tile.item.type === 'letter') {
+                      <!-- Vintage Stationery Letter Card -->
+                      <div class="w-full h-full rounded-[7px] bg-[#FCF9F2] border border-[#E8DFD1] p-2 sm:p-2.5 flex flex-col justify-between overflow-hidden relative">
+                        @if (isSealed(tile.item)) {
+                          <!-- SEALED TIME CAPSULE CARD -->
+                          <div class="flex items-center justify-between text-[8px] sm:text-[10px] font-semibold text-[#8F3A1C] tracking-wide uppercase">
+                            <span class="flex items-center gap-1">
+                              <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <rect x="5" y="11" width="14" height="10" rx="2" />
+                                <path stroke-linecap="round" d="M8 11V7a4 4 0 018 0v4" />
+                              </svg>
+                              <span>Sealed</span>
+                            </span>
+                            <span class="truncate max-w-[78px] text-[#8A8177] normal-case">{{ tile.item.location?.district || 'Capsule' }}</span>
+                          </div>
 
-                  <!-- Blurred archival letter with terracotta wax seal -->
-                  <div class="relative my-auto flex items-center justify-center overflow-hidden py-0.5">
-                    <p class="font-serif-display text-[8px] sm:text-[9px] text-[#1E1B18] leading-snug line-clamp-3 italic filter blur-[2px] select-none pointer-events-none opacity-35">
-                      {{ card.item.letter_text || 'Archival neighbourhood time-capsule sealed until opening date' }}
-                    </p>
-                    <div class="absolute inset-0 flex flex-col items-center justify-center gap-0.5">
-                      <div class="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-[#B84E29] text-[#FFFDF9] flex items-center justify-center shadow-sm ring-2 ring-[#F5E6DF]">
-                        <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                          <rect x="5" y="11" width="14" height="10" rx="2" />
-                          <path stroke-linecap="round" d="M8 11V7a4 4 0 018 0v4" />
-                        </svg>
+                          <!-- Blurred archival letter with terracotta wax seal -->
+                          <div class="relative my-auto flex items-center justify-center overflow-hidden py-1">
+                            <p class="font-serif-display text-[9px] sm:text-[11px] text-[#1E1B18] leading-snug line-clamp-4 italic filter blur-[2px] select-none pointer-events-none opacity-35">
+                              {{ tile.item.letter_text || 'Archival neighbourhood time-capsule sealed until opening date' }}
+                            </p>
+                            <div class="absolute inset-0 flex flex-col items-center justify-center gap-1">
+                              <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#B84E29] text-[#FFFDF9] flex items-center justify-center shadow-sm ring-2 ring-[#F5E6DF]">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                  <rect x="5" y="11" width="14" height="10" rx="2" />
+                                  <path stroke-linecap="round" d="M8 11V7a4 4 0 018 0v4" />
+                                </svg>
+                              </div>
+                              <span class="text-[8px] sm:text-[9px] font-mono font-semibold text-[#8F3A1C] bg-[#FFFDF9]/95 border border-[#E8DFD1] px-2 py-0.5 rounded-full">
+                                {{ formatUnlockCountdown(tile.item.unlock_date) }}
+                              </span>
+                            </div>
+                          </div>
+                        } @else {
+                          <div class="flex items-center justify-between text-[8px] sm:text-[10px] font-semibold uppercase tracking-wider text-[#B84E29]">
+                            <span>Letter</span>
+                            <span class="truncate max-w-[85px] text-[#8A8177] normal-case font-normal">{{ tile.item.captured_at ? formatCardDate(tile.item.captured_at) : (tile.item.location?.district || 'Archive') }}</span>
+                          </div>
+                          <p class="font-serif-display text-[10px] sm:text-xs text-[#1E1B18] leading-relaxed line-clamp-5 italic my-auto">
+                            “{{ tile.item.letter_text || tile.item.title }}”
+                          </p>
+                        }
                       </div>
-                      <span class="text-[7px] sm:text-[8px] font-mono font-semibold text-[#8F3A1C] bg-[#FFFDF9]/95 border border-[#E8DFD1] px-1.5 rounded-full">
-                        {{ formatUnlockCountdown(card.item.unlock_date) }}
-                      </span>
-                    </div>
-                  </div>
-                } @else {
-                  <div class="flex items-center justify-between text-[7px] sm:text-[9px] font-semibold uppercase tracking-wider text-[#B84E29]">
-                    <span>Letter</span>
-                    <span class="truncate max-w-[68px] text-[#8A8177] normal-case font-normal">{{ card.item.captured_at ? formatCardDate(card.item.captured_at) : (card.item.location?.district || 'Archive') }}</span>
-                  </div>
-                  <p class="font-serif-display text-[9px] sm:text-[10.5px] text-[#1E1B18] leading-snug line-clamp-4 sm:line-clamp-5 italic my-auto">
-                    “{{ card.item.letter_text || card.item.title }}”
-                  </p>
-                }
-              </div>
-            } @else {
-              <!-- Clean Full-Frame Photo or Video Thumbnail (caption & author shown in expanded modal) -->
-              <div class="relative flex-1 min-h-0 w-full rounded-[4px] overflow-hidden bg-[#1E1B18]">
-                @if (card.item.type === 'video') {
-                  @if (card.item.media_url) {
-                    <video 
-                      [src]="card.item.media_url" 
-                      preload="metadata" 
-                      muted 
-                      playsinline 
-                      class="w-full h-full object-cover pointer-events-none">
-                    </video>
-                  } @else {
-                    <div class="w-full h-full bg-gradient-to-br from-[#231F1D] via-[#352923] to-[#1D3531] flex flex-col items-center justify-center p-2 text-center">
-                      <div class="w-7 h-7 sm:w-9 sm:h-9 rounded-full bg-[#FFFDF9]/15 border border-[#FFFDF9]/30 backdrop-blur-xs flex items-center justify-center text-[#FFFDF9] shadow-sm group-hover:scale-110 transition-transform">
-                        <svg class="w-3.5 h-3.5 ml-0.5" fill="currentColor" viewBox="0 0 24 24">
-                          <path d="M8 5v14l11-7z"/>
-                        </svg>
-                      </div>
-                      <span class="hidden sm:inline text-[8px] text-[#F5E6DF]/85 font-medium uppercase tracking-widest mt-1">
-                        Film
-                      </span>
-                    </div>
-                  }
-                  <span class="absolute top-1 right-1 bg-[#1E1B18]/75 backdrop-blur-xs text-[#FFFDF9] text-[7px] sm:text-[8px] px-1.5 py-0.5 rounded-full font-medium tracking-wider uppercase z-10 pointer-events-none">
-                    Video
-                  </span>
-                } @else {
-                  @if (card.item.media_url) {
-                    <img 
-                      [src]="card.item.media_url" 
-                      [alt]="card.item.title"
-                      loading="lazy"
-                      class="w-full h-full object-cover" />
-                  } @else {
-                    <div class="w-full h-full bg-[#EFE8DC] flex items-center justify-center p-2 text-center text-[9px] text-[#8A8177]">
-                      Photo unavailable
-                    </div>
-                  }
-                }
+                    } @else {
+                      <!-- Clean Full-Frame Aspect-Matched Photo or Video Thumbnail -->
+                      <div class="relative flex-1 min-h-0 w-full rounded-[7px] overflow-hidden bg-[#1E1B18]">
+                        @if (tile.item.type === 'video') {
+                          @if (tile.item.media_url) {
+                            <video
+                              [src]="tile.item.media_url"
+                              preload="metadata"
+                              muted
+                              playsinline
+                              (loadedmetadata)="onVideoMetadata(tile.item.id, $event)"
+                              class="w-full h-full object-cover pointer-events-none">
+                            </video>
+                          } @else {
+                            <div class="w-full h-full bg-gradient-to-br from-[#231F1D] via-[#352923] to-[#1D3531] flex flex-col items-center justify-center p-2 text-center">
+                              <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-[#FFFDF9]/15 border border-[#FFFDF9]/30 backdrop-blur-xs flex items-center justify-center text-[#FFFDF9] shadow-sm group-hover:scale-110 transition-transform">
+                                <svg class="w-4 h-4 ml-0.5" fill="currentColor" viewBox="0 0 24 24">
+                                  <path d="M8 5v14l11-7z"/>
+                                </svg>
+                              </div>
+                              <span class="hidden sm:inline text-[9px] text-[#F5E6DF]/85 font-medium uppercase tracking-widest mt-1.5">
+                                Film
+                              </span>
+                            </div>
+                          }
+                          <span class="absolute top-1.5 right-1.5 bg-[#1E1B18]/75 backdrop-blur-xs text-[#FFFDF9] text-[7.5px] sm:text-[8.5px] px-2 py-0.5 rounded-full font-medium tracking-wider uppercase z-10 pointer-events-none">
+                            Video
+                          </span>
+                        } @else {
+                          @if (tile.item.media_url) {
+                            <img
+                              [src]="tile.item.media_url"
+                              [alt]="tile.item.title"
+                              loading="lazy"
+                              (load)="onImageLoad(tile.item.id, $event)"
+                              class="w-full h-full object-cover" />
+                          } @else {
+                            <div class="w-full h-full bg-[#EFE8DC] flex items-center justify-center p-2 text-center text-[10px] text-[#8A8177]">
+                              Photo unavailable
+                            </div>
+                          }
+                        }
 
-                @if (card.item.captured_at) {
-                  <span class="absolute top-1 left-1 bg-[#1E1B18]/70 backdrop-blur-xs text-[#FAF6F0] text-[7px] sm:text-[8px] px-1.5 py-0.5 rounded-full font-mono z-10 pointer-events-none">
-                    {{ formatCardDate(card.item.captured_at) }}
-                  </span>
+                        @if (tile.item.captured_at) {
+                          <span class="absolute top-1.5 left-1.5 bg-[#1E1B18]/70 backdrop-blur-xs text-[#FAF6F0] text-[7.5px] sm:text-[8.5px] px-2 py-0.5 rounded-full font-mono z-10 pointer-events-none">
+                            {{ formatCardDate(tile.item.captured_at) }}
+                          </span>
+                        }
+                      </div>
+                    }
+                  </div>
                 }
               </div>
             }
@@ -482,7 +506,9 @@ interface CardLayout {
       (closed)="closeReportModal()" />
   `
 })
-export class CollageCanvasComponent implements OnDestroy {
+export class CollageCanvasComponent implements AfterViewInit, OnDestroy {
+  @ViewChild('collageContainer') collageContainerRef?: ElementRef<HTMLDivElement>;
+
   readonly boardState = inject(BoardStateService);
   readonly memoryService = inject(MemoryService);
   private auth = inject(AuthService);
@@ -496,6 +522,11 @@ export class CollageCanvasComponent implements OnDestroy {
   readonly commentModerationError = signal<string | null>(null);
   readonly reportTarget = signal<{ type: ModerationTargetType; id: string; label: string } | null>(null);
   newCommentText = '';
+
+  // Measured natural aspect ratios (width / height) per memory ID
+  readonly aspectRatios = signal<Record<string, number>>({});
+  readonly containerWidth = signal<number>(1020);
+  private resizeObserver: ResizeObserver | null = null;
 
   private lastVisibilityRefreshAt = Date.now();
   private readonly handleVisibilityChange = () => {
@@ -519,11 +550,75 @@ export class CollageCanvasComponent implements OnDestroy {
     }
   }
 
+  ngAfterViewInit(): void {
+    const el = this.collageContainerRef?.nativeElement;
+    if (!el || typeof window === 'undefined') return;
+
+    const updateWidth = () => {
+      const w = el.clientWidth;
+      if (w > 0) {
+        this.containerWidth.set(w);
+      }
+    };
+
+    updateWidth();
+
+    if (typeof ResizeObserver !== 'undefined') {
+      this.resizeObserver = new ResizeObserver(() => updateWidth());
+      this.resizeObserver.observe(el);
+    }
+  }
+
   ngOnDestroy(): void {
+    if (this.resizeObserver) {
+      this.resizeObserver.disconnect();
+      this.resizeObserver = null;
+    }
     if (typeof document !== 'undefined') {
       document.removeEventListener('visibilitychange', this.handleVisibilityChange);
     }
   }
+
+  onImageLoad(id: string, event: Event): void {
+    const img = event.target as HTMLImageElement | null;
+    if (!img || !img.naturalWidth || !img.naturalHeight) return;
+    this.recordAspectRatio(id, img.naturalWidth / img.naturalHeight);
+  }
+
+  onVideoMetadata(id: string, event: Event): void {
+    const video = event.target as HTMLVideoElement | null;
+    if (!video || !video.videoWidth || !video.videoHeight) return;
+    this.recordAspectRatio(id, video.videoWidth / video.videoHeight);
+  }
+
+  private recordAspectRatio(id: string, rawRatio: number): void {
+    if (!isFinite(rawRatio) || rawRatio <= 0) return;
+    // Clamp extreme panoramas or ultra-tall screenshots while preserving true portrait/square/landscape ratios
+    const clamped = Math.round(Math.min(2.15, Math.max(0.55, rawRatio)) * 100) / 100;
+    const prev = this.aspectRatios()[id];
+    if (prev !== undefined && Math.abs(prev - clamped) < 0.02) return;
+    this.aspectRatios.update((map) => ({ ...map, [id]: clamped }));
+  }
+
+  private getRatioForItem(item: MemoryItem, ratioMap: Record<string, number>): number {
+    const measured = ratioMap[item.id];
+    if (measured) return measured;
+
+    if (item.type === 'letter') {
+      return this.isSealed(item) ? 0.9 : 1.15;
+    }
+    if (item.type === 'video') {
+      return 1.4;
+    }
+    // Default photo ratio before image finishes loading
+    return 1.33;
+  }
+
+  readonly visibleMemories = computed<MemoryItem[]>(() =>
+    this.boardState.canvasCards().slice(0, 25)
+  );
+
+  readonly tileGapPx = computed<number>(() => (this.containerWidth() < 640 ? 8 : 10));
 
   refreshBoard(): void {
     const loc = this.boardState.selectedLocation();
@@ -568,88 +663,118 @@ export class CollageCanvasComponent implements OnDestroy {
   });
 
   readonly memoryCountLabel = computed(() => {
-    const count = this.cardLayouts().length;
+    const count = this.visibleMemories().length;
     if (count === 0) return 'No memories yet';
     if (count === 25) return 'Latest 25 Memories';
     return `${count} ${count === 1 ? 'Memory' : 'Memories'}`;
   });
 
-  readonly boardHeightClass = computed(() => {
-    const count = this.cardLayouts().length;
-    if (count === 0) return 'h-[300px] sm:h-[340px]';
-    const rows = Math.ceil(count / 5);
-    switch (rows) {
-      case 1:
-        return 'h-[180px] sm:h-[215px]';
-      case 2:
-        return 'h-[265px] sm:h-[315px]';
-      case 3:
-        return 'h-[365px] sm:h-[435px]';
-      case 4:
-        return 'h-[465px] sm:h-[555px]';
-      default:
-        return 'h-[560px] sm:h-[670px]';
-    }
-  });
-
   /**
-   * Deterministic Stratified Jittered Grid computation for 0..25 real memories.
-   * Preserves identical Polaroid card proportions across 1 to 5 rows and balanced margins.
+   * Optimal Justified Row-Packing Collage (Knuth-Plass dynamic programming for N <= 25).
+   * Each tile preserves its real natural aspect ratio (portrait, square, 4:3, 3:2, 16:9)
+   * while rows align cleanly flush from left to right with balanced row heights.
    */
-  readonly cardLayouts = computed<CardLayout[]>(() => {
-    const items = this.boardState.canvasCards().slice(0, 25);
-    if (items.length === 0) return [];
+  readonly justifiedRows = computed<JustifiedRow[]>(() => {
+    const items = this.visibleMemories();
+    const n = items.length;
+    if (n === 0) return [];
 
-    const totalRows = Math.ceil(items.length / 5);
-    const rowConfigs: Record<number, { height: string; baseTop: number; stepY: number; jitterScaleY: number; minTop: number; maxTop: number }> = {
-      1: { height: '63%', baseTop: 18.5, stepY: 0, jitterScaleY: 4.0, minTop: 13, maxTop: 24 },
-      2: { height: '42%', baseTop: 4.5, stepY: 48.5, jitterScaleY: 3.0, minTop: 2.0, maxTop: 55.5 },
-      3: { height: '29.5%', baseTop: 3.0, stepY: 32.25, jitterScaleY: 2.4, minTop: 1.5, maxTop: 69.0 },
-      4: { height: '23%', baseTop: 2.2, stepY: 24.2, jitterScaleY: 2.0, minTop: 1.2, maxTop: 75.8 },
-      5: { height: '19%', baseTop: 1.5, stepY: 19.5, jitterScaleY: 1.8, minTop: 0.8, maxTop: 80.2 }
-    };
-    const cfg = rowConfigs[totalRows] || rowConfigs[5];
+    const ratioMap = this.aspectRatios();
+    const ratios = items.map((item) => this.getRatioForItem(item, ratioMap));
 
-    return items.map((item, idx) => {
-      const row = Math.floor(idx / 5);
-      const col = idx % 5;
+    const outerWidth = Math.max(280, this.containerWidth());
+    const padX = outerWidth < 640 ? 20 : 28; // matches p-2.5 / sm:p-3.5
+    const innerWidth = Math.max(240, outerWidth - padX);
+    const gap = this.tileGapPx();
 
-      const hash = this.hashString(item.id);
-      const seed1 = ((hash * 37) % 100) / 100 - 0.5;
-      const seed2 = ((hash * 73) % 100) / 100 - 0.5;
-      const rotate = (((hash * 19) % 9) - 4); // -4 deg to +4 deg
+    const targetH = outerWidth >= 900 ? 195 : outerWidth >= 600 ? 168 : 142;
+    const minH = targetH * 0.62;
+    const maxH = targetH * 1.48;
 
-      // Symmetric 5-column spacing: 5 cards of width 18.8% -> equal 1.6% left/right outer margins
-      const baseLeft = 1.6 + col * 19.5;
-      const baseTop = cfg.baseTop + row * cfg.stepY;
-
-      // Deterministic Jitter capped to keep organic collage feel while preserving balanced edges
-      const jitterX = seed1 * 1.8;
-      const jitterY = seed2 * cfg.jitterScaleY;
-
-      const left = Math.max(0.8, Math.min(80.2, baseLeft + jitterX));
-      const top = Math.max(cfg.minTop, Math.min(cfg.maxTop, baseTop + jitterY));
-      const zIndex = (idx % 12) + 1;
-
-      return {
-        item,
-        left: `${left}%`,
-        top: `${top}%`,
-        height: cfg.height,
-        rotate,
-        zIndex
-      };
-    });
-  });
-
-  private hashString(str: string): number {
-    let hash = 0;
-    for (let i = 0; i < str.length; i++) {
-      hash = (hash << 5) - hash + str.charCodeAt(i);
-      hash |= 0;
+    // Prefix sums of aspect ratios for O(1) range sum queries
+    const prefix = new Array<number>(n + 1).fill(0);
+    for (let i = 0; i < n; i++) {
+      prefix[i + 1] = prefix[i] + ratios[i];
     }
-    return Math.abs(hash);
-  }
+
+    // DP: dp[i] = minimum total visual deviation cost to pack items[i..n)
+    const dp = new Array<number>(n + 1).fill(Number.POSITIVE_INFINITY);
+    const nextBreak = new Array<number>(n).fill(n);
+    dp[n] = 0;
+
+    for (let i = n - 1; i >= 0; i--) {
+      for (let j = i + 1; j <= n; j++) {
+        const count = j - i;
+        const sumR = prefix[j] - prefix[i];
+        const availW = Math.max(120, innerWidth - (count - 1) * gap);
+        const h = availW / sumR;
+
+        // Avoid absurdly squished rows (too many items) once h drops way below minH
+        if (h < minH * 0.65 && count > 1) {
+          break;
+        }
+
+        const isLastRow = j === n;
+        let rowCost: number;
+
+        if (isLastRow && h > targetH * 1.25) {
+          // Sparse final row (e.g., 1-2 leftover items or filtered location with 2 photos):
+          // render unpacked at targetH instead of stretching awkwardly
+          rowCost = Math.pow(targetH * 0.22, 2);
+        } else {
+          const diff = h - targetH;
+          rowCost = diff * diff;
+          if (h < minH) rowCost += Math.pow((minH - h) * 3, 2);
+          if (h > maxH) rowCost += Math.pow((h - maxH) * 3, 2);
+        }
+
+        const total = rowCost + dp[j];
+        if (total < dp[i]) {
+          dp[i] = total;
+          nextBreak[i] = j;
+        }
+      }
+    }
+
+    // Reconstruct optimal rows
+    const rows: JustifiedRow[] = [];
+    let start = 0;
+    let rowIndex = 0;
+
+    while (start < n) {
+      const end = Math.max(start + 1, nextBreak[start]);
+      const count = end - start;
+      const sumR = prefix[end] - prefix[start];
+      const availW = Math.max(120, innerWidth - (count - 1) * gap);
+      const rawH = availW / sumR;
+      const isLastRow = end === n;
+
+      // Keep sparse last row natural-sized; justify all complete rows edge-to-edge
+      const isFullWidth = !(isLastRow && rawH > targetH * 1.25);
+      const heightPx = Math.round(
+        isFullWidth
+          ? Math.max(minH, Math.min(maxH, rawH))
+          : Math.min(targetH * 1.08, availW / Math.max(sumR, 0.85))
+      );
+
+      const tiles: JustifiedTile[] = [];
+      for (let k = start; k < end; k++) {
+        const r = ratios[k];
+        tiles.push({
+          item: items[k],
+          widthPx: Math.round(r * heightPx),
+          heightPx,
+          ratio: r
+        });
+      }
+
+      rows.push({ rowIndex, heightPx, isFullWidth, tiles });
+      start = end;
+      rowIndex++;
+    }
+
+    return rows;
+  });
 
   formatCardDate(isoDate?: string | null): string {
     if (!isoDate) return '';

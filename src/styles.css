@@ -79,6 +79,24 @@ body {
   box-shadow: var(--shadow-polaroid-hover);
 }
 
+/* Justified Aspect-Ratio Gallery Tile Physics */
+.bh-justified-tile {
+  position: relative;
+  z-index: 1;
+  box-shadow: var(--shadow-polaroid);
+  will-change: transform;
+  transition:
+    transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.25s ease;
+}
+.bh-justified-tile:hover,
+.bh-justified-tile.bh-tile-focused {
+  z-index: 35;
+  transform: scale(1.12) translateY(-4px);
+  box-shadow: var(--shadow-polaroid-hover);
+}
+
 /* Silky-smooth editorial button hover scale */
 .bh-btn-lift {
   will-change: transform;
