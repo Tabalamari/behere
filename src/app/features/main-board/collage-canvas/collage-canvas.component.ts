@@ -51,14 +51,14 @@ interface JustifiedRow {
           <span class="w-2 h-2 rounded-full bg-[#B84E29]"></span>
           <h2 class="font-serif-display text-sm sm:text-base font-semibold text-[#1E1B18] tracking-tight">
             {{ archiveScopeTitle() }}
-            <span class="text-[#6D655C] font-normal">
+            <span class="text-[#4A3B2B] font-normal">
               · {{ memoryCountLabel() }}
             </span>
           </h2>
         </div>
         <div class="flex items-center gap-2.5">
           @if (visibleMemories().length > 0) {
-            <span class="text-[11px] text-[#8A8177] select-none hidden sm:inline">
+            <span class="text-[11px] text-[#4E3E2D] font-medium select-none hidden sm:inline">
               Hover to lift · Click to open
             </span>
           }

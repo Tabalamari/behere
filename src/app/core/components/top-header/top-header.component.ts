@@ -10,7 +10,7 @@ import { AuthModalService } from '../../services/auth-modal.service';
   standalone: true,
   imports: [CommonModule, RouterModule],
   template: `
-    <header class="border-b border-[#E6DDD2]/80 bg-[#FAF6F0]/76 backdrop-blur-md sticky top-0 z-20 transition-all">
+    <header class="border-b border-[#D8C5AC]/75 bg-[#FAF0E1]/68 backdrop-blur-md sticky top-0 z-20 transition-all">
       <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <!-- Brand Logo & Title -->

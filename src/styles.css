@@ -25,10 +25,10 @@ html {
 
 body {
   font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-  background-color: var(--bg-paper);
+  background-color: #F3E2C6;
   background-image:
-    radial-gradient(ellipse 80% 50% at 15% 0%, rgba(184, 78, 41, 0.045), transparent 60%),
-    radial-gradient(ellipse 70% 45% at 88% 12%, rgba(35, 83, 77, 0.04), transparent 55%);
+    radial-gradient(ellipse 80% 55% at 15% 0%, rgba(212, 134, 52, 0.14), transparent 62%),
+    radial-gradient(ellipse 75% 50% at 88% 15%, rgba(184, 78, 41, 0.11), transparent 58%);
   background-attachment: fixed;
   color: var(--ink);
   margin: 0;
@@ -44,10 +44,10 @@ body {
 
 /* Tactile Editorial Card Surface */
 .bh-surface {
-  background-color: rgba(255, 253, 249, 0.92);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  border: 1px solid rgba(30, 27, 24, 0.085);
+  background-color: rgba(255, 251, 244, 0.88);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(92, 54, 24, 0.12);
   box-shadow: var(--shadow-editorial);
 }
 
@@ -63,15 +63,15 @@ body {
 
 .bh-leaf-backdrop {
   position: absolute;
-  inset: -6%;
+  inset: -7%;
   background-image: url('/oak-leaves-bg.jpg');
   background-size: cover;
-  background-position: center 42%;
-  opacity: 0.24;
-  filter: saturate(0.92) contrast(0.96) blur(0.6px);
-  transform-origin: 50% 18%;
+  background-position: center 44%;
+  opacity: 0.48;
+  filter: sepia(0.18) saturate(1.24) brightness(1.03) contrast(0.98) blur(0.25px);
+  transform-origin: 50% 14%;
   will-change: transform;
-  animation: bhLeafBreeze 24s ease-in-out infinite;
+  animation: bhLeafBreeze 13.5s ease-in-out infinite;
 }
 
 .bh-leaf-canopy {
@@ -79,71 +79,98 @@ body {
   background-image: url('/oak-leaves-bg.jpg');
   background-size: cover;
   background-position: center;
-  opacity: 0.22;
-  filter: saturate(0.95) blur(1px);
+  opacity: 0.46;
+  filter: sepia(0.2) saturate(1.28) brightness(1.04) blur(0.35px);
   will-change: transform;
-  -webkit-mask-image: radial-gradient(ellipse 68% 68% at 50% 50%, #000 32%, transparent 76%);
-  mask-image: radial-gradient(ellipse 68% 68% at 50% 50%, #000 32%, transparent 76%);
+  -webkit-mask-image: radial-gradient(ellipse 72% 72% at 50% 50%, #000 38%, transparent 80%);
+  mask-image: radial-gradient(ellipse 72% 72% at 50% 50%, #000 38%, transparent 80%);
 }
 
 .bh-leaf-canopy-left {
-  top: -8%;
-  left: -10%;
-  width: min(56vw, 680px);
-  height: min(68vh, 680px);
-  transform-origin: 18% 8%;
-  animation: bhLeafSwayLeft 19s ease-in-out infinite;
+  top: -7%;
+  left: -9%;
+  width: min(58vw, 720px);
+  height: min(72vh, 720px);
+  transform-origin: 14% 6%;
+  animation: bhLeafSwayLeft 8.8s ease-in-out infinite;
 }
 
 .bh-leaf-canopy-right {
-  bottom: -10%;
-  right: -10%;
-  width: min(54vw, 640px);
-  height: min(66vh, 640px);
-  transform-origin: 82% 12%;
-  animation: bhLeafSwayRight 27s ease-in-out infinite;
+  bottom: -9%;
+  right: -9%;
+  width: min(56vw, 680px);
+  height: min(70vh, 680px);
+  transform-origin: 86% 10%;
+  animation: bhLeafSwayRight 10.6s ease-in-out infinite;
 }
 
 .bh-leaf-veil {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(ellipse 74% 72% at 50% 48%, rgba(247, 243, 236, 0.72) 0%, rgba(247, 243, 236, 0.36) 65%, rgba(247, 243, 236, 0.14) 100%);
+    radial-gradient(ellipse 74% 70% at 50% 48%, rgba(251, 237, 214, 0.56) 0%, rgba(247, 226, 192, 0.28) 64%, rgba(235, 193, 134, 0.14) 100%);
 }
 
 @keyframes bhLeafBreeze {
   0%, 100% {
-    transform: translate3d(0px, 0px, 0) rotate(0deg) scale(1.06);
+    transform: translate3d(0px, 0px, 0) rotate(0deg) skewX(0deg) scale(1.08);
   }
-  35% {
-    transform: translate3d(14px, -7px, 0) rotate(1.15deg) scale(1.085);
+  18% {
+    transform: translate3d(14px, -5px, 0) rotate(1.35deg) skewX(0.65deg) scale(1.095);
+  }
+  33% {
+    transform: translate3d(5px, -2px, 0) rotate(0.45deg) skewX(0.15deg) scale(1.085);
+  }
+  52% {
+    transform: translate3d(18px, -8px, 0) rotate(1.8deg) skewX(0.9deg) scale(1.105);
   }
   70% {
-    transform: translate3d(-11px, 6px, 0) rotate(-0.95deg) scale(1.07);
+    transform: translate3d(-10px, 5px, 0) rotate(-1.15deg) skewX(-0.55deg) scale(1.088);
+  }
+  84% {
+    transform: translate3d(-4px, 2px, 0) rotate(-0.4deg) skewX(-0.2deg) scale(1.082);
   }
 }
 
 @keyframes bhLeafSwayLeft {
   0%, 100% {
-    transform: translate3d(0px, 0px, 0) rotate(-6deg) scale(1);
+    transform: translate3d(0px, 0px, 0) rotate(-6deg) skewY(0deg) scale(1);
   }
-  45% {
-    transform: translate3d(18px, 10px, 0) rotate(-3.2deg) scale(1.04);
+  16% {
+    transform: translate3d(16px, 7px, 0) rotate(-2.4deg) skewY(1.2deg) scale(1.03);
   }
-  78% {
-    transform: translate3d(-8px, 5px, 0) rotate(-7.4deg) scale(1.01);
+  30% {
+    transform: translate3d(7px, 3px, 0) rotate(-4.5deg) skewY(0.3deg) scale(1.015);
+  }
+  48% {
+    transform: translate3d(24px, 12px, 0) rotate(-1.1deg) skewY(1.6deg) scale(1.045);
+  }
+  65% {
+    transform: translate3d(11px, 5px, 0) rotate(-3.8deg) skewY(0.4deg) scale(1.02);
+  }
+  82% {
+    transform: translate3d(-9px, 4px, 0) rotate(-7.6deg) skewY(-0.9deg) scale(1.005);
   }
 }
 
 @keyframes bhLeafSwayRight {
   0%, 100% {
-    transform: translate3d(0px, 0px, 0) scaleX(-1) rotate(-8deg) scale(1);
+    transform: translate3d(0px, 0px, 0) scaleX(-1) rotate(-7deg) skewX(0deg) scale(1);
   }
-  40% {
-    transform: translate3d(-16px, -9px, 0) scaleX(-1) rotate(-5.2deg) scale(1.045);
+  20% {
+    transform: translate3d(-18px, -8px, 0) scaleX(-1) rotate(-3.1deg) skewX(1.3deg) scale(1.035);
   }
-  75% {
-    transform: translate3d(10px, -4px, 0) scaleX(-1) rotate(-9.6deg) scale(1.015);
+  36% {
+    transform: translate3d(-8px, -3px, 0) scaleX(-1) rotate(-5.4deg) skewX(0.35deg) scale(1.018);
+  }
+  56% {
+    transform: translate3d(-24px, -11px, 0) scaleX(-1) rotate(-1.8deg) skewX(1.7deg) scale(1.05);
+  }
+  74% {
+    transform: translate3d(10px, -4px, 0) scaleX(-1) rotate(-9.2deg) skewX(-0.95deg) scale(1.01);
+  }
+  88% {
+    transform: translate3d(3px, -1px, 0) scaleX(-1) rotate(-7.8deg) skewX(-0.3deg) scale(1.004);
   }
 }
 
