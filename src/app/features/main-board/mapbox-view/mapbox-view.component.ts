@@ -19,6 +19,13 @@ import { SupabaseService } from '../../../core/services/supabase.service';
 import { LocationPin } from '../../../core/models/memory.model';
 import { KNOWN_DISTRICT_COORDINATES } from '../../../core/constants/geo-data';
 import { environment } from '../../../../environments/environment';
+import {
+  buildExternalMapsUrl,
+  escapeHtml,
+  formatLocationLabel,
+  formatLocationSubtitle,
+  normalizeLocationKey
+} from '../../../core/utils/location-display.util';
 
 // Warm, elegant CARTO Voyager tiles matching Be HERE terracotta aesthetic (requires CARTO Basemaps API key)
 function createCartoVoyagerStyle(apiKey: string): maplibregl.StyleSpecification {
@@ -76,7 +83,11 @@ const OSM_FALLBACK_STYLE: maplibregl.StyleSpecification = {
   standalone: true,
   imports: [CommonModule],
   template: `
-    <section class="w-full bh-surface rounded-3xl overflow-hidden flex flex-col">
+    <section
+      #mapSection
+      id="neighbourhood-map"
+      class="w-full bh-surface rounded-3xl overflow-hidden flex flex-col transition-shadow duration-500"
+      [ngClass]="isMapHighlighted() ? 'ring-2 ring-[#B84E29]/45 shadow-lg' : ''">
       <!-- Section Header -->
       <div class="px-4 sm:px-5 py-3.5 bg-[#FAF6F0]/85 border-b border-[#E6DDD2]/80 flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-2.5">
@@ -90,12 +101,25 @@ const OSM_FALLBACK_STYLE: maplibregl.StyleSpecification = {
             Neighbourhood Map
           </h3>
         </div>
-        <div class="flex items-center gap-2.5 text-xs text-[#6D655C]">
+        <div class="flex items-center gap-2.5 text-xs text-[#6D655C] flex-wrap">
           @if (boardState.selectedLocation(); as loc) {
             <span class="bg-[#F5E6DF] text-[#9E3F1E] border border-[#B84E29]/20 px-3 py-1 rounded-full font-medium flex items-center gap-1.5">
               <span class="w-1.5 h-1.5 rounded-full bg-[#B84E29]"></span>
-              {{ loc.district }}, {{ loc.city }}
+              {{ formatLocLabel(loc) }}
             </span>
+            @if (getMapsUrl(loc); as mapsUrl) {
+              <a
+                [href]="mapsUrl"
+                target="_blank"
+                rel="noopener noreferrer"
+                title="Open in Google Maps"
+                class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#FFFDF9] border border-[#DFD5C8] hover:border-[#B84E29]/50 text-[#1E1B18] hover:text-[#B84E29] text-[11px] font-medium transition">
+                <span>Google Maps</span>
+                <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6M15 3h6v6M10 14L21 3" />
+                </svg>
+              </a>
+            }
             <button
               type="button"
               (click)="resetSelection()"
@@ -148,6 +172,7 @@ const OSM_FALLBACK_STYLE: maplibregl.StyleSpecification = {
   `]
 })
 export class MapboxViewComponent implements OnInit, AfterViewInit, OnDestroy {
+  @ViewChild('mapSection', { static: false }) mapSection?: ElementRef<HTMLElement>;
   @ViewChild('mapContainer', { static: false }) mapContainer!: ElementRef<HTMLDivElement>;
 
   readonly boardState = inject(BoardStateService);
@@ -157,7 +182,18 @@ export class MapboxViewComponent implements OnInit, AfterViewInit, OnDestroy {
   private map: maplibregl.Map | null = null;
   private resizeObserver: ResizeObserver | null = null;
   private markersMap = new Map<string, maplibregl.Marker>();
+  private markersByKey = new Map<string, maplibregl.Marker>();
+  private highlightTimer: ReturnType<typeof setTimeout> | null = null;
   readonly activePins = signal<LocationPin[]>([]);
+  readonly isMapHighlighted = signal<boolean>(false);
+
+  formatLocLabel(loc: LocationPin): string {
+    return formatLocationLabel(loc);
+  }
+
+  getMapsUrl(loc: LocationPin): string | null {
+    return buildExternalMapsUrl(loc);
+  }
 
   constructor(@Inject(PLATFORM_ID) private platformId: object) {
     // Bidirectional reactive camera flyTo synchronization
@@ -170,6 +206,20 @@ export class MapboxViewComponent implements OnInit, AfterViewInit, OnDestroy {
           speed: 1.2,
           curve: 1.42,
           essential: true
+        });
+      }
+    });
+
+    // Explicit jump-to-map requests from memory modal: smooth scroll, flyTo, open popup, pulse ring
+    effect(() => {
+      const req = this.boardState.mapFocusRequest();
+      if (req && isPlatformBrowser(this.platformId)) {
+        this.focusLocationFromRequest(req.location);
+        // Consume one-shot focus request so navigating back from /cabinet never replays scroll
+        queueMicrotask(() => {
+          if (this.boardState.mapFocusRequest()?.nonce === req.nonce) {
+            this.boardState.mapFocusRequest.set(null);
+          }
         });
       }
     });
@@ -196,6 +246,10 @@ export class MapboxViewComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    if (this.highlightTimer) {
+      clearTimeout(this.highlightTimer);
+      this.highlightTimer = null;
+    }
     if (this.resizeObserver) {
       this.resizeObserver.disconnect();
       this.resizeObserver = null;
@@ -325,6 +379,7 @@ export class MapboxViewComponent implements OnInit, AfterViewInit, OnDestroy {
     // Clear existing
     this.markersMap.forEach((m) => m.remove());
     this.markersMap.clear();
+    this.markersByKey.clear();
 
     const pins = this.activePins();
 
@@ -354,10 +409,18 @@ export class MapboxViewComponent implements OnInit, AfterViewInit, OnDestroy {
           });
         });
 
+        const safeTitle = escapeHtml(pin.district || pin.city || 'Neighbourhood');
+        const safeSub = escapeHtml(formatLocationSubtitle(pin));
+        const mapsUrl = buildExternalMapsUrl(pin);
+        const mapsLinkHtml = mapsUrl
+          ? `<a href="${escapeHtml(mapsUrl)}" target="_blank" rel="noopener noreferrer" style="display: inline-flex; align-items: center; gap: 4px; margin-top: 7px; font-size: 11px; font-weight: 600; color: #B84E29; text-decoration: none;">Open in Google Maps ↗</a>`
+          : '';
+
         const popup = new maplibregl.Popup({ offset: 22 }).setHTML(`
           <div style="font-family: 'Plus Jakarta Sans', sans-serif; padding: 6px 8px;">
-            <strong style="font-family: 'Fraunces', Georgia, serif; font-size: 14px; font-weight: 600; color: #1E1B18; display: block; margin-bottom: 2px;">${pin.district}</strong>
-            <div style="font-size: 11px; color: #6D655C;">${pin.city}, ${pin.country}</div>
+            <strong style="font-family: 'Fraunces', Georgia, serif; font-size: 14px; font-weight: 600; color: #1E1B18; display: block; margin-bottom: 2px;">${safeTitle}</strong>
+            ${safeSub ? `<div style="font-size: 11px; color: #6D655C;">${safeSub}</div>` : ''}
+            ${mapsLinkHtml}
           </div>
         `);
 
@@ -367,15 +430,70 @@ export class MapboxViewComponent implements OnInit, AfterViewInit, OnDestroy {
           .addTo(currentMap);
 
         this.markersMap.set(pin.id, marker);
+        const key = normalizeLocationKey(pin);
+        if (key && !this.markersByKey.has(key)) {
+          this.markersByKey.set(key, marker);
+        }
       }
 
-      // If multiple pins exist, fit bounds to display all
-      if (pins.length > 0) {
+      // Fit bounds to show all pins only when no specific location is currently focused
+      if (pins.length > 0 && !this.boardState.selectedLocation()) {
         const bounds = new maplibregl.LngLatBounds();
         pins.forEach((p) => bounds.extend([p.lng, p.lat]));
         currentMap.fitBounds(bounds, { padding: 60, maxZoom: 13 });
       }
     });
+  }
+
+  private focusLocationFromRequest(target: LocationPin): void {
+    // 1. Smoothly scroll to the Neighbourhood Map section once modal closes
+    setTimeout(() => {
+      this.mapSection?.nativeElement.scrollIntoView({
+        behavior: 'smooth',
+        block: 'center'
+      });
+    }, 60);
+
+    // 2. Pulse highlight ring gently so user's eye tracks the map
+    this.isMapHighlighted.set(true);
+    if (this.highlightTimer) clearTimeout(this.highlightTimer);
+    this.highlightTimer = setTimeout(() => {
+      this.isMapHighlighted.set(false);
+    }, 1500);
+
+    // 3. Find matching pin & marker (by id or normalized district/city/country key)
+    const targetKey = normalizeLocationKey(target);
+    const matchedPin =
+      this.activePins().find((p) => p.id === target.id) ||
+      this.activePins().find((p) => normalizeLocationKey(p) === targetKey);
+    const matchedMarker =
+      this.markersMap.get(target.id) ||
+      (targetKey ? this.markersByKey.get(targetKey) : undefined);
+
+    const lat = matchedPin?.lat ?? target.lat;
+    const lng = matchedPin?.lng ?? target.lng;
+
+    if (this.map && lat && lng && (Math.abs(lat) > 0.0001 || Math.abs(lng) > 0.0001)) {
+      this.ngZone.runOutsideAngular(() => {
+        // Close any other open popups first
+        this.markersMap.forEach((m) => {
+          if (m !== matchedMarker && m.getPopup()?.isOpen()) {
+            m.togglePopup();
+          }
+        });
+
+        this.map!.flyTo({
+          center: [lng, lat],
+          zoom: 13.5,
+          essential: true,
+          duration: 950
+        });
+
+        if (matchedMarker && !matchedMarker.getPopup()?.isOpen()) {
+          matchedMarker.togglePopup();
+        }
+      });
+    }
   }
 
   onPinClick(pin: LocationPin): void {

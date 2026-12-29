@@ -15,9 +15,11 @@ import { BoardStateService } from '../../../core/services/board-state.service';
 import { MemoryService } from '../../../core/services/memory.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { AuthModalService } from '../../../core/services/auth-modal.service';
+import { OverpassGeoService } from '../../../core/services/overpass-geo.service';
 import { requireAuth } from '../../../core/guards/guest-prompt.guard';
-import { MemoryItem, CommentItem, ModerationTargetType } from '../../../core/models/memory.model';
+import { LocationPin, MemoryItem, CommentItem, ModerationTargetType } from '../../../core/models/memory.model';
 import { ReportModalComponent } from '../report-modal/report-modal.component';
+import { buildExternalMapsUrl, formatLocationLabel } from '../../../core/utils/location-display.util';
 
 interface JustifiedTile {
   item: MemoryItem;
@@ -392,13 +394,35 @@ interface JustifiedRow {
                     <strong class="text-[#1E1B18] font-semibold">&#64;{{ item.author_nickname }}</strong>
                   }
                 </span>
-                <span class="inline-flex items-center gap-1">
-                  <svg class="w-3.5 h-3.5 text-[#B84E29]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 21s-6-5.686-6-10a6 6 0 1112 0c0 4.314-6 10-6 10z" />
-                    <circle cx="12" cy="11" r="2" fill="currentColor" />
-                  </svg>
-                  <strong class="text-[#1E1B18] font-medium">{{ item.location?.district }}, {{ item.location?.city }}</strong>
-                </span>
+                @if (item.location) {
+                  <div class="inline-flex items-center rounded-full bg-[#FFFDF9] border border-[#E6DDD2] overflow-hidden shadow-2xs">
+                    <button
+                      type="button"
+                      (click)="jumpToMap(item.location)"
+                      title="Show on Neighbourhood Map"
+                      class="inline-flex items-center gap-1.5 pl-2.5 pr-2 py-1 hover:bg-[#F5E6DF] hover:text-[#B84E29] text-[#1E1B18] font-medium transition cursor-pointer">
+                      <svg class="w-3.5 h-3.5 text-[#B84E29] shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 21s-6-5.686-6-10a6 6 0 1112 0c0 4.314-6 10-6 10z" />
+                        <circle cx="12" cy="11" r="2" fill="currentColor" />
+                      </svg>
+                      <span class="truncate max-w-[180px] sm:max-w-[230px]">{{ formatLocLabel(item.location) }}</span>
+                    </button>
+                    @if (getExternalMapsUrl(item.location); as mapsUrl) {
+                      <a
+                        [href]="mapsUrl"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        (click)="$event.stopPropagation()"
+                        title="Open in Google Maps"
+                        aria-label="Open location in Google Maps"
+                        class="px-2 py-1 border-l border-[#E6DDD2] text-[#6D655C] hover:bg-[#F5E6DF] hover:text-[#B84E29] transition inline-flex items-center justify-center">
+                        <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6M15 3h6v6M10 14L21 3" />
+                        </svg>
+                      </a>
+                    }
+                  </div>
+                }
                 @if (item.captured_at) {
                   <span class="text-[#8F3A1C] bg-[#F5E6DF] px-2 py-0.5 rounded-full font-medium text-[11px]">
                     Captured {{ formatCardDateFull(item.captured_at) }}
@@ -521,6 +545,7 @@ export class CollageCanvasComponent implements AfterViewInit, OnDestroy {
   readonly memoryService = inject(MemoryService);
   private auth = inject(AuthService);
   private authModal = inject(AuthModalService);
+  private geoService = inject(OverpassGeoService);
 
   readonly activeExpandedMemory = signal<MemoryItem | null>(null);
   readonly isLoadingExpandedVideo = signal<boolean>(false);
@@ -654,16 +679,52 @@ export class CollageCanvasComponent implements AfterViewInit, OnDestroy {
   readonly activeLocationLabel = computed(() => {
     const loc = this.boardState.selectedLocation();
     if (loc) {
-      return [loc.district, loc.city].filter(Boolean).join(', ');
+      return formatLocationLabel(loc);
     }
-    return [
+    const parts: string[] = [];
+    for (const raw of [
       this.boardState.filterDistrict().trim(),
       this.boardState.filterCity().trim(),
       this.boardState.filterCountry().trim()
-    ]
-      .filter(Boolean)
-      .join(', ');
+    ]) {
+      if (raw && !parts.some((p) => p.toLowerCase() === raw.toLowerCase())) {
+        parts.push(raw);
+      }
+    }
+    return parts.join(', ');
   });
+
+  formatLocLabel(loc?: Partial<LocationPin> | null): string {
+    return formatLocationLabel(loc);
+  }
+
+  getExternalMapsUrl(loc?: Partial<LocationPin> | null): string | null {
+    return buildExternalMapsUrl(loc);
+  }
+
+  async jumpToMap(loc?: LocationPin | null): Promise<void> {
+    if (!loc) return;
+    this.closeExpandedModal();
+
+    let resolvedLoc: LocationPin = loc;
+    const hasValidCoords =
+      typeof loc.lat === 'number' &&
+      typeof loc.lng === 'number' &&
+      isFinite(loc.lat) &&
+      isFinite(loc.lng) &&
+      (Math.abs(loc.lat) > 0.0001 || Math.abs(loc.lng) > 0.0001);
+
+    if (!hasValidCoords) {
+      const coords = await this.geoService.resolveCoordinates(
+        loc.country,
+        loc.city,
+        loc.district
+      );
+      resolvedLoc = { ...loc, lat: coords.lat, lng: coords.lng };
+    }
+
+    this.boardState.focusLocationOnMap(resolvedLoc);
+  }
 
   readonly archiveScopeTitle = computed(() => {
     const label = this.activeLocationLabel();

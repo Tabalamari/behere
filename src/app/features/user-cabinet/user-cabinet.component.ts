@@ -5,7 +5,8 @@ import { ReactiveFormsModule, FormBuilder, Validators, FormGroup } from '@angula
 import { AuthService } from '../../core/services/auth.service';
 import { MemoryService, LockedLetterItem } from '../../core/services/memory.service';
 import { ModerationService } from '../../core/services/moderation.service';
-import { MemoryItem, ModerationStatus } from '../../core/models/memory.model';
+import { MemoryItem, LocationPin, ModerationStatus } from '../../core/models/memory.model';
+import { formatLocationLabel } from '../../core/utils/location-display.util';
 
 interface CountdownDisplay {
   days: string;
@@ -327,7 +328,7 @@ interface CountdownDisplay {
                         <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" />
                         <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" />
                       </svg>
-                      <span>{{ letter.location?.district || 'District Board' }}, {{ letter.location?.city || 'Brighton' }}</span>
+                      <span>{{ formatLetterLocation(letter.location) }}</span>
                     </p>
 
                     <!-- Letter Body in vintage stationery style -->
@@ -1158,6 +1159,10 @@ export class UserCabinetComponent implements OnInit, OnDestroy {
     const raw = this.auth.currentUser()?.created_at;
     if (!raw) return 'Recently';
     return this.formatReadableDate(raw);
+  }
+
+  formatLetterLocation(loc?: Partial<LocationPin> | null): string {
+    return loc ? formatLocationLabel(loc) : 'District Board';
   }
 
   formatReadableDate(dateStr: string): string {
