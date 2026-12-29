@@ -21,7 +21,7 @@ import { ReportModalComponent } from '../report-modal/report-modal.component';
             type="button"
             (click)="onWishForMe()"
             [disabled]="wishService.isLoading()"
-            class="bh-btn-lift px-4 py-2 rounded-full bg-[#5D8C37] hover:bg-[#4A722A] text-[#FFFDF4] text-xs font-semibold flex items-center gap-1.5 shadow-xs cursor-pointer disabled:opacity-50">
+            class="bh-btn-lift px-4 py-2 rounded-full bg-[#6E7F6B] hover:bg-[#5A6A57] text-[#FDFBF7] text-xs font-semibold flex items-center gap-1.5 shadow-xs cursor-pointer disabled:opacity-50">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z" />
             </svg>
@@ -32,8 +32,8 @@ import { ReportModalComponent } from '../report-modal/report-modal.component';
           <button 
             type="button"
             (click)="onAddWishClick()"
-            class="bh-btn-lift px-4 py-2 rounded-full bg-[#FBF8E4] hover:bg-[#F0E9C5] border border-[#D6CC9E] text-[#432619] text-xs font-semibold flex items-center gap-1.5 cursor-pointer">
-            <svg class="w-3.5 h-3.5 text-[#D63826]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            class="bh-btn-lift px-4 py-2 rounded-full bg-[#F8F4ED] hover:bg-[#EDE5DA] border border-[#D2C5B3] text-[#3C2B22] text-xs font-semibold flex items-center gap-1.5 cursor-pointer">
+            <svg class="w-3.5 h-3.5 text-[#A67C46]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z" />
             </svg>
             <span>Leave a Wish</span>
@@ -41,23 +41,23 @@ import { ReportModalComponent } from '../report-modal/report-modal.component';
         </div>
 
         <!-- Subtle Tagline -->
-        <span class="text-[11px] text-[#857F75] tracking-wide select-none">
+        <span class="text-[11px] text-[#968679] tracking-wide select-none">
           Global warmth pool · Anonymous notes across cities
         </span>
       </div>
 
       <!-- Displayed Wish Editorial Quote -->
       @if (wishService.isWishOpen() && wishService.currentWish(); as wish) {
-        <div class="mt-3.5 pt-3.5 border-t border-[#E1D8AD] flex flex-col sm:flex-row sm:items-start justify-between gap-3 animate-fadeIn">
+        <div class="mt-3.5 pt-3.5 border-t border-[#DFD5C7] flex flex-col sm:flex-row sm:items-start justify-between gap-3 animate-fadeIn">
           <div class="flex items-start gap-3 min-w-0">
-            <span class="font-serif-display text-2xl leading-none text-[#5D8C37]/75 select-none shrink-0">“</span>
+            <span class="font-serif-display text-2xl leading-none text-[#6E7F6B]/75 select-none shrink-0">“</span>
             <div class="min-w-0">
-              <p class="font-serif-display text-sm sm:text-[15px] text-[#432619] italic leading-relaxed break-words">
+              <p class="font-serif-display text-sm sm:text-[15px] text-[#3C2B22] italic leading-relaxed break-words">
                 {{ wish.content }}
               </p>
-              <p class="text-[11px] text-[#6E6962] mt-1.5 flex flex-wrap items-center gap-1.5">
-                <span class="font-medium text-[#432619]/85">— {{ wish.author_nickname || 'A fellow traveler' }}</span>
-                <span class="text-[#C8BC8E]">·</span>
+              <p class="text-[11px] text-[#7A6A5E] mt-1.5 flex flex-wrap items-center gap-1.5">
+                <span class="font-medium text-[#3C2B22]/85">— {{ wish.author_nickname || 'A fellow traveler' }}</span>
+                <span class="text-[#C4B6A3]">·</span>
                 <span class="text-[10px]">{{ wish.created_at | date:'mediumDate' }}</span>
               </p>
             </div>
@@ -68,7 +68,7 @@ import { ReportModalComponent } from '../report-modal/report-modal.component';
               type="button"
               (click)="onReportWish(wish.id, wish.content)"
               title="Report this wish"
-              class="text-[11px] text-[#857F75] hover:text-rose-700 font-medium transition cursor-pointer flex items-center gap-1">
+              class="text-[11px] text-[#968679] hover:text-rose-700 font-medium transition cursor-pointer flex items-center gap-1">
               <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1zM4 22v-7" />
               </svg>
@@ -78,7 +78,7 @@ import { ReportModalComponent } from '../report-modal/report-modal.component';
               type="button"
               (click)="onWishForMe()"
               title="Draw next wish"
-              class="text-[11px] text-[#5D8C37] font-semibold hover:underline underline-offset-2 cursor-pointer flex items-center gap-1">
+              class="text-[11px] text-[#6E7F6B] font-semibold hover:underline underline-offset-2 cursor-pointer flex items-center gap-1">
               <span>Next</span>
               <span>→</span>
             </button>
@@ -87,7 +87,7 @@ import { ReportModalComponent } from '../report-modal/report-modal.component';
               (click)="wishService.closeWish()"
               title="Close wish"
               aria-label="Close wish"
-              class="w-6 h-6 rounded-full text-[#857F75] hover:text-[#432619] hover:bg-[#F0E9C5] flex items-center justify-center transition cursor-pointer">
+              class="w-6 h-6 rounded-full text-[#968679] hover:text-[#3C2B22] hover:bg-[#EDE5DA] flex items-center justify-center transition cursor-pointer">
               <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
               </svg>
@@ -108,33 +108,33 @@ import { ReportModalComponent } from '../report-modal/report-modal.component';
     <!-- ADD WISH MODAL -->
     @if (isModalOpen()) {
       <div 
-        class="fixed inset-0 z-50 bg-[#432619]/55 backdrop-blur-sm flex items-center justify-center p-4 animate-fadeIn"
+        class="fixed inset-0 z-50 bg-[#3C2B22]/55 backdrop-blur-sm flex items-center justify-center p-4 animate-fadeIn"
         (click)="closeModal()">
         <div 
-          class="bg-[#FFFDF4] rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl border border-[#E1D8AD] relative"
+          class="bg-[#FDFBF7] rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl border border-[#DFD5C7] relative"
           (click)="$event.stopPropagation()">
           
-          <div class="flex items-center justify-between border-b border-[#E1D8AD] pb-3">
+          <div class="flex items-center justify-between border-b border-[#DFD5C7] pb-3">
             <div class="flex items-center gap-2.5">
-              <div class="w-8 h-8 rounded-xl bg-[#ECF4E3] text-[#5D8C37] flex items-center justify-center">
+              <div class="w-8 h-8 rounded-xl bg-[#EAF0E8] text-[#6E7F6B] flex items-center justify-center">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z" />
                 </svg>
               </div>
-              <h3 class="font-serif-display font-semibold text-base text-[#432619]">Send a Wish to a Stranger</h3>
+              <h3 class="font-serif-display font-semibold text-base text-[#3C2B22]">Send a Wish to a Stranger</h3>
             </div>
             <button 
               type="button"
               (click)="closeModal()"
               aria-label="Close"
-              class="w-7 h-7 rounded-full bg-[#F0E9C5] hover:bg-[#E1D8AD] flex items-center justify-center text-[#5B3626] cursor-pointer">
+              class="w-7 h-7 rounded-full bg-[#EDE5DA] hover:bg-[#DFD5C7] flex items-center justify-center text-[#533D31] cursor-pointer">
               <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
               </svg>
             </button>
           </div>
 
-          <p class="text-xs text-[#6E6962] leading-relaxed">
+          <p class="text-xs text-[#7A6A5E] leading-relaxed">
             Your words will join the global warmth pool and brighten a random person's day across any city or country.
           </p>
 
@@ -144,17 +144,17 @@ import { ReportModalComponent } from '../report-modal/report-modal.component';
               maxlength="500" 
               rows="4" 
               placeholder="May you find an unexpected reason to smile today..."
-              class="w-full p-3.5 rounded-2xl border border-[#D6CC9E] text-xs focus:outline-none focus:border-[#5D8C37] focus:ring-2 focus:ring-[#5D8C37]/15 bg-[#FBF8E4] focus:bg-[#FFFDF4] resize-none leading-relaxed transition">
+              class="w-full p-3.5 rounded-2xl border border-[#D2C5B3] text-xs focus:outline-none focus:border-[#6E7F6B] focus:ring-2 focus:ring-[#6E7F6B]/15 bg-[#F8F4ED] focus:bg-[#FDFBF7] resize-none leading-relaxed transition">
             </textarea>
-            <div class="flex justify-between items-center text-[10px] text-[#857F75] px-1">
+            <div class="flex justify-between items-center text-[10px] text-[#968679] px-1">
               <span>Warm & anonymous</span>
-              <span [class.text-[#D63826]]="newWishContent.length > 450">{{ newWishContent.length }} / 500</span>
+              <span [class.text-[#A67C46]]="newWishContent.length > 450">{{ newWishContent.length }} / 500</span>
             </div>
           </div>
 
           @if (wishService.isCheckingSafety()) {
-            <div class="flex items-center gap-2 px-3 py-2 rounded-xl bg-[#FCE9E4] border border-[#D63826]/20 text-[#9E2517] text-xs font-medium">
-              <span class="w-3.5 h-3.5 border-2 border-[#D63826] border-t-transparent rounded-full animate-spin shrink-0"></span>
+            <div class="flex items-center gap-2 px-3 py-2 rounded-xl bg-[#F4EBDD] border border-[#A67C46]/20 text-[#735126] text-xs font-medium">
+              <span class="w-3.5 h-3.5 border-2 border-[#A67C46] border-t-transparent rounded-full animate-spin shrink-0"></span>
               <span>Checking content safety...</span>
             </div>
           }
@@ -183,14 +183,14 @@ import { ReportModalComponent } from '../report-modal/report-modal.component';
             <button 
               type="button"
               (click)="closeModal()"
-              class="flex-1 py-2.5 rounded-full border border-[#D6CC9E] text-xs font-semibold text-[#6E6962] hover:bg-[#F0E9C5] transition cursor-pointer">
+              class="flex-1 py-2.5 rounded-full border border-[#D2C5B3] text-xs font-semibold text-[#7A6A5E] hover:bg-[#EDE5DA] transition cursor-pointer">
               Cancel
             </button>
             <button 
               type="button"
               (click)="submitWish()"
               [disabled]="wishService.isPosting() || !newWishContent.trim()"
-              class="bh-btn-lift flex-1 py-2.5 rounded-full bg-[#5D8C37] hover:bg-[#4A722A] text-[#FFFDF4] font-semibold text-xs shadow-xs cursor-pointer disabled:opacity-50">
+              class="bh-btn-lift flex-1 py-2.5 rounded-full bg-[#6E7F6B] hover:bg-[#5A6A57] text-[#FDFBF7] font-semibold text-xs shadow-xs cursor-pointer disabled:opacity-50">
               {{ wishService.isCheckingSafety() ? 'Checking safety...' : wishService.isPosting() ? 'Sending...' : 'Send Wish' }}
             </button>
           </div>
