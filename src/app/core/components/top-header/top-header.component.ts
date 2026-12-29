@@ -10,7 +10,7 @@ import { AuthModalService } from '../../services/auth-modal.service';
   standalone: true,
   imports: [CommonModule, RouterModule],
   template: `
-    <header class="border-b border-[#DFD5C7]/90 bg-[#F8F4ED]/92 backdrop-blur-md sticky top-0 z-20 transition-all">
+    <header class="border-b border-[#EED3BC]/90 bg-[#FDF3EA]/92 backdrop-blur-md sticky top-0 z-20 transition-all">
       <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <!-- Brand Logo & Title -->
@@ -18,7 +18,7 @@ import { AuthModalService } from '../../services/auth-modal.service';
             (click)="onLogoClick()"
             class="flex items-center gap-3 cursor-pointer group select-none"
             title="Reset to global view">
-            <div class="w-10 h-10 rounded-xl bg-[#A67C46] text-[#FDFBF7] flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform shadow-[0_6px_16px_-6px_rgba(166,124,70,0.45)]">
+            <div class="w-10 h-10 rounded-xl bg-[#D46241] text-[#FFFBF7] flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform shadow-[0_6px_16px_-6px_rgba(212,98,65,0.45)]">
               <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"
                   d="M12 21s-6-5.686-6-10a6 6 0 1112 0c0 4.314-6 10-6 10z" />
@@ -26,10 +26,10 @@ import { AuthModalService } from '../../services/auth-modal.service';
               </svg>
             </div>
             <div class="min-w-0">
-              <h1 class="font-serif-display text-xl sm:text-[22px] font-semibold tracking-tight text-[#3C2B22] leading-none group-hover:text-[#A67C46] transition-colors">
+              <h1 class="font-serif-display text-xl sm:text-[22px] font-semibold tracking-tight text-[#18353B] leading-none group-hover:text-[#D46241] transition-colors">
                 Be HERE
               </h1>
-              <p class="text-[11px] sm:text-xs text-[#7A6A5E] mt-1 leading-snug tracking-wide">
+              <p class="text-[11px] sm:text-xs text-[#556D73] mt-1 leading-snug tracking-wide">
                 Neighbourhood memories: photos, videos and letters to the future
               </p>
             </div>
@@ -38,30 +38,30 @@ import { AuthModalService } from '../../services/auth-modal.service';
           <!-- Right Section: Refined Archival Counters + About + Auth -->
           <div class="flex items-center justify-between sm:justify-end gap-2.5 flex-wrap">
             <!-- Unified Archival Stats Pill -->
-            <div class="flex items-center rounded-full bg-[#FDFBF7] border border-[#DFD5C7] px-3 py-1.5 shadow-2xs text-xs text-[#3C2B22] divide-x divide-[#DFD5C7]">
+            <div class="flex items-center rounded-full bg-[#FFFBF7] border border-[#EED3BC] px-3 py-1.5 shadow-2xs text-xs text-[#18353B] divide-x divide-[#EED3BC]">
               <!-- Locked Time-Capsule Letters -->
               <div 
                 [title]="'Locked Time-Capsule Letters in ' + (boardState.selectedLocation()?.district || 'all districts')"
                 class="flex items-center gap-1.5 pr-2.5">
-                <svg class="w-3.5 h-3.5 text-[#5A4032]" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                <svg class="w-3.5 h-3.5 text-[#183E46]" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
                   <rect x="5" y="11" width="14" height="10" rx="2" />
                   <path stroke-linecap="round" d="M8 11V7a4 4 0 018 0v4" />
                 </svg>
                 <span class="tabular-nums font-semibold">{{ boardState.lockedLettersCount() }}</span>
-                <span class="hidden md:inline text-[11px] text-[#7A6A5E] font-normal">sealed</span>
+                <span class="hidden md:inline text-[11px] text-[#556D73] font-normal">sealed</span>
               </div>
 
               <!-- Total Community Members -->
               <div 
                 title="Total registered platform participants"
                 class="flex items-center gap-1.5 pl-2.5">
-                <svg class="w-3.5 h-3.5 text-[#6E7F6B]" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                <svg class="w-3.5 h-3.5 text-[#246672]" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2" />
                   <circle cx="9" cy="7" r="3.5" />
                   <path stroke-linecap="round" stroke-linejoin="round" d="M22 21v-2a4 4 0 00-3-3.87M16 3.13a3.5 3.5 0 010 6.75" />
                 </svg>
                 <span class="tabular-nums font-semibold">{{ boardState.totalUsersCount() }}</span>
-                <span class="hidden md:inline text-[11px] text-[#7A6A5E] font-normal">members</span>
+                <span class="hidden md:inline text-[11px] text-[#556D73] font-normal">members</span>
               </div>
             </div>
 
@@ -70,7 +70,7 @@ import { AuthModalService } from '../../services/auth-modal.service';
               <button 
                 type="button"
                 (click)="openAboutModal()"
-                class="px-3 py-1.5 rounded-full text-xs font-medium text-[#7A6A5E] hover:text-[#3C2B22] hover:bg-[#EDE5DA]/80 transition cursor-pointer">
+                class="px-3 py-1.5 rounded-full text-xs font-medium text-[#556D73] hover:text-[#18353B] hover:bg-[#F7E1CE]/80 transition cursor-pointer">
                 About
               </button>
 
@@ -78,7 +78,7 @@ import { AuthModalService } from '../../services/auth-modal.service';
                 <div class="flex items-center gap-1">
                   <a 
                     routerLink="/cabinet"
-                    class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#6E7F6B] text-[#FDFBF7] hover:bg-[#5A6A57] transition shadow-xs flex items-center gap-1.5">
+                    class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#246672] text-[#FFFBF7] hover:bg-[#1B515B] transition shadow-xs flex items-center gap-1.5">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                       <path stroke-linecap="round" stroke-linejoin="round" d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2" />
                       <circle cx="12" cy="7" r="4" />
@@ -90,7 +90,7 @@ import { AuthModalService } from '../../services/auth-modal.service';
                     (click)="signOut()"
                     title="Sign out"
                     aria-label="Sign out"
-                    class="p-1.5 rounded-full text-xs text-[#7A6A5E] hover:text-[#A67C46] hover:bg-[#EDE5DA]/80 transition cursor-pointer">
+                    class="p-1.5 rounded-full text-xs text-[#556D73] hover:text-[#D46241] hover:bg-[#F7E1CE]/80 transition cursor-pointer">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
                       <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
                     </svg>
@@ -100,7 +100,7 @@ import { AuthModalService } from '../../services/auth-modal.service';
                 <button 
                   type="button"
                   (click)="openSignIn()"
-                  class="px-4 py-1.5 rounded-full text-xs font-semibold bg-[#3C2B22] text-[#FDFBF7] hover:bg-[#533D31] transition shadow-xs whitespace-nowrap cursor-pointer">
+                  class="px-4 py-1.5 rounded-full text-xs font-semibold bg-[#18353B] text-[#FFFBF7] hover:bg-[#244B54] transition shadow-xs whitespace-nowrap cursor-pointer">
                   Sign In
                 </button>
               }
@@ -110,11 +110,11 @@ import { AuthModalService } from '../../services/auth-modal.service';
 
         <!-- Subtle Editorial Guest Notice -->
         @if (showGuestTip()) {
-          <div class="mt-2.5 px-3.5 py-2 rounded-xl bg-[#EDE5DA]/75 border border-[#DFD5C7] text-[11px] text-[#533D31] flex items-center justify-between gap-2 animate-fadeIn">
+          <div class="mt-2.5 px-3.5 py-2 rounded-xl bg-[#F7E1CE]/75 border border-[#EED3BC] text-[11px] text-[#244B54] flex items-center justify-between gap-2 animate-fadeIn">
             <div class="flex items-center gap-2 min-w-0">
-              <span class="w-1.5 h-1.5 rounded-full bg-[#A67C46] shrink-0"></span>
+              <span class="w-1.5 h-1.5 rounded-full bg-[#D46241] shrink-0"></span>
               <span class="leading-snug">
-                Browsing as a <strong class="text-[#3C2B22] font-semibold">guest</strong> — draw a wish, explore any neighbourhood pin, or <button type="button" (click)="openSignIn()" class="underline decoration-[#A67C46]/60 underline-offset-2 font-semibold text-[#3C2B22] hover:text-[#A67C46] cursor-pointer">sign in</button> to preserve your own memory.
+                Browsing as a <strong class="text-[#18353B] font-semibold">guest</strong> — draw a wish, explore any neighbourhood pin, or <button type="button" (click)="openSignIn()" class="underline decoration-[#D46241]/60 underline-offset-2 font-semibold text-[#18353B] hover:text-[#D46241] cursor-pointer">sign in</button> to preserve your own memory.
               </span>
             </div>
             <button 
@@ -122,7 +122,7 @@ import { AuthModalService } from '../../services/auth-modal.service';
               (click)="dismissGuestTip()"
               title="Dismiss notice"
               aria-label="Dismiss notice"
-              class="text-[#7A6A5E] hover:text-[#3C2B22] p-1 rounded-full hover:bg-black/5 transition shrink-0 cursor-pointer">
+              class="text-[#556D73] hover:text-[#18353B] p-1 rounded-full hover:bg-black/5 transition shrink-0 cursor-pointer">
               <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
               </svg>
@@ -135,55 +135,55 @@ import { AuthModalService } from '../../services/auth-modal.service';
     <!-- ABOUT MODAL DIALOG -->
     @if (isAboutOpen()) {
       <div 
-        class="fixed inset-0 z-50 bg-[#3C2B22]/55 backdrop-blur-sm flex items-center justify-center p-4 animate-fadeIn"
+        class="fixed inset-0 z-50 bg-[#18353B]/55 backdrop-blur-sm flex items-center justify-center p-4 animate-fadeIn"
         (click)="closeAboutModal()">
         <div 
-          class="bg-[#FDFBF7] rounded-3xl max-w-lg w-full p-6 sm:p-7 space-y-5 shadow-2xl border border-[#DFD5C7] relative max-h-[90vh] overflow-y-auto"
+          class="bg-[#FFFBF7] rounded-3xl max-w-lg w-full p-6 sm:p-7 space-y-5 shadow-2xl border border-[#EED3BC] relative max-h-[90vh] overflow-y-auto"
           (click)="$event.stopPropagation()">
           
-          <div class="flex items-center justify-between border-b border-[#DFD5C7] pb-3.5">
+          <div class="flex items-center justify-between border-b border-[#EED3BC] pb-3.5">
             <div class="flex items-center gap-2.5">
-              <div class="w-8 h-8 rounded-lg bg-[#F4EBDD] text-[#A67C46] flex items-center justify-center">
+              <div class="w-8 h-8 rounded-lg bg-[#FCEBE5] text-[#D46241] flex items-center justify-center">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M12 21s-6-5.686-6-10a6 6 0 1112 0c0 4.314-6 10-6 10z" />
                   <circle cx="12" cy="11" r="2" fill="currentColor" />
                 </svg>
               </div>
-              <h2 class="font-serif-display text-xl font-semibold text-[#3C2B22]">About Be HERE</h2>
+              <h2 class="font-serif-display text-xl font-semibold text-[#18353B]">About Be HERE</h2>
             </div>
             <button 
               type="button"
               (click)="closeAboutModal()"
               aria-label="Close"
-              class="w-8 h-8 rounded-full bg-[#EDE5DA] hover:bg-[#DFD5C7] text-[#533D31] flex items-center justify-center transition cursor-pointer">
+              class="w-8 h-8 rounded-full bg-[#F7E1CE] hover:bg-[#EED3BC] text-[#244B54] flex items-center justify-center transition cursor-pointer">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
               </svg>
             </button>
           </div>
 
-          <p class="text-xs sm:text-[13px] text-[#533D31] leading-relaxed">
-            <strong class="font-serif-display text-sm text-[#3C2B22]">Be HERE</strong> is a hyperlocal memory archive dedicated to preserving the everyday living atmosphere of neighbourhoods, historic quarters, and quiet corners. What feels ordinary today becomes an invaluable artifact decades later.
+          <p class="text-xs sm:text-[13px] text-[#244B54] leading-relaxed">
+            <strong class="font-serif-display text-sm text-[#18353B]">Be HERE</strong> is a hyperlocal memory archive dedicated to preserving the everyday living atmosphere of neighbourhoods, historic quarters, and quiet corners. What feels ordinary today becomes an invaluable artifact decades later.
           </p>
 
           <div class="grid grid-cols-1 gap-2.5 text-xs">
-            <div class="bg-[#F8F4ED] p-4 rounded-2xl border border-[#DFD5C7]/90 flex items-start gap-3">
-              <div class="w-8 h-8 rounded-xl bg-[#EFE7DF] border border-[#5A4032]/15 text-[#5A4032] flex items-center justify-center shrink-0">
+            <div class="bg-[#FDF3EA] p-4 rounded-2xl border border-[#EED3BC]/90 flex items-start gap-3">
+              <div class="w-8 h-8 rounded-xl bg-[#E2EEF0] border border-[#183E46]/15 text-[#183E46] flex items-center justify-center shrink-0">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
                   <rect x="5" y="11" width="14" height="10" rx="2" />
                   <path stroke-linecap="round" d="M8 11V7a4 4 0 018 0v4" />
                 </svg>
               </div>
               <div>
-                <div class="font-serif-display font-semibold text-[#3C2B22] text-sm mb-0.5">Time-Capsule Letters</div>
-                <p class="text-[#7A6A5E] leading-relaxed">
+                <div class="font-serif-display font-semibold text-[#18353B] text-sm mb-0.5">Time-Capsule Letters</div>
+                <p class="text-[#556D73] leading-relaxed">
                   Seal a message for the public district board or privately for your future self. Content stays sealed until your chosen opening date.
                 </p>
               </div>
             </div>
 
-            <div class="bg-[#F8F4ED] p-4 rounded-2xl border border-[#DFD5C7]/90 flex items-start gap-3">
-              <div class="w-8 h-8 rounded-xl bg-[#F4EBDD] border border-[#A67C46]/15 text-[#A67C46] flex items-center justify-center shrink-0">
+            <div class="bg-[#FDF3EA] p-4 rounded-2xl border border-[#EED3BC]/90 flex items-start gap-3">
+              <div class="w-8 h-8 rounded-xl bg-[#FCEBE5] border border-[#D46241]/15 text-[#D46241] flex items-center justify-center shrink-0">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M9 18V5l12-2v13" />
                   <circle cx="6" cy="18" r="3" />
@@ -191,22 +191,22 @@ import { AuthModalService } from '../../services/auth-modal.service';
                 </svg>
               </div>
               <div>
-                <div class="font-serif-display font-semibold text-[#3C2B22] text-sm mb-0.5">AI Local Historian</div>
-                <p class="text-[#7A6A5E] leading-relaxed">
+                <div class="font-serif-display font-semibold text-[#18353B] text-sm mb-0.5">AI Local Historian</div>
+                <p class="text-[#556D73] leading-relaxed">
                   Synthesizes verified historical facts about each district and weaves them into spoken archival narration.
                 </p>
               </div>
             </div>
 
-            <div class="bg-[#F8F4ED] p-4 rounded-2xl border border-[#DFD5C7]/90 flex items-start gap-3">
-              <div class="w-8 h-8 rounded-xl bg-[#EAF0E8] border border-[#6E7F6B]/20 text-[#6E7F6B] flex items-center justify-center shrink-0">
+            <div class="bg-[#FDF3EA] p-4 rounded-2xl border border-[#EED3BC]/90 flex items-start gap-3">
+              <div class="w-8 h-8 rounded-xl bg-[#E4F0F2] border border-[#246672]/20 text-[#246672] flex items-center justify-center shrink-0">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z" />
                 </svg>
               </div>
               <div>
-                <div class="font-serif-display font-semibold text-[#3C2B22] text-sm mb-0.5">Global Warmth Pool</div>
-                <p class="text-[#7A6A5E] leading-relaxed">
+                <div class="font-serif-display font-semibold text-[#18353B] text-sm mb-0.5">Global Warmth Pool</div>
+                <p class="text-[#556D73] leading-relaxed">
                   Leave an anonymous encouraging wish for a stranger anywhere in the world, or draw one whenever you need quiet inspiration.
                 </p>
               </div>
@@ -217,7 +217,7 @@ import { AuthModalService } from '../../services/auth-modal.service';
             <button
               type="button"
               (click)="closeAboutModal()"
-              class="px-5 py-2.5 rounded-full bg-[#3C2B22] text-[#FDFBF7] text-xs font-semibold hover:bg-[#533D31] transition cursor-pointer">
+              class="px-5 py-2.5 rounded-full bg-[#18353B] text-[#FFFBF7] text-xs font-semibold hover:bg-[#244B54] transition cursor-pointer">
               Explore Archive
             </button>
           </div>

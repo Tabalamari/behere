@@ -14,7 +14,7 @@ import { AuthService } from '../../services/auth.service';
         class="w-full mb-4 sm:mb-5 bg-gradient-to-r from-amber-50 via-amber-100/70 to-orange-50 border-y sm:border sm:rounded-2xl border-amber-300/80 text-amber-950 px-4 py-3.5 shadow-sm transition-all animate-fadeIn relative overflow-hidden"
       >
         <!-- Subtle ink pattern accent bar on the left -->
-        <div class="absolute left-0 top-0 bottom-0 w-1.5 bg-[#A67C46]"></div>
+        <div class="absolute left-0 top-0 bottom-0 w-1.5 bg-[#D46241]"></div>
 
         <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pl-2">
           <!-- Notice content -->
@@ -51,10 +51,10 @@ import { AuthService } from '../../services/auth.service';
                 type="button"
                 [disabled]="isResending()"
                 (click)="onResendEmail()"
-                class="px-3 py-1.5 text-xs font-semibold rounded-xl bg-white hover:bg-stone-50 border border-amber-300 text-[#A67C46] shadow-2xs transition hover:shadow-xs active:scale-95 disabled:opacity-60 cursor-pointer flex items-center gap-1.5"
+                class="px-3 py-1.5 text-xs font-semibold rounded-xl bg-white hover:bg-stone-50 border border-amber-300 text-[#D46241] shadow-2xs transition hover:shadow-xs active:scale-95 disabled:opacity-60 cursor-pointer flex items-center gap-1.5"
               >
                 @if (isResending()) {
-                  <span class="w-3 h-3 border-2 border-[#A67C46] border-t-transparent rounded-full animate-spin"></span>
+                  <span class="w-3 h-3 border-2 border-[#D46241] border-t-transparent rounded-full animate-spin"></span>
                   <span>Sending...</span>
                 } @else {
                   <span>Resend email</span>

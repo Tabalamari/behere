@@ -3,21 +3,20 @@
 @tailwind utilities;
 
 :root {
-  --bg-paper: #F5F1EA;
-  --bg-card: #FDFBF7;
-  --ink: #3C2B22;
-  --muted: #7A6A5E;
-  --accent: #A67C46;
-  --accent-hover: #8C6534;
-  --accent-soft: #F4EBDD;
-  --sage: #6E7F6B;
-  --cocoa: #5A4032;
-  --champagne: #9A744B;
-  --teal: #6E7F6B;
-  --border: #DFD5C7;
-  --shadow-editorial: 0 1px 2px rgba(60, 43, 34, 0.045), 0 12px 32px -16px rgba(60, 43, 34, 0.13);
-  --shadow-polaroid: 0 2px 6px rgba(60, 43, 34, 0.08), 0 10px 24px -12px rgba(60, 43, 34, 0.18);
-  --shadow-polaroid-hover: 0 14px 36px -8px rgba(60, 43, 34, 0.25), 0 4px 12px rgba(60, 43, 34, 0.12);
+  --bg-paper: #FCE9D8;
+  --bg-card: #FFFBF7;
+  --ink: #18353B;
+  --muted: #556D73;
+  --accent: #D46241;
+  --accent-hover: #B84E30;
+  --accent-soft: #FCEBE5;
+  --teal: #246672;
+  --petrol: #183E46;
+  --marigold: #EE9D2B;
+  --border: #EED3BC;
+  --shadow-editorial: 0 1px 2px rgba(24, 53, 59, 0.05), 0 12px 32px -16px rgba(24, 53, 59, 0.14);
+  --shadow-polaroid: 0 2px 6px rgba(24, 53, 59, 0.08), 0 10px 24px -12px rgba(24, 53, 59, 0.19);
+  --shadow-polaroid-hover: 0 14px 36px -8px rgba(24, 53, 59, 0.26), 0 4px 12px rgba(24, 53, 59, 0.13);
 }
 
 html {
@@ -30,9 +29,9 @@ body {
   font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
   background-color: var(--bg-paper);
   background-image:
-    radial-gradient(ellipse 80% 50% at 15% 0%, rgba(166, 124, 70, 0.06), transparent 58%),
-    radial-gradient(ellipse 75% 48% at 88% 14%, rgba(110, 127, 107, 0.085), transparent 58%),
-    radial-gradient(ellipse 65% 45% at 50% 100%, rgba(90, 64, 50, 0.045), transparent 55%);
+    radial-gradient(ellipse 80% 50% at 15% 0%, rgba(212, 98, 65, 0.075), transparent 58%),
+    radial-gradient(ellipse 75% 48% at 88% 12%, rgba(36, 102, 114, 0.085), transparent 58%),
+    radial-gradient(ellipse 65% 45% at 62% 100%, rgba(238, 157, 43, 0.08), transparent 55%);
   background-attachment: fixed;
   color: var(--ink);
   margin: 0;
@@ -49,20 +48,21 @@ body {
 /* Tactile Editorial Card Surface */
 .bh-surface {
   background-color: var(--bg-card);
-  border: 1px solid rgba(60, 43, 34, 0.095);
+  border: 1px solid rgba(36, 102, 114, 0.11);
   box-shadow: var(--shadow-editorial);
 }
 
 /* Gallery Canvas Archival Backdrop */
 .bh-canvas-board {
   background:
-    radial-gradient(circle at 18% 20%, rgba(166, 124, 70, 0.075), transparent 48%),
-    radial-gradient(circle at 84% 78%, rgba(110, 127, 107, 0.085), transparent 50%),
-    linear-gradient(180deg, #EDE6DC 0%, #E4DACD 100%);
+    radial-gradient(circle at 18% 20%, rgba(212, 98, 65, 0.09), transparent 48%),
+    radial-gradient(circle at 82% 24%, rgba(36, 102, 114, 0.09), transparent 50%),
+    radial-gradient(circle at 75% 86%, rgba(238, 157, 43, 0.1), transparent 48%),
+    linear-gradient(180deg, #F6DFCA 0%, #F1D3B9 100%);
   box-shadow:
-    inset 0 2px 12px rgba(60, 43, 34, 0.055),
-    0 1px 2px rgba(60, 43, 34, 0.04),
-    0 18px 40px -24px rgba(60, 43, 34, 0.18);
+    inset 0 2px 12px rgba(24, 53, 59, 0.06),
+    0 1px 2px rgba(24, 53, 59, 0.04),
+    0 18px 40px -24px rgba(24, 53, 59, 0.19);
 }
 
 /* Tactile Polaroid / Archival Card Physics */

@@ -48,17 +48,17 @@ interface JustifiedRow {
       <!-- CANVAS HEADER BAR -->
       <div class="flex flex-wrap items-center justify-between gap-2 px-0.5">
         <div class="flex items-center gap-2.5 flex-wrap">
-          <span class="w-2 h-2 rounded-full bg-[#A67C46]"></span>
-          <h2 class="font-serif-display text-sm sm:text-base font-semibold text-[#3C2B22] tracking-tight">
+          <span class="w-2 h-2 rounded-full bg-[#D46241]"></span>
+          <h2 class="font-serif-display text-sm sm:text-base font-semibold text-[#18353B] tracking-tight">
             {{ archiveScopeTitle() }}
-            <span class="text-[#7A6A5E] font-normal">
+            <span class="text-[#556D73] font-normal">
               · {{ memoryCountLabel() }}
             </span>
           </h2>
         </div>
         <div class="flex items-center gap-2.5">
           @if (visibleMemories().length > 0) {
-            <span class="text-[11px] text-[#968679] select-none hidden sm:inline">
+            <span class="text-[11px] text-[#7A8E93] select-none hidden sm:inline">
               Hover to lift · Click to open
             </span>
           }
@@ -67,7 +67,7 @@ interface JustifiedRow {
             (click)="refreshBoard()"
             [disabled]="memoryService.isLoading()"
             title="Refresh live memories"
-            class="px-3 py-1 rounded-full border border-[#D2C5B3] bg-[#FDFBF7] hover:bg-[#F8F4ED] hover:border-[#A67C46] text-[11px] font-medium text-[#7A6A5E] hover:text-[#3C2B22] transition flex items-center gap-1.5 cursor-pointer disabled:opacity-50 shadow-2xs">
+            class="px-3 py-1 rounded-full border border-[#E3BE9F] bg-[#FFFBF7] hover:bg-[#FDF3EA] hover:border-[#D46241] text-[11px] font-medium text-[#556D73] hover:text-[#18353B] transition flex items-center gap-1.5 cursor-pointer disabled:opacity-50 shadow-2xs">
             <svg class="w-3 h-3" [class.animate-spin]="memoryService.isLoading()" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M23 4v6h-6M1 20v-6h6" />
               <path stroke-linecap="round" stroke-linejoin="round" d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15" />
@@ -92,18 +92,18 @@ interface JustifiedRow {
       <!-- JUSTIFIED ASPECT-RATIO ARCHIVAL GALLERY BOARD -->
       <div
         #collageContainer
-        class="bh-canvas-board relative w-full rounded-3xl border border-[#D2C5B3] overflow-visible select-none p-4 sm:p-5"
+        class="bh-canvas-board relative w-full rounded-3xl border border-[#E3BE9F] overflow-visible select-none p-4 sm:p-5"
         [ngClass]="visibleMemories().length === 0 ? 'min-h-[300px] sm:min-h-[340px]' : ''">
 
         <!-- Subtle Museum Pinboard Dot Texture -->
         <div class="absolute inset-0 rounded-3xl overflow-hidden opacity-[0.11] pointer-events-none"
-             style="background-image: radial-gradient(#7A6A5E 0.9px, transparent 0.9px); background-size: 26px 26px;">
+             style="background-image: radial-gradient(#556D73 0.9px, transparent 0.9px); background-size: 26px 26px;">
         </div>
 
         @if (memoryService.isLoading()) {
-          <div class="absolute inset-0 rounded-3xl flex items-center justify-center bg-[#F8F4ED]/55 backdrop-blur-xs z-40">
-            <div class="flex items-center gap-2.5 px-4 py-2.5 rounded-full bg-[#FDFBF7] border border-[#DFD5C7] shadow-lg text-xs font-medium text-[#3C2B22]">
-              <span class="w-3.5 h-3.5 border-2 border-[#A67C46] border-t-transparent rounded-full animate-spin"></span>
+          <div class="absolute inset-0 rounded-3xl flex items-center justify-center bg-[#FDF3EA]/55 backdrop-blur-xs z-40">
+            <div class="flex items-center gap-2.5 px-4 py-2.5 rounded-full bg-[#FFFBF7] border border-[#EED3BC] shadow-lg text-xs font-medium text-[#18353B]">
+              <span class="w-3.5 h-3.5 border-2 border-[#D46241] border-t-transparent rounded-full animate-spin"></span>
               <span>Loading archive...</span>
             </div>
           </div>
@@ -112,14 +112,14 @@ interface JustifiedRow {
         @if (!memoryService.isLoading() && visibleMemories().length === 0) {
           <!-- Editorial Empty State (No real memories for this location/filter) -->
           <div class="relative min-h-[270px] sm:min-h-[300px] flex flex-col items-center justify-center p-4 text-center z-10">
-            <div class="max-w-sm bg-[#FDFBF7]/90 backdrop-blur-xs border border-[#DFD5C7] rounded-3xl px-6 py-7 shadow-sm space-y-3">
-              <div class="w-11 h-11 rounded-2xl bg-[#F4EBDD] text-[#A67C46] flex items-center justify-center mx-auto">
+            <div class="max-w-sm bg-[#FFFBF7]/90 backdrop-blur-xs border border-[#EED3BC] rounded-3xl px-6 py-7 shadow-sm space-y-3">
+              <div class="w-11 h-11 rounded-2xl bg-[#FCEBE5] text-[#D46241] flex items-center justify-center mx-auto">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z" />
                   <circle cx="12" cy="13" r="4" />
                 </svg>
               </div>
-              <h3 class="font-serif-display text-base sm:text-lg font-semibold text-[#3C2B22]">
+              <h3 class="font-serif-display text-base sm:text-lg font-semibold text-[#18353B]">
                 @if (hasActiveLocationFilter()) {
                   No memories in {{ activeLocationLabel() }} yet
                 } @else if (boardState.filterDate()) {
@@ -128,14 +128,14 @@ interface JustifiedRow {
                   No memories in the archive yet
                 }
               </h3>
-              <p class="text-xs text-[#7A6A5E] leading-relaxed">
+              <p class="text-xs text-[#556D73] leading-relaxed">
                 Real community photos, videos and time-capsule letters will appear here as soon as someone shares a memory.
               </p>
               @if (hasActiveFilters()) {
                 <button
                   type="button"
                   (click)="resetBoardFilters()"
-                  class="bh-btn-lift inline-flex items-center gap-1.5 mt-1 px-4 py-2 rounded-full bg-[#3C2B22] hover:bg-[#533D31] text-[#FDFBF7] text-xs font-medium cursor-pointer">
+                  class="bh-btn-lift inline-flex items-center gap-1.5 mt-1 px-4 py-2 rounded-full bg-[#18353B] hover:bg-[#244B54] text-[#FFFBF7] text-xs font-medium cursor-pointer">
                   <span>Show all locations</span>
                 </button>
               }
@@ -159,15 +159,15 @@ interface JustifiedRow {
                     [style.--tile-y]="tile.offsetY + 'px'"
                     [style.--tile-z]="tile.zIndex"
                     [class.bh-tile-focused]="focusedCardId() === tile.item.id"
-                    [class.border-[#A67C46]]="focusedCardId() === tile.item.id"
-                    class="bh-justified-tile rounded-xl border border-[#DFD5C7] bg-[#FDFBF7] cursor-pointer hover:border-[#A67C46]/65 flex flex-col group overflow-hidden p-1 sm:p-1.5">
+                    [class.border-[#D46241]]="focusedCardId() === tile.item.id"
+                    class="bh-justified-tile rounded-xl border border-[#EED3BC] bg-[#FFFBF7] cursor-pointer hover:border-[#D46241]/65 flex flex-col group overflow-hidden p-1 sm:p-1.5">
 
                     @if (tile.item.type === 'letter') {
                       <!-- Vintage Stationery Letter Card -->
-                      <div class="w-full h-full rounded-[7px] bg-[#FAF6EE] border border-[#DFD5C7] p-2 sm:p-2.5 flex flex-col justify-between overflow-hidden relative">
+                      <div class="w-full h-full rounded-[7px] bg-[#FEF6EE] border border-[#EED3BC] p-2 sm:p-2.5 flex flex-col justify-between overflow-hidden relative">
                         @if (isSealed(tile.item)) {
                           <!-- SEALED TIME CAPSULE CARD -->
-                          <div class="flex items-center justify-between text-[8px] sm:text-[10px] font-semibold text-[#5A4032] tracking-wide uppercase">
+                          <div class="flex items-center justify-between text-[8px] sm:text-[10px] font-semibold text-[#183E46] tracking-wide uppercase">
                             <span class="flex items-center gap-1">
                               <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                 <rect x="5" y="11" width="14" height="10" rx="2" />
@@ -175,39 +175,39 @@ interface JustifiedRow {
                               </svg>
                               <span>Sealed</span>
                             </span>
-                            <span class="truncate max-w-[78px] text-[#968679] normal-case">{{ tile.item.location?.district || 'Capsule' }}</span>
+                            <span class="truncate max-w-[78px] text-[#7A8E93] normal-case">{{ tile.item.location?.district || 'Capsule' }}</span>
                           </div>
 
                           <!-- Blurred archival letter with plum wax seal -->
                           <div class="relative my-auto flex items-center justify-center overflow-hidden py-1">
-                            <p class="font-serif-display text-[9px] sm:text-[11px] text-[#3C2B22] leading-snug line-clamp-4 italic filter blur-[2px] select-none pointer-events-none opacity-35">
+                            <p class="font-serif-display text-[9px] sm:text-[11px] text-[#18353B] leading-snug line-clamp-4 italic filter blur-[2px] select-none pointer-events-none opacity-35">
                               {{ tile.item.letter_text || 'Archival neighbourhood time-capsule sealed until opening date' }}
                             </p>
                             <div class="absolute inset-0 flex flex-col items-center justify-center gap-1">
-                              <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#5A4032] text-[#FDFBF7] flex items-center justify-center shadow-sm ring-2 ring-[#EFE7DF]">
+                              <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#183E46] text-[#FFFBF7] flex items-center justify-center shadow-sm ring-2 ring-[#E2EEF0]">
                                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                   <rect x="5" y="11" width="14" height="10" rx="2" />
                                   <path stroke-linecap="round" d="M8 11V7a4 4 0 018 0v4" />
                                 </svg>
                               </div>
-                              <span class="text-[8px] sm:text-[9px] font-mono font-semibold text-[#5A4032] bg-[#FDFBF7]/95 border border-[#5A4032]/20 px-2 py-0.5 rounded-full">
+                              <span class="text-[8px] sm:text-[9px] font-mono font-semibold text-[#183E46] bg-[#FFFBF7]/95 border border-[#183E46]/20 px-2 py-0.5 rounded-full">
                                 {{ formatUnlockCountdown(tile.item.unlock_date) }}
                               </span>
                             </div>
                           </div>
                         } @else {
-                          <div class="flex items-center justify-between text-[8px] sm:text-[10px] font-semibold uppercase tracking-wider text-[#5A4032]">
+                          <div class="flex items-center justify-between text-[8px] sm:text-[10px] font-semibold uppercase tracking-wider text-[#183E46]">
                             <span>Letter</span>
-                            <span class="truncate max-w-[85px] text-[#968679] normal-case font-normal">{{ tile.item.captured_at ? formatCardDate(tile.item.captured_at) : (tile.item.location?.district || 'Archive') }}</span>
+                            <span class="truncate max-w-[85px] text-[#7A8E93] normal-case font-normal">{{ tile.item.captured_at ? formatCardDate(tile.item.captured_at) : (tile.item.location?.district || 'Archive') }}</span>
                           </div>
-                          <p class="font-serif-display text-[10px] sm:text-xs text-[#3C2B22] leading-relaxed line-clamp-5 italic my-auto">
+                          <p class="font-serif-display text-[10px] sm:text-xs text-[#18353B] leading-relaxed line-clamp-5 italic my-auto">
                             “{{ tile.item.letter_text || tile.item.title }}”
                           </p>
                         }
                       </div>
                     } @else {
                       <!-- Clean Full-Frame Aspect-Matched Photo or Video Thumbnail -->
-                      <div class="relative flex-1 min-h-0 w-full rounded-[7px] overflow-hidden bg-[#3C2B22]">
+                      <div class="relative flex-1 min-h-0 w-full rounded-[7px] overflow-hidden bg-[#18353B]">
                         @if (tile.item.type === 'video') {
                           @if (tile.item.media_url) {
                             <video
@@ -220,17 +220,17 @@ interface JustifiedRow {
                             </video>
                           } @else {
                             <div class="w-full h-full bg-gradient-to-br from-[#231F1D] via-[#352923] to-[#1D3531] flex flex-col items-center justify-center p-2 text-center">
-                              <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-[#FDFBF7]/15 border border-[#FDFBF7]/30 backdrop-blur-xs flex items-center justify-center text-[#FDFBF7] shadow-sm group-hover:scale-110 transition-transform">
+                              <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-[#FFFBF7]/15 border border-[#FFFBF7]/30 backdrop-blur-xs flex items-center justify-center text-[#FFFBF7] shadow-sm group-hover:scale-110 transition-transform">
                                 <svg class="w-4 h-4 ml-0.5" fill="currentColor" viewBox="0 0 24 24">
                                   <path d="M8 5v14l11-7z"/>
                                 </svg>
                               </div>
-                              <span class="hidden sm:inline text-[9px] text-[#F4EBDD]/85 font-medium uppercase tracking-widest mt-1.5">
+                              <span class="hidden sm:inline text-[9px] text-[#FCEBE5]/85 font-medium uppercase tracking-widest mt-1.5">
                                 Film
                               </span>
                             </div>
                           }
-                          <span class="absolute top-1.5 right-1.5 bg-[#3C2B22]/75 backdrop-blur-xs text-[#FDFBF7] text-[7.5px] sm:text-[8.5px] px-2 py-0.5 rounded-full font-medium tracking-wider uppercase z-10 pointer-events-none">
+                          <span class="absolute top-1.5 right-1.5 bg-[#18353B]/75 backdrop-blur-xs text-[#FFFBF7] text-[7.5px] sm:text-[8.5px] px-2 py-0.5 rounded-full font-medium tracking-wider uppercase z-10 pointer-events-none">
                             Video
                           </span>
                         } @else {
@@ -242,14 +242,14 @@ interface JustifiedRow {
                               (load)="onImageLoad(tile.item.id, $event)"
                               class="w-full h-full object-cover" />
                           } @else {
-                            <div class="w-full h-full bg-[#EDE5DA] flex items-center justify-center p-2 text-center text-[10px] text-[#968679]">
+                            <div class="w-full h-full bg-[#F7E1CE] flex items-center justify-center p-2 text-center text-[10px] text-[#7A8E93]">
                               Photo unavailable
                             </div>
                           }
                         }
 
                         @if (tile.item.captured_at) {
-                          <span class="absolute top-1.5 left-1.5 bg-[#3C2B22]/70 backdrop-blur-xs text-[#F8F4ED] text-[7.5px] sm:text-[8.5px] px-2 py-0.5 rounded-full font-mono z-10 pointer-events-none">
+                          <span class="absolute top-1.5 left-1.5 bg-[#18353B]/70 backdrop-blur-xs text-[#FDF3EA] text-[7.5px] sm:text-[8.5px] px-2 py-0.5 rounded-full font-mono z-10 pointer-events-none">
                             {{ formatCardDate(tile.item.captured_at) }}
                           </span>
                         }
@@ -267,26 +267,26 @@ interface JustifiedRow {
     <!-- FULL EXPANDED VIEW MODAL ON CLICK -->
     @if (activeExpandedMemory(); as item) {
       <div 
-        class="fixed inset-0 z-50 bg-[#3C2B22]/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 animate-fadeIn"
+        class="fixed inset-0 z-50 bg-[#18353B]/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 animate-fadeIn"
         (click)="closeExpandedModal()">
         
         <div 
-          class="bg-[#FDFBF7] rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl border border-[#DFD5C7] max-h-[92vh] flex flex-col"
+          class="bg-[#FFFBF7] rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl border border-[#EED3BC] max-h-[92vh] flex flex-col"
           (click)="$event.stopPropagation()">
           
           <!-- Modal Header -->
-          <div class="flex items-center justify-between px-5 py-3.5 border-b border-[#DFD5C7] bg-[#F8F4ED]">
+          <div class="flex items-center justify-between px-5 py-3.5 border-b border-[#EED3BC] bg-[#FDF3EA]">
             <div class="flex items-center gap-2.5 min-w-0">
               <span
                 [ngClass]="{
-                  'bg-[#F4EBDD] text-[#A67C46]': item.type === 'photo',
-                  'bg-[#F2E6D8] text-[#7C5835]': item.type === 'video',
-                  'bg-[#EFE7DF] text-[#5A4032]': item.type === 'letter'
+                  'bg-[#FCEBE5] text-[#D46241]': item.type === 'photo',
+                  'bg-[#FEF0D4] text-[#9A5E08]': item.type === 'video',
+                  'bg-[#E2EEF0] text-[#183E46]': item.type === 'letter'
                 }"
                 class="text-[10px] uppercase tracking-wider font-semibold px-2.5 py-0.5 rounded-full shrink-0">
                 {{ item.type }}
               </span>
-              <h3 class="font-serif-display font-semibold text-sm sm:text-base text-[#3C2B22] truncate">
+              <h3 class="font-serif-display font-semibold text-sm sm:text-base text-[#18353B] truncate">
                 {{ item.title }}
               </h3>
             </div>
@@ -295,7 +295,7 @@ interface JustifiedRow {
               type="button"
               (click)="closeExpandedModal()"
               aria-label="Close"
-              class="w-7 h-7 rounded-full bg-[#EDE5DA] hover:bg-[#DFD5C7] text-[#7A6A5E] flex items-center justify-center transition shrink-0 cursor-pointer">
+              class="w-7 h-7 rounded-full bg-[#F7E1CE] hover:bg-[#EED3BC] text-[#556D73] flex items-center justify-center transition shrink-0 cursor-pointer">
               <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
               </svg>
@@ -305,57 +305,57 @@ interface JustifiedRow {
           <!-- Modal Scrollable Content -->
           <div class="p-5 space-y-4 overflow-y-auto flex-1">
             <!-- Media / Text Container -->
-            <div class="rounded-2xl overflow-hidden bg-[#EDE5DA] border border-[#DFD5C7]">
+            <div class="rounded-2xl overflow-hidden bg-[#F7E1CE] border border-[#EED3BC]">
               @if (item.type === 'letter') {
                 @if (isSealed(item)) {
                   <!-- SEALED MODAL VIEW -->
-                  <div class="p-6 bg-[#F8F4ED] border-l-4 border-[#5A4032] space-y-4">
+                  <div class="p-6 bg-[#FDF3EA] border-l-4 border-[#183E46] space-y-4">
                     <div class="flex items-center gap-3">
-                      <div class="w-11 h-11 rounded-2xl bg-[#EFE7DF] text-[#5A4032] flex items-center justify-center shrink-0">
+                      <div class="w-11 h-11 rounded-2xl bg-[#E2EEF0] text-[#183E46] flex items-center justify-center shrink-0">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                           <rect x="5" y="11" width="14" height="10" rx="2" />
                           <path stroke-linecap="round" d="M8 11V7a4 4 0 018 0v4" />
                         </svg>
                       </div>
                       <div>
-                        <h4 class="font-serif-display font-semibold text-base text-[#3C2B22]">
+                        <h4 class="font-serif-display font-semibold text-base text-[#18353B]">
                           Sealed Time Capsule
                         </h4>
-                        <p class="text-xs text-[#7A6A5E]">
+                        <p class="text-xs text-[#556D73]">
                           Scheduled to unlock on {{ formatReadableDate(item.unlock_date) }}
                         </p>
                       </div>
                     </div>
 
                     <!-- Blurred preview quote block with lock message -->
-                    <div class="relative p-6 rounded-2xl bg-[#FDFBF7] border border-[#DFD5C7] overflow-hidden select-none">
-                      <p class="font-serif-display text-sm text-[#3C2B22] leading-relaxed italic filter blur-[3px] opacity-35">
+                    <div class="relative p-6 rounded-2xl bg-[#FFFBF7] border border-[#EED3BC] overflow-hidden select-none">
+                      <p class="font-serif-display text-sm text-[#18353B] leading-relaxed italic filter blur-[3px] opacity-35">
                         {{ item.letter_text || 'This archival message was sealed for future generations and cannot be read until the timer reaches zero.' }}
                       </p>
-                      <div class="absolute inset-0 flex flex-col items-center justify-center bg-[#FDFBF7]/50 backdrop-blur-[2px] p-4 text-center">
-                        <div class="w-9 h-9 rounded-full bg-[#5A4032] text-[#FDFBF7] flex items-center justify-center mb-2 shadow-sm">
+                      <div class="absolute inset-0 flex flex-col items-center justify-center bg-[#FFFBF7]/50 backdrop-blur-[2px] p-4 text-center">
+                        <div class="w-9 h-9 rounded-full bg-[#183E46] text-[#FFFBF7] flex items-center justify-center mb-2 shadow-sm">
                           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <rect x="5" y="11" width="14" height="10" rx="2" />
                             <path stroke-linecap="round" d="M8 11V7a4 4 0 018 0v4" />
                           </svg>
                         </div>
-                        <strong class="font-serif-display text-sm font-semibold text-[#3C2B22]">Content is sealed</strong>
-                        <span class="text-[11px] text-[#5A4032] font-medium mt-0.5">
+                        <strong class="font-serif-display text-sm font-semibold text-[#18353B]">Content is sealed</strong>
+                        <span class="text-[11px] text-[#183E46] font-medium mt-0.5">
                           Unlocks {{ formatUnlockCountdown(item.unlock_date) }}
                         </span>
                       </div>
                     </div>
                   </div>
                 } @else {
-                  <div class="p-6 sm:p-7 bg-[#FAF6EE] font-serif-display text-sm sm:text-base text-[#3C2B22] leading-relaxed italic border-l-4 border-[#5A4032] whitespace-pre-wrap break-words max-h-[60vh] overflow-y-auto">
+                  <div class="p-6 sm:p-7 bg-[#FEF6EE] font-serif-display text-sm sm:text-base text-[#18353B] leading-relaxed italic border-l-4 border-[#183E46] whitespace-pre-wrap break-words max-h-[60vh] overflow-y-auto">
                     “{{ item.letter_text || item.title }}”
                   </div>
                 }
               } @else if (item.type === 'video') {
-                <div class="relative bg-[#281D17] flex items-center justify-center rounded-2xl overflow-hidden min-h-[220px]">
+                <div class="relative bg-[#10262B] flex items-center justify-center rounded-2xl overflow-hidden min-h-[220px]">
                   @if (isLoadingExpandedVideo()) {
-                    <div class="flex flex-col items-center justify-center gap-2 py-12 text-[#F8F4ED] text-xs">
-                      <span class="w-6 h-6 border-2 border-[#F8F4ED] border-t-transparent rounded-full animate-spin"></span>
+                    <div class="flex flex-col items-center justify-center gap-2 py-12 text-[#FDF3EA] text-xs">
+                      <span class="w-6 h-6 border-2 border-[#FDF3EA] border-t-transparent rounded-full animate-spin"></span>
                       <span>Loading video...</span>
                     </div>
                   } @else if (item.media_url) {
@@ -381,27 +381,27 @@ interface JustifiedRow {
             </div>
 
             <!-- Metadata Info Bar -->
-            <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-[#7A6A5E] bg-[#F8F4ED] px-4 py-2.5 rounded-2xl border border-[#DFD5C7]">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-[#556D73] bg-[#FDF3EA] px-4 py-2.5 rounded-2xl border border-[#EED3BC]">
               <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
                 <span class="inline-flex items-center gap-1">
-                  <svg class="w-3.5 h-3.5 text-[#968679]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                  <svg class="w-3.5 h-3.5 text-[#7A8E93]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2" />
                     <circle cx="12" cy="7" r="4" />
                   </svg>
                   @if (item.is_anonymous) {
-                    <strong class="text-[#7A6A5E] font-medium italic">Anonymous</strong>
+                    <strong class="text-[#556D73] font-medium italic">Anonymous</strong>
                   } @else {
-                    <strong class="text-[#3C2B22] font-semibold">&#64;{{ item.author_nickname }}</strong>
+                    <strong class="text-[#18353B] font-semibold">&#64;{{ item.author_nickname }}</strong>
                   }
                 </span>
                 @if (item.location) {
-                  <div class="inline-flex items-center rounded-full bg-[#FDFBF7] border border-[#DFD5C7] overflow-hidden shadow-2xs">
+                  <div class="inline-flex items-center rounded-full bg-[#FFFBF7] border border-[#EED3BC] overflow-hidden shadow-2xs">
                     <button
                       type="button"
                       (click)="jumpToMap(item.location)"
                       title="Show on Neighbourhood Map"
-                      class="inline-flex items-center gap-1.5 pl-2.5 pr-2 py-1 hover:bg-[#F4EBDD] hover:text-[#A67C46] text-[#3C2B22] font-medium transition cursor-pointer">
-                      <svg class="w-3.5 h-3.5 text-[#A67C46] shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                      class="inline-flex items-center gap-1.5 pl-2.5 pr-2 py-1 hover:bg-[#FCEBE5] hover:text-[#D46241] text-[#18353B] font-medium transition cursor-pointer">
+                      <svg class="w-3.5 h-3.5 text-[#D46241] shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 21s-6-5.686-6-10a6 6 0 1112 0c0 4.314-6 10-6 10z" />
                         <circle cx="12" cy="11" r="2" fill="currentColor" />
                       </svg>
@@ -415,7 +415,7 @@ interface JustifiedRow {
                         (click)="$event.stopPropagation()"
                         title="Open in Google Maps"
                         aria-label="Open location in Google Maps"
-                        class="px-2 py-1 border-l border-[#DFD5C7] text-[#7A6A5E] hover:bg-[#F4EBDD] hover:text-[#A67C46] transition inline-flex items-center justify-center">
+                        class="px-2 py-1 border-l border-[#EED3BC] text-[#556D73] hover:bg-[#FCEBE5] hover:text-[#D46241] transition inline-flex items-center justify-center">
                         <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                           <path stroke-linecap="round" stroke-linejoin="round" d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6M15 3h6v6M10 14L21 3" />
                         </svg>
@@ -424,7 +424,7 @@ interface JustifiedRow {
                   </div>
                 }
                 @if (item.captured_at) {
-                  <span class="text-[#735126] bg-[#F4EBDD] px-2 py-0.5 rounded-full font-medium text-[11px]">
+                  <span class="text-[#A44429] bg-[#FCEBE5] px-2 py-0.5 rounded-full font-medium text-[11px]">
                     Captured {{ formatCardDateFull(item.captured_at) }}
                   </span>
                 } @else {
@@ -436,7 +436,7 @@ interface JustifiedRow {
                 type="button"
                 (click)="onReportClick('memory', item.id, item.title)"
                 title="Report this memory"
-                class="px-2.5 py-1 rounded-full border border-[#D2C5B3] bg-[#FDFBF7] hover:bg-rose-50 hover:border-rose-200 hover:text-rose-700 text-[11px] font-medium text-[#7A6A5E] transition flex items-center gap-1 shrink-0 cursor-pointer">
+                class="px-2.5 py-1 rounded-full border border-[#E3BE9F] bg-[#FFFBF7] hover:bg-rose-50 hover:border-rose-200 hover:text-rose-700 text-[11px] font-medium text-[#556D73] transition flex items-center gap-1 shrink-0 cursor-pointer">
                 <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1zM4 22v-7" />
                 </svg>
@@ -446,34 +446,34 @@ interface JustifiedRow {
 
             <!-- Community Comments Section -->
             <div class="space-y-2.5 pt-1">
-              <h4 class="text-[11px] font-semibold uppercase tracking-wider text-[#7A6A5E] flex items-center gap-1.5">
+              <h4 class="text-[11px] font-semibold uppercase tracking-wider text-[#556D73] flex items-center gap-1.5">
                 <span>Community Notes</span>
-                <span class="text-[10px] font-normal text-[#968679]">({{ comments().length }})</span>
+                <span class="text-[10px] font-normal text-[#7A8E93]">({{ comments().length }})</span>
               </h4>
 
               <!-- Comments List -->
               <div class="space-y-2 max-h-44 overflow-y-auto pr-1">
                 @if (comments().length === 0) {
-                  <p class="text-xs text-[#968679] italic py-2">
+                  <p class="text-xs text-[#7A8E93] italic py-2">
                     No notes shared yet. Be the first to leave a warm memory.
                   </p>
                 } @else {
                   @for (comm of comments(); track comm.id) {
-                    <div class="bg-[#F8F4ED] p-3 rounded-2xl text-xs border border-[#DFD5C7] space-y-1">
-                      <div class="flex justify-between items-center gap-2 text-[10px] text-[#968679]">
-                        <strong class="text-[#3C2B22] font-semibold truncate">&#64;{{ comm.author_nickname }}</strong>
+                    <div class="bg-[#FDF3EA] p-3 rounded-2xl text-xs border border-[#EED3BC] space-y-1">
+                      <div class="flex justify-between items-center gap-2 text-[10px] text-[#7A8E93]">
+                        <strong class="text-[#18353B] font-semibold truncate">&#64;{{ comm.author_nickname }}</strong>
                         <div class="flex items-center gap-2.5 shrink-0">
                           <span>{{ comm.created_at | date:'shortTime' }}</span>
                           <button
                             type="button"
                             (click)="onReportClick('comment', comm.id, 'Comment by @' + (comm.author_nickname || 'Neighbor'))"
                             title="Report comment"
-                            class="text-[10px] text-[#968679] hover:text-rose-700 font-medium transition cursor-pointer">
+                            class="text-[10px] text-[#7A8E93] hover:text-rose-700 font-medium transition cursor-pointer">
                             Report
                           </button>
                         </div>
                       </div>
-                      <p class="text-[#3C2B22] break-words leading-relaxed">{{ comm.content }}</p>
+                      <p class="text-[#18353B] break-words leading-relaxed">{{ comm.content }}</p>
                     </div>
                   }
                 }
@@ -481,8 +481,8 @@ interface JustifiedRow {
 
               <!-- Comment Safety Status / Rejection Notice -->
               @if (isPostingComment()) {
-                <div class="flex items-center gap-2 px-3 py-2 rounded-2xl bg-[#F4EBDD]/70 border border-[#A67C46]/20 text-[#735126] text-[11px] font-medium">
-                  <span class="w-3 h-3 border-2 border-[#A67C46] border-t-transparent rounded-full animate-spin shrink-0"></span>
+                <div class="flex items-center gap-2 px-3 py-2 rounded-2xl bg-[#FCEBE5]/70 border border-[#D46241]/20 text-[#A44429] text-[11px] font-medium">
+                  <span class="w-3 h-3 border-2 border-[#D46241] border-t-transparent rounded-full animate-spin shrink-0"></span>
                   <span>Checking content safety...</span>
                 </div>
               }
@@ -514,12 +514,12 @@ interface JustifiedRow {
                   [(ngModel)]="newCommentText"
                   (keyup.enter)="submitComment()"
                   placeholder="Leave a warm note on this memory..."
-                  class="flex-1 min-w-0 px-3.5 py-2 rounded-full border border-[#D2C5B3] text-xs bg-[#F8F4ED] focus:bg-[#FDFBF7] focus:outline-none focus:border-[#A67C46] focus:ring-2 focus:ring-[#A67C46]/15 transition" />
+                  class="flex-1 min-w-0 px-3.5 py-2 rounded-full border border-[#E3BE9F] text-xs bg-[#FDF3EA] focus:bg-[#FFFBF7] focus:outline-none focus:border-[#D46241] focus:ring-2 focus:ring-[#D46241]/15 transition" />
                 <button
                   type="button"
                   (click)="submitComment()"
                   [disabled]="isPostingComment() || !newCommentText.trim()"
-                  class="px-4 py-2 rounded-full bg-[#3C2B22] hover:bg-[#A67C46] active:scale-95 text-[#FDFBF7] text-xs font-medium transition shrink-0 cursor-pointer disabled:opacity-50">
+                  class="px-4 py-2 rounded-full bg-[#18353B] hover:bg-[#D46241] active:scale-95 text-[#FFFBF7] text-xs font-medium transition shrink-0 cursor-pointer disabled:opacity-50">
                   {{ isPostingComment() ? 'Checking...' : 'Post' }}
                 </button>
               </div>
