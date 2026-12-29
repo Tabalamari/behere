@@ -10,7 +10,7 @@ import { AuthModalService } from '../../services/auth-modal.service';
   standalone: true,
   imports: [CommonModule, RouterModule],
   template: `
-    <header class="border-b border-[#E6DDD2]/85 bg-[#FAF6F0]/90 backdrop-blur-md sticky top-0 z-20 transition-all">
+    <header class="bg-gradient-to-b from-[#F4D9AE]/55 via-[#F4D9AE]/25 to-transparent backdrop-blur-[4px] sticky top-0 z-20 transition-all">
       <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <!-- Brand Logo & Title -->
@@ -26,10 +26,10 @@ import { AuthModalService } from '../../services/auth-modal.service';
               </svg>
             </div>
             <div class="min-w-0">
-              <h1 class="font-serif-display text-xl sm:text-[22px] font-semibold tracking-tight text-[#1E1B18] leading-none group-hover:text-[#B84E29] transition-colors">
+              <h1 class="font-serif-display text-[22px] sm:text-[26px] text-[#1E1B18] leading-none group-hover:text-[#B84E29] transition-colors">
                 Be HERE
               </h1>
-              <p class="text-[11px] sm:text-xs text-[#6D655C] mt-1 leading-snug tracking-wide">
+              <p class="text-[11px] sm:text-xs text-[#3D2B1A] mt-1 leading-snug tracking-wide">
                 Neighbourhood memories: photos, videos and letters to the future
               </p>
             </div>
@@ -38,7 +38,7 @@ import { AuthModalService } from '../../services/auth-modal.service';
           <!-- Right Section: Refined Archival Counters + About + Auth -->
           <div class="flex items-center justify-between sm:justify-end gap-2.5 flex-wrap">
             <!-- Unified Archival Stats Pill -->
-            <div class="flex items-center rounded-full bg-[#FFFDF9] border border-[#E6DDD2] px-3 py-1.5 shadow-2xs text-xs text-[#1E1B18] divide-x divide-[#E6DDD2]">
+            <div class="flex items-center rounded-full bg-[#FDF0D6]/88 border border-[#DFC293] px-3 py-1.5 shadow-2xs text-xs text-[#1E1B18] divide-x divide-[#DFC293]">
               <!-- Locked Time-Capsule Letters -->
               <div 
                 [title]="'Locked Time-Capsule Letters in ' + (boardState.selectedLocation()?.district || 'all districts')"
@@ -70,7 +70,7 @@ import { AuthModalService } from '../../services/auth-modal.service';
               <button 
                 type="button"
                 (click)="openAboutModal()"
-                class="px-3 py-1.5 rounded-full text-xs font-medium text-[#6D655C] hover:text-[#1E1B18] hover:bg-[#EDE6DA]/70 transition cursor-pointer">
+                class="px-3 py-1.5 rounded-full text-xs font-medium text-[#2E2013] hover:text-[#1E1B18] hover:bg-[#1E1B18]/10 transition cursor-pointer">
                 About
               </button>
 
@@ -90,7 +90,7 @@ import { AuthModalService } from '../../services/auth-modal.service';
                     (click)="signOut()"
                     title="Sign out"
                     aria-label="Sign out"
-                    class="p-1.5 rounded-full text-xs text-[#6D655C] hover:text-[#B84E29] hover:bg-[#EDE6DA]/70 transition cursor-pointer">
+                    class="p-1.5 rounded-full text-xs text-[#2E2013] hover:text-[#B84E29] hover:bg-[#1E1B18]/10 transition cursor-pointer">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
                       <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
                     </svg>
@@ -110,7 +110,7 @@ import { AuthModalService } from '../../services/auth-modal.service';
 
         <!-- Subtle Editorial Guest Notice -->
         @if (showGuestTip()) {
-          <div class="mt-2.5 px-3.5 py-2 rounded-xl bg-[#EFE8DC]/75 border border-[#E6DDD2] text-[11px] text-[#574F47] flex items-center justify-between gap-2 animate-fadeIn">
+          <div class="mt-2.5 px-3.5 py-2 rounded-xl bg-[#FBE5BC]/80 border border-[#DFC08E] text-[11px] text-[#4A3520] flex items-center justify-between gap-2 animate-fadeIn">
             <div class="flex items-center gap-2 min-w-0">
               <span class="w-1.5 h-1.5 rounded-full bg-[#B84E29] shrink-0"></span>
               <span class="leading-snug">
@@ -149,7 +149,7 @@ import { AuthModalService } from '../../services/auth-modal.service';
                   <circle cx="12" cy="11" r="2" fill="currentColor" />
                 </svg>
               </div>
-              <h2 class="font-serif-display text-xl font-semibold text-[#1E1B18]">About Be HERE</h2>
+              <h2 class="font-serif-display text-xl leading-none text-[#1E1B18]">About Be HERE</h2>
             </div>
             <button 
               type="button"
@@ -163,7 +163,7 @@ import { AuthModalService } from '../../services/auth-modal.service';
           </div>
 
           <p class="text-xs sm:text-[13px] text-[#3B3531] leading-relaxed">
-            <strong class="font-serif-display text-sm text-[#1E1B18]">Be HERE</strong> is a hyperlocal memory archive dedicated to preserving the everyday living atmosphere of neighbourhoods, historic quarters, and quiet corners. What feels ordinary today becomes an invaluable artifact decades later.
+            <strong class="font-serif-display text-sm leading-none text-[#1E1B18]">Be HERE</strong> is a hyperlocal memory archive dedicated to preserving the everyday living atmosphere of neighbourhoods, historic quarters, and quiet corners. What feels ordinary today becomes an invaluable artifact decades later.
           </p>
 
           <div class="grid grid-cols-1 gap-2.5 text-xs">
@@ -175,7 +175,7 @@ import { AuthModalService } from '../../services/auth-modal.service';
                 </svg>
               </div>
               <div>
-                <div class="font-serif-display font-semibold text-[#1E1B18] text-sm mb-0.5">Time-Capsule Letters</div>
+                <div class="font-serif-display text-[#1E1B18] text-sm leading-tight mb-0.5">Time-Capsule Letters</div>
                 <p class="text-[#6D655C] leading-relaxed">
                   Seal a message for the public district board or privately for your future self. Content stays sealed until your chosen opening date.
                 </p>
@@ -191,7 +191,7 @@ import { AuthModalService } from '../../services/auth-modal.service';
                 </svg>
               </div>
               <div>
-                <div class="font-serif-display font-semibold text-[#1E1B18] text-sm mb-0.5">AI Local Historian</div>
+                <div class="font-serif-display text-[#1E1B18] text-sm leading-tight mb-0.5">AI Local Historian</div>
                 <p class="text-[#6D655C] leading-relaxed">
                   Synthesizes verified historical facts about each district and weaves them into spoken archival narration.
                 </p>
@@ -205,7 +205,7 @@ import { AuthModalService } from '../../services/auth-modal.service';
                 </svg>
               </div>
               <div>
-                <div class="font-serif-display font-semibold text-[#1E1B18] text-sm mb-0.5">Global Warmth Pool</div>
+                <div class="font-serif-display text-[#1E1B18] text-sm leading-tight mb-0.5">Global Warmth Pool</div>
                 <p class="text-[#6D655C] leading-relaxed">
                   Leave an anonymous encouraging wish for a stranger anywhere in the world, or draw one whenever you need quiet inspiration.
                 </p>

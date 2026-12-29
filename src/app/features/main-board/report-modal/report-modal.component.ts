@@ -33,7 +33,7 @@ interface ReportOption {
                 🚩
               </div>
               <div class="min-w-0">
-                <h3 id="report-modal-title" class="font-serif-display font-bold text-base text-[#231F20]">
+                <h3 id="report-modal-title" class="font-serif-display text-base sm:text-lg leading-tight text-[#231F20]">
                   Report {{ targetTypeLabel }}
                 </h3>
                 @if (targetLabel) {
@@ -58,7 +58,7 @@ interface ReportOption {
               <div class="w-10 h-10 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-lg mx-auto">
                 ✓
               </div>
-              <h4 class="font-serif-display font-bold text-sm text-emerald-900">
+              <h4 class="font-serif-display text-base leading-tight text-emerald-900">
                 Report Submitted
               </h4>
               <p class="text-xs text-emerald-800 leading-relaxed">

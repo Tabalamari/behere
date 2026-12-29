@@ -25,12 +25,12 @@ interface CountdownDisplay {
       <!-- HEADER CARD -->
       <section class="bh-surface rounded-3xl p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div class="flex items-center gap-4">
-          <div class="w-16 h-16 rounded-2xl bg-[#23534D] text-[#FFFDF9] flex items-center justify-center font-serif-display text-2xl font-semibold shadow-sm shrink-0">
+          <div class="w-16 h-16 rounded-2xl bg-[#23534D] text-[#FFFDF9] flex items-center justify-center font-serif-display text-2xl leading-none shadow-sm shrink-0">
             {{ userInitial() }}
           </div>
           <div>
             <div class="flex items-center gap-2.5 flex-wrap">
-              <h1 class="font-serif-display text-2xl sm:text-3xl font-semibold tracking-tight text-[#1E1B18]">
+              <h1 class="font-serif-display text-2xl sm:text-[28px] leading-none text-[#1E1B18]">
                 &#64;{{ auth.currentUser()?.nickname }}
               </h1>
               @if (auth.isEmailConfirmed()) {
@@ -141,7 +141,7 @@ interface CountdownDisplay {
       @if (activeTab() === 'profile') {
         <section class="bh-surface rounded-3xl p-6 sm:p-8 max-w-xl space-y-6 animate-fadeIn">
           <div>
-            <h2 class="font-serif-display text-xl font-semibold tracking-tight text-[#1E1B18]">Profile Settings</h2>
+            <h2 class="font-serif-display text-xl leading-none text-[#1E1B18]">Profile Settings</h2>
             <p class="text-xs text-[#6D655C] mt-1 leading-relaxed">
               Update your public display name. Nicknames are unique across the Be HERE collective memory archive.
             </p>
@@ -285,7 +285,7 @@ interface CountdownDisplay {
                   <path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75" />
                 </svg>
               </div>
-              <h3 class="font-serif-display text-lg font-semibold text-[#1E1B18]">No Unlocked Private Letters Yet</h3>
+              <h3 class="font-serif-display text-lg leading-tight text-[#1E1B18]">No Unlocked Private Letters Yet</h3>
               <p class="text-xs text-[#6D655C] max-w-md mx-auto leading-relaxed">
                 You haven't written any private letters that have reached their opening date. When you seal a letter “For Myself” on the main board, it will open here.
               </p>
@@ -320,7 +320,7 @@ interface CountdownDisplay {
                     </div>
 
                     <!-- Title & District -->
-                    <h3 class="font-serif-display text-lg font-semibold text-[#1E1B18] leading-snug">
+                    <h3 class="font-serif-display text-lg text-[#1E1B18] leading-snug">
                       {{ letter.title }}
                     </h3>
                     <p class="text-xs text-[#6D655C] mt-1 flex items-center gap-1.5">
@@ -332,7 +332,7 @@ interface CountdownDisplay {
                     </p>
 
                     <!-- Letter Body in vintage stationery style -->
-                    <div class="mt-4 p-4 sm:p-5 rounded-2xl bg-[#FFFDF9] border border-[#E6DDD2] text-[13px] font-serif-display italic text-[#2C2723] leading-relaxed whitespace-pre-wrap break-words max-h-72 overflow-y-auto">
+                    <div class="mt-4 p-4 sm:p-5 rounded-2xl bg-[#FFFDF9] border border-[#E6DDD2] text-[13px] font-serif-display text-[#2C2723] leading-relaxed whitespace-pre-wrap break-words max-h-72 overflow-y-auto">
                       “{{ letter.letter_text }}”
                     </div>
                   </div>
@@ -377,7 +377,7 @@ interface CountdownDisplay {
                   <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
                 </svg>
               </div>
-              <h3 class="font-serif-display text-lg font-semibold text-[#1E1B18]">No Active Sealed Capsules</h3>
+              <h3 class="font-serif-display text-lg leading-tight text-[#1E1B18]">No Active Sealed Capsules</h3>
               <p class="text-xs text-[#6D655C] max-w-md mx-auto leading-relaxed">
                 You do not have any sealed letters waiting for unlock. Visit the main board to seal a future letter for the district or for your future self.
               </p>
@@ -431,7 +431,7 @@ interface CountdownDisplay {
                     </div>
 
                     <!-- Title -->
-                    <h3 class="font-serif-display text-lg font-semibold text-[#1E1B18]">
+                    <h3 class="font-serif-display text-lg leading-tight text-[#1E1B18]">
                       {{ capsule.title }}
                     </h3>
                     <p class="text-xs text-[#6D655C] mt-1 flex items-center gap-1.5">
@@ -548,7 +548,7 @@ interface CountdownDisplay {
                   <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 12.75a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0z" />
                 </svg>
               </div>
-              <h3 class="font-serif-display text-lg font-semibold text-[#1E1B18]">No Uploaded Media</h3>
+              <h3 class="font-serif-display text-lg leading-tight text-[#1E1B18]">No Uploaded Media</h3>
               <p class="text-xs text-[#6D655C] max-w-md mx-auto leading-relaxed">
                 You haven't contributed any photos or videos yet. Capture or upload a local moment to help preserve the neighbourhood's living memory.
               </p>
@@ -613,7 +613,7 @@ interface CountdownDisplay {
                   <!-- Details -->
                   <div class="p-4 sm:p-5 space-y-2.5 flex-1 flex flex-col justify-between">
                     <div>
-                      <h4 class="font-serif-display font-semibold text-[15px] text-[#1E1B18] line-clamp-1">
+                      <h4 class="font-serif-display text-[15px] leading-snug text-[#1E1B18] line-clamp-1">
                         {{ item.title }}
                       </h4>
                       <div class="flex items-center justify-between gap-2 mt-1">
@@ -688,7 +688,7 @@ interface CountdownDisplay {
             </div>
 
             <div>
-              <h3 class="font-serif-display text-lg font-semibold text-[#1E1B18]">Delete Memory Permanently?</h3>
+              <h3 class="font-serif-display text-lg leading-tight text-[#1E1B18]">Delete Memory Permanently?</h3>
               <p class="text-xs text-[#6D655C] mt-1.5 leading-relaxed">
                 Are you sure you want to delete <strong class="text-[#1E1B18]">“{{ itemToDelete()?.title }}”</strong>? This action will remove it from the district board and permanently purge the file from Cloudflare R2 storage.
               </p>
@@ -741,7 +741,7 @@ interface CountdownDisplay {
                   </svg>
                 </div>
                 <div>
-                  <h3 id="edit-caption-modal-title" class="font-serif-display text-base font-semibold text-[#1E1B18]">
+                  <h3 id="edit-caption-modal-title" class="font-serif-display text-lg leading-tight text-[#1E1B18]">
                     Edit {{ editItem.type === 'video' ? 'Video' : 'Photo' }} Caption
                   </h3>
                   <p class="text-[11px] text-[#6D655C] flex items-center gap-1">
