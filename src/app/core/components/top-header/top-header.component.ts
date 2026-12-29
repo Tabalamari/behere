@@ -26,7 +26,7 @@ import { AuthModalService } from '../../services/auth-modal.service';
               </svg>
             </div>
             <div class="min-w-0">
-              <h1 class="font-serif-display text-xl sm:text-[22px] font-semibold tracking-tight text-[#1E1B18] leading-none group-hover:text-[#B84E29] transition-colors">
+              <h1 class="font-serif-display text-[30px] sm:text-[34px] text-[#1E1B18] leading-none group-hover:text-[#B84E29] transition-colors">
                 Be HERE
               </h1>
               <p class="text-[11px] sm:text-xs text-[#3D2B1A] mt-1 leading-snug tracking-wide">
@@ -149,7 +149,7 @@ import { AuthModalService } from '../../services/auth-modal.service';
                   <circle cx="12" cy="11" r="2" fill="currentColor" />
                 </svg>
               </div>
-              <h2 class="font-serif-display text-xl font-semibold text-[#1E1B18]">About Be HERE</h2>
+              <h2 class="font-serif-display text-3xl leading-none text-[#1E1B18]">About Be HERE</h2>
             </div>
             <button 
               type="button"
@@ -163,7 +163,7 @@ import { AuthModalService } from '../../services/auth-modal.service';
           </div>
 
           <p class="text-xs sm:text-[13px] text-[#3B3531] leading-relaxed">
-            <strong class="font-serif-display text-sm text-[#1E1B18]">Be HERE</strong> is a hyperlocal memory archive dedicated to preserving the everyday living atmosphere of neighbourhoods, historic quarters, and quiet corners. What feels ordinary today becomes an invaluable artifact decades later.
+            <strong class="font-serif-display text-xl leading-none text-[#1E1B18]">Be HERE</strong> is a hyperlocal memory archive dedicated to preserving the everyday living atmosphere of neighbourhoods, historic quarters, and quiet corners. What feels ordinary today becomes an invaluable artifact decades later.
           </p>
 
           <div class="grid grid-cols-1 gap-2.5 text-xs">
@@ -175,7 +175,7 @@ import { AuthModalService } from '../../services/auth-modal.service';
                 </svg>
               </div>
               <div>
-                <div class="font-serif-display font-semibold text-[#1E1B18] text-sm mb-0.5">Time-Capsule Letters</div>
+                <div class="font-serif-display text-[#1E1B18] text-xl leading-tight mb-0.5">Time-Capsule Letters</div>
                 <p class="text-[#6D655C] leading-relaxed">
                   Seal a message for the public district board or privately for your future self. Content stays sealed until your chosen opening date.
                 </p>
@@ -191,7 +191,7 @@ import { AuthModalService } from '../../services/auth-modal.service';
                 </svg>
               </div>
               <div>
-                <div class="font-serif-display font-semibold text-[#1E1B18] text-sm mb-0.5">AI Local Historian</div>
+                <div class="font-serif-display text-[#1E1B18] text-xl leading-tight mb-0.5">AI Local Historian</div>
                 <p class="text-[#6D655C] leading-relaxed">
                   Synthesizes verified historical facts about each district and weaves them into spoken archival narration.
                 </p>
@@ -205,7 +205,7 @@ import { AuthModalService } from '../../services/auth-modal.service';
                 </svg>
               </div>
               <div>
-                <div class="font-serif-display font-semibold text-[#1E1B18] text-sm mb-0.5">Global Warmth Pool</div>
+                <div class="font-serif-display text-[#1E1B18] text-xl leading-tight mb-0.5">Global Warmth Pool</div>
                 <p class="text-[#6D655C] leading-relaxed">
                   Leave an anonymous encouraging wish for a stranger anywhere in the world, or draw one whenever you need quiet inspiration.
                 </p>

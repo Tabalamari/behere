@@ -35,7 +35,7 @@ import { AuthService } from '../../../core/services/auth.service';
           </div>
           <div class="min-w-0">
             <div class="flex items-center gap-2 flex-wrap">
-              <h3 class="font-serif-display text-[15px] sm:text-base font-semibold tracking-tight text-[#1E1B18] leading-none">
+              <h3 class="font-serif-display text-2xl sm:text-[26px] text-[#1E1B18] leading-none">
                 AI Local Historian
               </h3>
               <span class="text-xs text-[#6D655C] truncate">
@@ -218,7 +218,7 @@ import { AuthService } from '../../../core/services/auth.service';
             <span>Archival Spoken Script</span>
             <span>Local History</span>
           </div>
-          <p class="font-serif-display text-[13.5px] sm:text-sm leading-relaxed text-[#2C2723] italic">
+          <p class="font-serif-display text-[19px] sm:text-[21px] leading-relaxed text-[#2C2723]">
             “{{ audio.currentStory()?.transcript }}”
           </p>
         </div>

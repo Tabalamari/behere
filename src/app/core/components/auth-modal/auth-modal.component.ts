@@ -72,7 +72,7 @@ export function passwordMatchValidator(passwordKey: string, confirmPasswordKey: 
                 ✉️
               </div>
               <div>
-                <h3 class="font-serif text-2xl font-bold text-ink">
+                <h3 class="font-serif text-3xl sm:text-[34px] leading-tight text-ink">
                   Verify Your Email
                 </h3>
                 <p class="text-xs text-muted mt-1 leading-relaxed">
@@ -130,7 +130,7 @@ export function passwordMatchValidator(passwordKey: string, confirmPasswordKey: 
                 <div class="w-12 h-12 mx-auto rounded-2xl bg-amber-100 text-amber-800 flex items-center justify-center text-2xl shadow-xs mb-3">
                   🔑
                 </div>
-                <h2 class="font-serif text-2xl font-bold text-ink">
+                <h2 class="font-serif text-3xl sm:text-[34px] leading-tight text-ink">
                   Reset Password
                 </h2>
                 <p class="text-xs text-muted mt-1 leading-relaxed max-w-sm mx-auto">
@@ -231,7 +231,7 @@ export function passwordMatchValidator(passwordKey: string, confirmPasswordKey: 
                 <div class="w-12 h-12 mx-auto rounded-2xl bg-emerald-100 text-emerald-800 flex items-center justify-center text-2xl shadow-xs mb-3">
                   🛡️
                 </div>
-                <h2 class="font-serif text-2xl font-bold text-ink">
+                <h2 class="font-serif text-3xl sm:text-[34px] leading-tight text-ink">
                   Set New Password
                 </h2>
                 <p class="text-xs text-muted mt-1 leading-relaxed">
@@ -351,7 +351,7 @@ export function passwordMatchValidator(passwordKey: string, confirmPasswordKey: 
           } @else {
             <!-- CASE 4: REGULAR SIGN IN / SIGN UP FORMS -->
             <div class="text-center mb-5">
-              <h2 class="font-serif text-2xl font-bold text-ink">
+              <h2 class="font-serif text-3xl sm:text-[34px] leading-tight text-ink">
                 {{ isSignUp() ? 'Join Be HERE' : 'Sign In to Be HERE' }}
               </h2>
               <p class="text-xs sm:text-sm text-muted mt-1 leading-relaxed">

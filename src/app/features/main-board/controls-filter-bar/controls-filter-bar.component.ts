@@ -261,7 +261,7 @@ import { POPULAR_LOCATIONS_SEED } from '../../../core/constants/geo-data';
                 }
               </div>
               <div>
-                <h3 class="font-serif-display font-semibold text-lg text-[#1E1B18] leading-tight">
+                <h3 class="font-serif-display text-2xl sm:text-[26px] text-[#1E1B18] leading-tight">
                   {{ modalType() === 'photo' ? 'Add Photo Memory' : modalType() === 'video' ? 'Add Video Memory' : 'Add Time-Capsule Letter' }}
                 </h3>
                 <p class="text-[11px] text-[#6D655C] mt-0.5">

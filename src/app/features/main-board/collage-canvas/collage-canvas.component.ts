@@ -49,9 +49,9 @@ interface JustifiedRow {
       <div class="flex flex-wrap items-center justify-between gap-2 px-0.5">
         <div class="flex items-center gap-2.5 flex-wrap">
           <span class="w-2 h-2 rounded-full bg-[#B84E29]"></span>
-          <h2 class="font-serif-display text-sm sm:text-base font-semibold text-[#1E1B18] tracking-tight">
-            {{ archiveScopeTitle() }}
-            <span class="text-[#4A3B2B] font-normal">
+          <h2 class="font-serif-display text-xl sm:text-2xl text-[#1E1B18] leading-tight flex items-baseline gap-2 flex-wrap">
+            <span>{{ archiveScopeTitle() }}</span>
+            <span class="font-sans text-xs sm:text-[13px] text-[#4A3B2B] font-medium">
               · {{ memoryCountLabel() }}
             </span>
           </h2>
@@ -119,7 +119,7 @@ interface JustifiedRow {
                   <circle cx="12" cy="13" r="4" />
                 </svg>
               </div>
-              <h3 class="font-serif-display text-base sm:text-lg font-semibold text-[#1E1B18]">
+              <h3 class="font-serif-display text-2xl sm:text-[26px] leading-tight text-[#1E1B18]">
                 @if (hasActiveLocationFilter()) {
                   No memories in {{ activeLocationLabel() }} yet
                 } @else if (boardState.filterDate()) {
@@ -180,7 +180,7 @@ interface JustifiedRow {
 
                           <!-- Blurred archival letter with terracotta wax seal -->
                           <div class="relative my-auto flex items-center justify-center overflow-hidden py-1">
-                            <p class="font-serif-display text-[9px] sm:text-[11px] text-[#1E1B18] leading-snug line-clamp-4 italic filter blur-[2px] select-none pointer-events-none opacity-35">
+                            <p class="font-serif-display text-[13px] sm:text-[15px] text-[#1E1B18] leading-snug line-clamp-4 filter blur-[2px] select-none pointer-events-none opacity-35">
                               {{ tile.item.letter_text || 'Archival neighbourhood time-capsule sealed until opening date' }}
                             </p>
                             <div class="absolute inset-0 flex flex-col items-center justify-center gap-1">
@@ -200,7 +200,7 @@ interface JustifiedRow {
                             <span>Letter</span>
                             <span class="truncate max-w-[85px] text-[#8A8177] normal-case font-normal">{{ tile.item.captured_at ? formatCardDate(tile.item.captured_at) : (tile.item.location?.district || 'Archive') }}</span>
                           </div>
-                          <p class="font-serif-display text-[10px] sm:text-xs text-[#1E1B18] leading-relaxed line-clamp-5 italic my-auto">
+                          <p class="font-serif-display text-[15px] sm:text-[17px] text-[#1E1B18] leading-snug line-clamp-5 my-auto">
                             “{{ tile.item.letter_text || tile.item.title }}”
                           </p>
                         }
@@ -286,7 +286,7 @@ interface JustifiedRow {
                 class="text-[10px] uppercase tracking-wider font-semibold px-2.5 py-0.5 rounded-full shrink-0">
                 {{ item.type }}
               </span>
-              <h3 class="font-serif-display font-semibold text-sm sm:text-base text-[#1E1B18] truncate">
+              <h3 class="font-serif-display text-xl sm:text-2xl leading-tight text-[#1E1B18] truncate">
                 {{ item.title }}
               </h3>
             </div>
@@ -318,7 +318,7 @@ interface JustifiedRow {
                         </svg>
                       </div>
                       <div>
-                        <h4 class="font-serif-display font-semibold text-base text-[#1E1B18]">
+                        <h4 class="font-serif-display text-2xl leading-tight text-[#1E1B18]">
                           Sealed Time Capsule
                         </h4>
                         <p class="text-xs text-[#6D655C]">
@@ -329,7 +329,7 @@ interface JustifiedRow {
 
                     <!-- Blurred preview quote block with lock message -->
                     <div class="relative p-6 rounded-2xl bg-[#FFFDF9] border border-[#E6DDD2] overflow-hidden select-none">
-                      <p class="font-serif-display text-sm text-[#1E1B18] leading-relaxed italic filter blur-[3px] opacity-35">
+                      <p class="font-serif-display text-lg text-[#1E1B18] leading-snug filter blur-[3px] opacity-35">
                         {{ item.letter_text || 'This archival message was sealed for future generations and cannot be read until the timer reaches zero.' }}
                       </p>
                       <div class="absolute inset-0 flex flex-col items-center justify-center bg-[#FFFDF9]/50 backdrop-blur-[2px] p-4 text-center">
@@ -339,7 +339,7 @@ interface JustifiedRow {
                             <path stroke-linecap="round" d="M8 11V7a4 4 0 018 0v4" />
                           </svg>
                         </div>
-                        <strong class="font-serif-display text-sm font-semibold text-[#1E1B18]">Content is sealed</strong>
+                        <strong class="font-serif-display text-xl leading-tight text-[#1E1B18]">Content is sealed</strong>
                         <span class="text-[11px] text-[#6D655C] mt-0.5">
                           Unlocks {{ formatUnlockCountdown(item.unlock_date) }}
                         </span>
@@ -347,7 +347,7 @@ interface JustifiedRow {
                     </div>
                   </div>
                 } @else {
-                  <div class="p-6 sm:p-7 bg-[#FCF9F2] font-serif-display text-sm sm:text-base text-[#1E1B18] leading-relaxed italic border-l-4 border-[#B84E29] whitespace-pre-wrap break-words max-h-[60vh] overflow-y-auto">
+                  <div class="p-6 sm:p-7 bg-[#FCF9F2] font-serif-display text-xl sm:text-2xl text-[#1E1B18] leading-snug border-l-4 border-[#B84E29] whitespace-pre-wrap break-words max-h-[60vh] overflow-y-auto">
                     “{{ item.letter_text || item.title }}”
                   </div>
                 }

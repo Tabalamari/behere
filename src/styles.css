@@ -35,11 +35,14 @@ body {
   padding: 0;
 }
 
-/* Editorial Display Serif — Fraunces with refined optical sizing */
-.font-serif-display {
-  font-family: 'Fraunces', Georgia, serif;
-  font-optical-sizing: auto;
-  font-variation-settings: 'SOFT' 45, 'WONK' 0;
+/* Display Brush Script — Cookie (with Marck Script Cyrillic fallback) */
+.font-serif-display,
+.font-serif {
+  font-family: 'Cookie', 'Marck Script', Georgia, cursive;
+  font-weight: 400 !important;
+  font-style: normal !important;
+  font-synthesis: none;
+  letter-spacing: 0.015em;
 }
 
 /* Tactile Editorial Card Surface */
