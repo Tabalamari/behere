@@ -25,14 +25,10 @@ html {
 
 body {
   font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-  background-color: #E7B13E;
+  background-color: var(--bg-paper);
   background-image:
-    radial-gradient(ellipse 46% 62% at 14% 28%, rgba(214, 142, 26, 0.72), transparent 68%),
-    radial-gradient(ellipse 42% 88% at 52% 48%, rgba(247, 212, 114, 0.85), transparent 66%),
-    radial-gradient(ellipse 44% 58% at 22% 82%, rgba(212, 138, 24, 0.62), transparent 65%),
-    radial-gradient(ellipse 48% 64% at 86% 32%, rgba(226, 159, 36, 0.58), transparent 68%),
-    radial-gradient(ellipse 45% 55% at 78% 85%, rgba(242, 198, 88, 0.68), transparent 66%),
-    linear-gradient(108deg, #DD9C28 0%, #EAB643 32%, #F4CA63 54%, #E8B13C 78%, #DF9F2B 100%);
+    radial-gradient(ellipse 80% 50% at 15% 0%, rgba(184, 78, 41, 0.045), transparent 60%),
+    radial-gradient(ellipse 70% 45% at 88% 12%, rgba(35, 83, 77, 0.04), transparent 55%);
   background-attachment: fixed;
   color: var(--ink);
   margin: 0;

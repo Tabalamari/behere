@@ -17,7 +17,7 @@ function passwordMatchValidator(control: AbstractControl): ValidationErrors | nu
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, RouterModule],
   template: `
-    <div class="min-h-screen bg-transparent flex flex-col justify-between p-4 sm:p-6 text-[#231F20]">
+    <div class="min-h-screen bg-[#FAF7F2] flex flex-col justify-between p-4 sm:p-6 text-[#231F20]">
       <!-- Brand Top Header -->
       <header class="max-w-md w-full mx-auto flex items-center justify-between py-4">
         <a routerLink="/" class="flex items-center gap-2 group">
