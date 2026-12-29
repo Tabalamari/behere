@@ -418,7 +418,7 @@ export class MapboxViewComponent implements OnInit, AfterViewInit, OnDestroy {
 
         const popup = new maplibregl.Popup({ offset: 22 }).setHTML(`
           <div style="font-family: 'Plus Jakarta Sans', sans-serif; padding: 6px 8px;">
-            <strong style="font-family: 'Limelight', 'Poiret One', Georgia, serif; font-size: 15px; font-weight: 400; color: #1E1B18; display: block; line-height: 1.2; margin-bottom: 2px;">${safeTitle}</strong>
+            <strong style="font-family: 'Monoton', 'Poiret One', Georgia, sans-serif; font-size: 16px; font-weight: 400; letter-spacing: 0.04em; color: #1E1B18; display: block; line-height: 1.2; margin-bottom: 2px;">${safeTitle}</strong>
             ${safeSub ? `<div style="font-size: 11px; color: #6D655C;">${safeSub}</div>` : ''}
             ${mapsLinkHtml}
           </div>

@@ -19,8 +19,8 @@ module.exports = {
         'border-custom': '#E6DDD2',
       },
       fontFamily: {
-        serif: ['"Limelight"', '"Poiret One"', 'Georgia', 'serif'],
-        'serif-display': ['"Limelight"', '"Poiret One"', 'Georgia', 'serif'],
+        serif: ['"Monoton"', '"Poiret One"', 'Georgia', 'sans-serif'],
+        'serif-display': ['"Monoton"', '"Poiret One"', 'Georgia', 'sans-serif'],
         sans: ['"Plus Jakarta Sans"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
       },
     },
