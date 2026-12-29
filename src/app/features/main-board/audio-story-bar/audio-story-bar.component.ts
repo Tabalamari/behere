@@ -50,7 +50,7 @@ import { AuthService } from '../../../core/services/auth.service';
           @if (audio.isCacheValid()) {
             <span
               title="Narration matches all visible memories on the Canvas"
-              class="px-2.5 py-1 rounded-full bg-[#E4F0F2] text-[#246672] border border-[#246672]/15 text-[11px] font-medium flex items-center gap-1.5">
+              class="px-2.5 py-1 rounded-full bg-[#E7F0EE] text-[#23534D] border border-[#23534D]/15 text-[11px] font-medium flex items-center gap-1.5">
               <svg class="w-3 h-3 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
               </svg>
@@ -147,7 +147,7 @@ import { AuthService } from '../../../core/services/auth.service';
               </span>
             } @else if (audio.isPlaying()) {
               <span class="truncate font-semibold text-[#D46241] flex items-center gap-2">
-                <span class="inline-block w-2 h-2 rounded-full bg-[#246672] animate-pulse shrink-0"></span>
+                <span class="inline-block w-2 h-2 rounded-full bg-[#23534D] animate-pulse shrink-0"></span>
                 <span class="truncate">Now Playing · {{ audio.currentStory()?.audio_url ? 'Archival Spoken Narration' : 'Local Historian Narration' }}</span>
               </span>
             } @else if (audio.currentTime() > 0) {

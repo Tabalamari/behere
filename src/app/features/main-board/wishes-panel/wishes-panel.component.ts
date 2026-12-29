@@ -21,7 +21,7 @@ import { ReportModalComponent } from '../report-modal/report-modal.component';
             type="button"
             (click)="onWishForMe()"
             [disabled]="wishService.isLoading()"
-            class="bh-btn-lift px-4 py-2 rounded-full bg-[#246672] hover:bg-[#1B515B] text-[#FFFBF7] text-xs font-semibold flex items-center gap-1.5 shadow-xs cursor-pointer disabled:opacity-50">
+            class="bh-btn-lift px-4 py-2 rounded-full bg-[#23534D] hover:bg-[#1B423D] text-[#FFFBF7] text-xs font-semibold flex items-center gap-1.5 shadow-xs cursor-pointer disabled:opacity-50">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z" />
             </svg>
@@ -50,7 +50,7 @@ import { ReportModalComponent } from '../report-modal/report-modal.component';
       @if (wishService.isWishOpen() && wishService.currentWish(); as wish) {
         <div class="mt-3.5 pt-3.5 border-t border-[#EED3BC] flex flex-col sm:flex-row sm:items-start justify-between gap-3 animate-fadeIn">
           <div class="flex items-start gap-3 min-w-0">
-            <span class="font-serif-display text-2xl leading-none text-[#246672]/75 select-none shrink-0">“</span>
+            <span class="font-serif-display text-2xl leading-none text-[#23534D]/75 select-none shrink-0">“</span>
             <div class="min-w-0">
               <p class="font-serif-display text-sm sm:text-[15px] text-[#18353B] italic leading-relaxed break-words">
                 {{ wish.content }}
@@ -78,7 +78,7 @@ import { ReportModalComponent } from '../report-modal/report-modal.component';
               type="button"
               (click)="onWishForMe()"
               title="Draw next wish"
-              class="text-[11px] text-[#246672] font-semibold hover:underline underline-offset-2 cursor-pointer flex items-center gap-1">
+              class="text-[11px] text-[#23534D] font-semibold hover:underline underline-offset-2 cursor-pointer flex items-center gap-1">
               <span>Next</span>
               <span>→</span>
             </button>
@@ -116,7 +116,7 @@ import { ReportModalComponent } from '../report-modal/report-modal.component';
           
           <div class="flex items-center justify-between border-b border-[#EED3BC] pb-3">
             <div class="flex items-center gap-2.5">
-              <div class="w-8 h-8 rounded-xl bg-[#E4F0F2] text-[#246672] flex items-center justify-center">
+              <div class="w-8 h-8 rounded-xl bg-[#E7F0EE] text-[#23534D] flex items-center justify-center">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z" />
                 </svg>
@@ -144,7 +144,7 @@ import { ReportModalComponent } from '../report-modal/report-modal.component';
               maxlength="500" 
               rows="4" 
               placeholder="May you find an unexpected reason to smile today..."
-              class="w-full p-3.5 rounded-2xl border border-[#E3BE9F] text-xs focus:outline-none focus:border-[#246672] focus:ring-2 focus:ring-[#246672]/15 bg-[#FDF3EA] focus:bg-[#FFFBF7] resize-none leading-relaxed transition">
+              class="w-full p-3.5 rounded-2xl border border-[#E3BE9F] text-xs focus:outline-none focus:border-[#23534D] focus:ring-2 focus:ring-[#23534D]/15 bg-[#FDF3EA] focus:bg-[#FFFBF7] resize-none leading-relaxed transition">
             </textarea>
             <div class="flex justify-between items-center text-[10px] text-[#7A8E93] px-1">
               <span>Warm & anonymous</span>
@@ -190,7 +190,7 @@ import { ReportModalComponent } from '../report-modal/report-modal.component';
               type="button"
               (click)="submitWish()"
               [disabled]="wishService.isPosting() || !newWishContent.trim()"
-              class="bh-btn-lift flex-1 py-2.5 rounded-full bg-[#246672] hover:bg-[#1B515B] text-[#FFFBF7] font-semibold text-xs shadow-xs cursor-pointer disabled:opacity-50">
+              class="bh-btn-lift flex-1 py-2.5 rounded-full bg-[#23534D] hover:bg-[#1B423D] text-[#FFFBF7] font-semibold text-xs shadow-xs cursor-pointer disabled:opacity-50">
               {{ wishService.isCheckingSafety() ? 'Checking safety...' : wishService.isPosting() ? 'Sending...' : 'Send Wish' }}
             </button>
           </div>

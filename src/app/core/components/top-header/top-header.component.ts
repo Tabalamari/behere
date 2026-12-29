@@ -43,7 +43,7 @@ import { AuthModalService } from '../../services/auth-modal.service';
               <div 
                 [title]="'Locked Time-Capsule Letters in ' + (boardState.selectedLocation()?.district || 'all districts')"
                 class="flex items-center gap-1.5 pr-2.5">
-                <svg class="w-3.5 h-3.5 text-[#183E46]" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                <svg class="w-3.5 h-3.5 text-[#193E39]" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
                   <rect x="5" y="11" width="14" height="10" rx="2" />
                   <path stroke-linecap="round" d="M8 11V7a4 4 0 018 0v4" />
                 </svg>
@@ -55,7 +55,7 @@ import { AuthModalService } from '../../services/auth-modal.service';
               <div 
                 title="Total registered platform participants"
                 class="flex items-center gap-1.5 pl-2.5">
-                <svg class="w-3.5 h-3.5 text-[#246672]" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                <svg class="w-3.5 h-3.5 text-[#23534D]" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2" />
                   <circle cx="9" cy="7" r="3.5" />
                   <path stroke-linecap="round" stroke-linejoin="round" d="M22 21v-2a4 4 0 00-3-3.87M16 3.13a3.5 3.5 0 010 6.75" />
@@ -78,7 +78,7 @@ import { AuthModalService } from '../../services/auth-modal.service';
                 <div class="flex items-center gap-1">
                   <a 
                     routerLink="/cabinet"
-                    class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#246672] text-[#FFFBF7] hover:bg-[#1B515B] transition shadow-xs flex items-center gap-1.5">
+                    class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#23534D] text-[#FFFBF7] hover:bg-[#1B423D] transition shadow-xs flex items-center gap-1.5">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                       <path stroke-linecap="round" stroke-linejoin="round" d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2" />
                       <circle cx="12" cy="7" r="4" />
@@ -168,7 +168,7 @@ import { AuthModalService } from '../../services/auth-modal.service';
 
           <div class="grid grid-cols-1 gap-2.5 text-xs">
             <div class="bg-[#FDF3EA] p-4 rounded-2xl border border-[#EED3BC]/90 flex items-start gap-3">
-              <div class="w-8 h-8 rounded-xl bg-[#E2EEF0] border border-[#183E46]/15 text-[#183E46] flex items-center justify-center shrink-0">
+              <div class="w-8 h-8 rounded-xl bg-[#E4EFEC] border border-[#193E39]/15 text-[#193E39] flex items-center justify-center shrink-0">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
                   <rect x="5" y="11" width="14" height="10" rx="2" />
                   <path stroke-linecap="round" d="M8 11V7a4 4 0 018 0v4" />
@@ -199,7 +199,7 @@ import { AuthModalService } from '../../services/auth-modal.service';
             </div>
 
             <div class="bg-[#FDF3EA] p-4 rounded-2xl border border-[#EED3BC]/90 flex items-start gap-3">
-              <div class="w-8 h-8 rounded-xl bg-[#E4F0F2] border border-[#246672]/20 text-[#246672] flex items-center justify-center shrink-0">
+              <div class="w-8 h-8 rounded-xl bg-[#E7F0EE] border border-[#23534D]/20 text-[#23534D] flex items-center justify-center shrink-0">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z" />
                 </svg>

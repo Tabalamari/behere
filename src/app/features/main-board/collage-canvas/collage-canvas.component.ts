@@ -167,7 +167,7 @@ interface JustifiedRow {
                       <div class="w-full h-full rounded-[7px] bg-[#FEF6EE] border border-[#EED3BC] p-2 sm:p-2.5 flex flex-col justify-between overflow-hidden relative">
                         @if (isSealed(tile.item)) {
                           <!-- SEALED TIME CAPSULE CARD -->
-                          <div class="flex items-center justify-between text-[8px] sm:text-[10px] font-semibold text-[#183E46] tracking-wide uppercase">
+                          <div class="flex items-center justify-between text-[8px] sm:text-[10px] font-semibold text-[#193E39] tracking-wide uppercase">
                             <span class="flex items-center gap-1">
                               <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                 <rect x="5" y="11" width="14" height="10" rx="2" />
@@ -184,19 +184,19 @@ interface JustifiedRow {
                               {{ tile.item.letter_text || 'Archival neighbourhood time-capsule sealed until opening date' }}
                             </p>
                             <div class="absolute inset-0 flex flex-col items-center justify-center gap-1">
-                              <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#183E46] text-[#FFFBF7] flex items-center justify-center shadow-sm ring-2 ring-[#E2EEF0]">
+                              <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#193E39] text-[#FFFBF7] flex items-center justify-center shadow-sm ring-2 ring-[#E4EFEC]">
                                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                   <rect x="5" y="11" width="14" height="10" rx="2" />
                                   <path stroke-linecap="round" d="M8 11V7a4 4 0 018 0v4" />
                                 </svg>
                               </div>
-                              <span class="text-[8px] sm:text-[9px] font-mono font-semibold text-[#183E46] bg-[#FFFBF7]/95 border border-[#183E46]/20 px-2 py-0.5 rounded-full">
+                              <span class="text-[8px] sm:text-[9px] font-mono font-semibold text-[#193E39] bg-[#FFFBF7]/95 border border-[#193E39]/20 px-2 py-0.5 rounded-full">
                                 {{ formatUnlockCountdown(tile.item.unlock_date) }}
                               </span>
                             </div>
                           </div>
                         } @else {
-                          <div class="flex items-center justify-between text-[8px] sm:text-[10px] font-semibold uppercase tracking-wider text-[#183E46]">
+                          <div class="flex items-center justify-between text-[8px] sm:text-[10px] font-semibold uppercase tracking-wider text-[#193E39]">
                             <span>Letter</span>
                             <span class="truncate max-w-[85px] text-[#7A8E93] normal-case font-normal">{{ tile.item.captured_at ? formatCardDate(tile.item.captured_at) : (tile.item.location?.district || 'Archive') }}</span>
                           </div>
@@ -281,7 +281,7 @@ interface JustifiedRow {
                 [ngClass]="{
                   'bg-[#FCEBE5] text-[#D46241]': item.type === 'photo',
                   'bg-[#FEF0D4] text-[#9A5E08]': item.type === 'video',
-                  'bg-[#E2EEF0] text-[#183E46]': item.type === 'letter'
+                  'bg-[#E4EFEC] text-[#193E39]': item.type === 'letter'
                 }"
                 class="text-[10px] uppercase tracking-wider font-semibold px-2.5 py-0.5 rounded-full shrink-0">
                 {{ item.type }}
@@ -309,9 +309,9 @@ interface JustifiedRow {
               @if (item.type === 'letter') {
                 @if (isSealed(item)) {
                   <!-- SEALED MODAL VIEW -->
-                  <div class="p-6 bg-[#FDF3EA] border-l-4 border-[#183E46] space-y-4">
+                  <div class="p-6 bg-[#FDF3EA] border-l-4 border-[#193E39] space-y-4">
                     <div class="flex items-center gap-3">
-                      <div class="w-11 h-11 rounded-2xl bg-[#E2EEF0] text-[#183E46] flex items-center justify-center shrink-0">
+                      <div class="w-11 h-11 rounded-2xl bg-[#E4EFEC] text-[#193E39] flex items-center justify-center shrink-0">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                           <rect x="5" y="11" width="14" height="10" rx="2" />
                           <path stroke-linecap="round" d="M8 11V7a4 4 0 018 0v4" />
@@ -333,21 +333,21 @@ interface JustifiedRow {
                         {{ item.letter_text || 'This archival message was sealed for future generations and cannot be read until the timer reaches zero.' }}
                       </p>
                       <div class="absolute inset-0 flex flex-col items-center justify-center bg-[#FFFBF7]/50 backdrop-blur-[2px] p-4 text-center">
-                        <div class="w-9 h-9 rounded-full bg-[#183E46] text-[#FFFBF7] flex items-center justify-center mb-2 shadow-sm">
+                        <div class="w-9 h-9 rounded-full bg-[#193E39] text-[#FFFBF7] flex items-center justify-center mb-2 shadow-sm">
                           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <rect x="5" y="11" width="14" height="10" rx="2" />
                             <path stroke-linecap="round" d="M8 11V7a4 4 0 018 0v4" />
                           </svg>
                         </div>
                         <strong class="font-serif-display text-sm font-semibold text-[#18353B]">Content is sealed</strong>
-                        <span class="text-[11px] text-[#183E46] font-medium mt-0.5">
+                        <span class="text-[11px] text-[#193E39] font-medium mt-0.5">
                           Unlocks {{ formatUnlockCountdown(item.unlock_date) }}
                         </span>
                       </div>
                     </div>
                   </div>
                 } @else {
-                  <div class="p-6 sm:p-7 bg-[#FEF6EE] font-serif-display text-sm sm:text-base text-[#18353B] leading-relaxed italic border-l-4 border-[#183E46] whitespace-pre-wrap break-words max-h-[60vh] overflow-y-auto">
+                  <div class="p-6 sm:p-7 bg-[#FEF6EE] font-serif-display text-sm sm:text-base text-[#18353B] leading-relaxed italic border-l-4 border-[#193E39] whitespace-pre-wrap break-words max-h-[60vh] overflow-y-auto">
                     “{{ item.letter_text || item.title }}”
                   </div>
                 }

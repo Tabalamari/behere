@@ -25,7 +25,7 @@ interface CountdownDisplay {
       <!-- HEADER CARD -->
       <section class="bh-surface rounded-3xl p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div class="flex items-center gap-4">
-          <div class="w-16 h-16 rounded-2xl bg-[#246672] text-[#FFFBF7] flex items-center justify-center font-serif-display text-2xl font-semibold shadow-sm shrink-0">
+          <div class="w-16 h-16 rounded-2xl bg-[#23534D] text-[#FFFBF7] flex items-center justify-center font-serif-display text-2xl font-semibold shadow-sm shrink-0">
             {{ userInitial() }}
           </div>
           <div>
@@ -34,7 +34,7 @@ interface CountdownDisplay {
                 &#64;{{ auth.currentUser()?.nickname }}
               </h1>
               @if (auth.isEmailConfirmed()) {
-                <span class="px-2.5 py-1 rounded-full bg-[#E4F0F2] text-[#246672] border border-[#246672]/15 text-[11px] font-medium flex items-center gap-1">
+                <span class="px-2.5 py-1 rounded-full bg-[#E7F0EE] text-[#23534D] border border-[#23534D]/15 text-[11px] font-medium flex items-center gap-1">
                   <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
                   </svg>
@@ -114,7 +114,7 @@ interface CountdownDisplay {
             <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
           </svg>
           <span>Sealed Time Capsules</span>
-          <span class="px-2 py-0.5 rounded-full bg-[#E2EEF0] text-[10px] text-[#183E46] font-semibold">
+          <span class="px-2 py-0.5 rounded-full bg-[#E4EFEC] text-[10px] text-[#193E39] font-semibold">
             {{ sealedLetters().length }}
           </span>
         </button>
@@ -149,7 +149,7 @@ interface CountdownDisplay {
 
           <!-- SUCCESS / ERROR ALERTS -->
           @if (profileSuccess()) {
-            <div class="p-3.5 rounded-2xl bg-[#E4F0F2] border border-[#246672]/20 text-[#246672] text-xs flex items-center gap-2">
+            <div class="p-3.5 rounded-2xl bg-[#E7F0EE] border border-[#23534D]/20 text-[#23534D] text-xs flex items-center gap-2">
               <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
               </svg>
@@ -169,7 +169,7 @@ interface CountdownDisplay {
           <!-- EMAIL VERIFICATION STATUS CARD -->
           <div
             class="p-4 rounded-2xl border space-y-2.5 transition"
-            [ngClass]="auth.isEmailConfirmed() ? 'bg-[#E4F0F2]/45 border-[#246672]/20' : 'bg-[#FCEBE5]/55 border-[#D46241]/25'"
+            [ngClass]="auth.isEmailConfirmed() ? 'bg-[#E7F0EE]/45 border-[#23534D]/20' : 'bg-[#FCEBE5]/55 border-[#D46241]/25'"
           >
             <div class="flex items-center justify-between flex-wrap gap-2">
               <div>
@@ -178,7 +178,7 @@ interface CountdownDisplay {
               </div>
               <div>
                 @if (auth.isEmailConfirmed()) {
-                  <span class="px-2.5 py-1 rounded-full bg-[#E4F0F2] text-[#246672] text-[11px] font-medium flex items-center gap-1">
+                  <span class="px-2.5 py-1 rounded-full bg-[#E7F0EE] text-[#23534D] text-[11px] font-medium flex items-center gap-1">
                     <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
                       <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
                     </svg>
@@ -210,7 +210,7 @@ interface CountdownDisplay {
                     <span class="w-3 h-3 border-2 border-[#D46241] border-t-transparent rounded-full animate-spin"></span>
                     <span>Sending...</span>
                   } @else if (cabinetResendSuccess()) {
-                    <span class="text-[#246672]">Resent!</span>
+                    <span class="text-[#23534D]">Resent!</span>
                   } @else {
                     <span>Resend email</span>
                   }
@@ -260,7 +260,7 @@ interface CountdownDisplay {
       @if (activeTab() === 'unlocked-letters') {
         <section class="space-y-4 animate-fadeIn">
           <div class="bg-[#FEF6EE] border border-[#EED3BC] rounded-2xl p-4 text-xs text-[#18353B] leading-relaxed flex items-start gap-3">
-            <div class="w-8 h-8 rounded-xl bg-[#E2EEF0] text-[#183E46] flex items-center justify-center shrink-0 mt-0.5">
+            <div class="w-8 h-8 rounded-xl bg-[#E4EFEC] text-[#193E39] flex items-center justify-center shrink-0 mt-0.5">
               <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.85">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M21.75 9v.906a2.25 2.25 0 01-1.183 1.981l-6.478 3.488M2.25 9v.906a2.25 2.25 0 001.183 1.981l6.478 3.488m8.839 2.51l-4.66-2.51m0 0l-1.023-.55a2.25 2.25 0 00-2.134 0l-1.022.55m0 0l-4.661 2.51m16.5 1.615a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V8.844a2.25 2.25 0 011.183-1.98l7.5-4.04a2.25 2.25 0 012.134 0l7.5 4.04a2.25 2.25 0 011.183 1.98V19.5z" />
               </svg>
@@ -280,7 +280,7 @@ interface CountdownDisplay {
             </div>
           } @else if (unlockedLetters().length === 0) {
             <div class="bh-surface rounded-3xl p-10 text-center space-y-3">
-              <div class="w-12 h-12 rounded-2xl bg-[#E2EEF0] border border-[#183E46]/15 text-[#183E46] flex items-center justify-center mx-auto">
+              <div class="w-12 h-12 rounded-2xl bg-[#E4EFEC] border border-[#193E39]/15 text-[#193E39] flex items-center justify-center mx-auto">
                 <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.65">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75" />
                 </svg>
@@ -291,7 +291,7 @@ interface CountdownDisplay {
               </p>
               <a
                 routerLink="/"
-                class="inline-block mt-2 px-5 py-2.5 rounded-full bg-[#183E46] text-[#FFFBF7] text-xs font-medium hover:bg-[#112E35] transition shadow-sm">
+                class="inline-block mt-2 px-5 py-2.5 rounded-full bg-[#193E39] text-[#FFFBF7] text-xs font-medium hover:bg-[#122F2B] transition shadow-sm">
                 Write a Letter
               </a>
             </div>
@@ -303,7 +303,7 @@ interface CountdownDisplay {
                     <!-- Badge & Date Header -->
                     <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#556D73] border-b border-[#EED3BC] pb-3 mb-3.5">
                       <div class="flex flex-wrap items-center gap-1.5">
-                        <span class="px-2.5 py-0.5 rounded-full bg-[#E4F0F2] text-[#246672] border border-[#246672]/15 font-medium flex items-center gap-1">
+                        <span class="px-2.5 py-0.5 rounded-full bg-[#E7F0EE] text-[#23534D] border border-[#23534D]/15 font-medium flex items-center gap-1">
                           <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 10.5V6.75a4.5 4.5 0 119 0v3.75M3.75 21.75h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H3.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
                           </svg>
@@ -352,7 +352,7 @@ interface CountdownDisplay {
       @if (activeTab() === 'sealed-capsules') {
         <section class="space-y-4 animate-fadeIn">
           <div class="bg-[#FDF3EA] border border-[#EED3BC] rounded-2xl p-4 text-xs text-[#18353B] leading-relaxed flex items-start gap-3">
-            <div class="w-8 h-8 rounded-xl bg-[#E2EEF0] text-[#183E46] flex items-center justify-center shrink-0 mt-0.5">
+            <div class="w-8 h-8 rounded-xl bg-[#E4EFEC] text-[#193E39] flex items-center justify-center shrink-0 mt-0.5">
               <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.85">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
               </svg>
@@ -372,7 +372,7 @@ interface CountdownDisplay {
             </div>
           } @else if (sealedLetters().length === 0) {
             <div class="bh-surface rounded-3xl p-10 text-center space-y-3">
-              <div class="w-12 h-12 rounded-2xl bg-[#E2EEF0] border border-[#183E46]/15 text-[#183E46] flex items-center justify-center mx-auto">
+              <div class="w-12 h-12 rounded-2xl bg-[#E4EFEC] border border-[#193E39]/15 text-[#193E39] flex items-center justify-center mx-auto">
                 <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.65">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
                 </svg>
@@ -383,7 +383,7 @@ interface CountdownDisplay {
               </p>
               <a
                 routerLink="/"
-                class="inline-block mt-2 px-5 py-2.5 rounded-full bg-[#183E46] text-[#FFFBF7] text-xs font-medium hover:bg-[#112E35] transition shadow-sm">
+                class="inline-block mt-2 px-5 py-2.5 rounded-full bg-[#193E39] text-[#FFFBF7] text-xs font-medium hover:bg-[#122F2B] transition shadow-sm">
                 Seal a Time Capsule
               </a>
             </div>
@@ -392,12 +392,12 @@ interface CountdownDisplay {
               @for (capsule of sealedLetters(); track capsule.id) {
                 @let timer = getCountdown(capsule.unlock_date);
 
-                <article class="bh-surface rounded-3xl p-6 border border-[#183E46]/25 relative space-y-4 flex flex-col justify-between">
+                <article class="bh-surface rounded-3xl p-6 border border-[#193E39]/25 relative space-y-4 flex flex-col justify-between">
                   <div>
                     <!-- Header -->
                     <div class="flex flex-wrap items-center justify-between gap-2 text-xs border-b border-[#EED3BC] pb-3 mb-3.5">
                       <div class="flex flex-wrap items-center gap-1.5">
-                        <span class="px-2.5 py-0.5 rounded-full bg-[#E2EEF0] text-[#183E46] border border-[#183E46]/20 font-semibold text-[11px] flex items-center gap-1">
+                        <span class="px-2.5 py-0.5 rounded-full bg-[#E4EFEC] text-[#193E39] border border-[#193E39]/20 font-semibold text-[11px] flex items-center gap-1">
                           <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
                           </svg>
@@ -408,7 +408,7 @@ interface CountdownDisplay {
                             For Myself
                           </span>
                         } @else {
-                          <span class="px-2 py-0.5 rounded-full bg-[#E4F0F2] text-[#246672] text-[10px] font-semibold">
+                          <span class="px-2 py-0.5 rounded-full bg-[#E7F0EE] text-[#23534D] text-[10px] font-semibold">
                             Public District
                           </span>
                         }
@@ -444,12 +444,12 @@ interface CountdownDisplay {
 
                     <!-- LIVE COUNTDOWN TIMER (DAYS : HOURS : MINUTES : SECONDS) -->
                     <div class="mt-5 p-4 rounded-2xl bg-[#FDF3EA] border border-[#EED3BC] text-center">
-                      <p class="text-[10px] uppercase tracking-[0.14em] text-[#183E46] font-semibold mb-2.5">
+                      <p class="text-[10px] uppercase tracking-[0.14em] text-[#193E39] font-semibold mb-2.5">
                         Time Remaining Until Opening
                       </p>
 
                       @if (timer.isExpired) {
-                        <div class="py-2 text-[#246672] font-semibold text-sm flex items-center justify-center gap-2">
+                        <div class="py-2 text-[#23534D] font-semibold text-sm flex items-center justify-center gap-2">
                           <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 10.5V6.75a4.5 4.5 0 119 0v3.75M3.75 21.75h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H3.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
                           </svg>
@@ -470,7 +470,7 @@ interface CountdownDisplay {
                             <span class="text-[9px] uppercase tracking-wider text-[#7A8E93]">Min</span>
                           </div>
                           <div class="bg-[#FFFBF7] p-2.5 rounded-xl border border-[#EED3BC]">
-                            <span class="block text-lg font-mono font-semibold text-[#183E46] tabular-nums">{{ timer.seconds }}</span>
+                            <span class="block text-lg font-mono font-semibold text-[#193E39] tabular-nums">{{ timer.seconds }}</span>
                             <span class="text-[9px] uppercase tracking-wider text-[#7A8E93]">Sec</span>
                           </div>
                         </div>
@@ -480,7 +480,7 @@ interface CountdownDisplay {
 
                   <div class="pt-3 border-t border-[#EED3BC] text-[11px] text-[#556D73] flex items-center justify-between">
                     <span>Sealed {{ formatReadableDate(capsule.created_at) }}</span>
-                    <span class="text-[#183E46] font-medium text-[10px] uppercase tracking-wider">Content Protected</span>
+                    <span class="text-[#193E39] font-medium text-[10px] uppercase tracking-wider">Content Protected</span>
                   </div>
                 </article>
               }
@@ -493,7 +493,7 @@ interface CountdownDisplay {
       @if (activeTab() === 'media') {
         <section class="space-y-4 animate-fadeIn">
           <div class="bh-surface rounded-2xl p-4 text-xs text-[#18353B] leading-relaxed flex items-start gap-3">
-            <div class="w-8 h-8 rounded-xl bg-[#E4F0F2] text-[#246672] flex items-center justify-center shrink-0 mt-0.5">
+            <div class="w-8 h-8 rounded-xl bg-[#E7F0EE] text-[#23534D] flex items-center justify-center shrink-0 mt-0.5">
               <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.85">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
               </svg>
@@ -507,7 +507,7 @@ interface CountdownDisplay {
           </div>
 
           @if (deleteSuccess()) {
-            <div class="p-3.5 rounded-2xl bg-[#E4F0F2] border border-[#246672]/20 text-[#246672] text-xs flex items-center gap-2">
+            <div class="p-3.5 rounded-2xl bg-[#E7F0EE] border border-[#23534D]/20 text-[#23534D] text-xs flex items-center gap-2">
               <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
               </svg>
@@ -516,7 +516,7 @@ interface CountdownDisplay {
           }
 
           @if (editSuccess()) {
-            <div class="p-3.5 rounded-2xl bg-[#E4F0F2] border border-[#246672]/20 text-[#246672] text-xs flex items-center justify-between gap-2">
+            <div class="p-3.5 rounded-2xl bg-[#E7F0EE] border border-[#23534D]/20 text-[#23534D] text-xs flex items-center justify-between gap-2">
               <div class="flex items-center gap-2">
                 <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
@@ -527,7 +527,7 @@ interface CountdownDisplay {
                 type="button"
                 (click)="editSuccess.set(null)"
                 aria-label="Dismiss notification"
-                class="w-6 h-6 rounded-full hover:bg-[#246672]/10 text-[#246672] flex items-center justify-center cursor-pointer">
+                class="w-6 h-6 rounded-full hover:bg-[#23534D]/10 text-[#23534D] flex items-center justify-center cursor-pointer">
                 <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
                 </svg>
@@ -542,7 +542,7 @@ interface CountdownDisplay {
             </div>
           } @else if (mediaList().length === 0) {
             <div class="bh-surface rounded-3xl p-10 text-center space-y-3">
-              <div class="w-12 h-12 rounded-2xl bg-[#FDF3EA] border border-[#EED3BC] text-[#246672] flex items-center justify-center mx-auto">
+              <div class="w-12 h-12 rounded-2xl bg-[#FDF3EA] border border-[#EED3BC] text-[#23534D] flex items-center justify-center mx-auto">
                 <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.65">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M6.827 6.175A2.31 2.31 0 015.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 00-1.134-.175 2.31 2.31 0 01-1.64-1.055l-.822-1.316a2.192 2.192 0 00-1.736-1.039 48.774 48.774 0 00-5.232 0 2.192 2.192 0 00-1.736 1.039l-.821 1.316z" />
                   <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 12.75a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0z" />
@@ -554,7 +554,7 @@ interface CountdownDisplay {
               </p>
               <a
                 routerLink="/"
-                class="inline-block mt-2 px-5 py-2.5 rounded-full bg-[#246672] text-white text-xs font-medium hover:bg-[#1B515B] transition shadow-sm">
+                class="inline-block mt-2 px-5 py-2.5 rounded-full bg-[#23534D] text-white text-xs font-medium hover:bg-[#1B423D] transition shadow-sm">
                 Upload First Photo
               </a>
             </div>
@@ -1146,7 +1146,7 @@ export class UserCabinetComponent implements OnInit, OnDestroy {
       default:
         return {
           label: 'Approved',
-          classes: 'bg-[#E4F0F2] text-[#246672] border-[#246672]/20'
+          classes: 'bg-[#E7F0EE] text-[#23534D] border-[#23534D]/20'
         };
     }
   }

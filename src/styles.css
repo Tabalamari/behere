@@ -10,8 +10,8 @@
   --accent: #D46241;
   --accent-hover: #B84E30;
   --accent-soft: #FCEBE5;
-  --teal: #246672;
-  --petrol: #183E46;
+  --teal: #23534D;
+  --petrol: #193E39;
   --marigold: #EE9D2B;
   --border: #EED3BC;
   --shadow-editorial: 0 1px 2px rgba(24, 53, 59, 0.05), 0 12px 32px -16px rgba(24, 53, 59, 0.14);
@@ -30,7 +30,7 @@ body {
   background-color: var(--bg-paper);
   background-image:
     radial-gradient(ellipse 80% 50% at 15% 0%, rgba(212, 98, 65, 0.075), transparent 58%),
-    radial-gradient(ellipse 75% 48% at 88% 12%, rgba(36, 102, 114, 0.085), transparent 58%),
+    radial-gradient(ellipse 75% 48% at 88% 12%, rgba(35, 83, 77, 0.085), transparent 58%),
     radial-gradient(ellipse 65% 45% at 62% 100%, rgba(238, 157, 43, 0.08), transparent 55%);
   background-attachment: fixed;
   color: var(--ink);
@@ -48,7 +48,7 @@ body {
 /* Tactile Editorial Card Surface */
 .bh-surface {
   background-color: var(--bg-card);
-  border: 1px solid rgba(36, 102, 114, 0.11);
+  border: 1px solid rgba(35, 83, 77, 0.11);
   box-shadow: var(--shadow-editorial);
 }
 
@@ -56,7 +56,7 @@ body {
 .bh-canvas-board {
   background:
     radial-gradient(circle at 18% 20%, rgba(212, 98, 65, 0.09), transparent 48%),
-    radial-gradient(circle at 82% 24%, rgba(36, 102, 114, 0.09), transparent 50%),
+    radial-gradient(circle at 82% 24%, rgba(35, 83, 77, 0.09), transparent 50%),
     radial-gradient(circle at 75% 86%, rgba(238, 157, 43, 0.1), transparent 48%),
     linear-gradient(180deg, #F6DFCA 0%, #F1D3B9 100%);
   box-shadow:
