@@ -17,29 +17,29 @@ function passwordMatchValidator(control: AbstractControl): ValidationErrors | nu
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, RouterModule],
   template: `
-    <div class="min-h-screen bg-[#FCE9D8] flex flex-col justify-between p-4 sm:p-6 text-[#18353B]">
+    <div class="min-h-screen bg-[#EAECE6] flex flex-col justify-between p-4 sm:p-6 text-[#1C2A24]">
       <!-- Brand Top Header -->
       <header class="max-w-md w-full mx-auto flex items-center justify-between py-4">
         <a routerLink="/" class="flex items-center gap-2 group">
-          <span class="text-2xl sm:text-3xl font-serif-display font-bold tracking-tight text-[#18353B] group-hover:text-[#D46241] transition">
+          <span class="text-2xl sm:text-3xl font-serif-display font-bold tracking-tight text-[#1C2A24] group-hover:text-[#C6371F] transition">
             Be HERE
           </span>
-          <span class="text-[10px] font-mono tracking-widest uppercase px-2 py-0.5 rounded-full bg-stone-200/70 text-[#556D73]">
+          <span class="text-[10px] font-mono tracking-widest uppercase px-2 py-0.5 rounded-full bg-stone-200/70 text-[#55665E]">
             Archive
           </span>
         </a>
 
-        <a routerLink="/" class="text-xs font-semibold text-[#556D73] hover:text-[#18353B] transition">
+        <a routerLink="/" class="text-xs font-semibold text-[#55665E] hover:text-[#1C2A24] transition">
           ← Back to Board
         </a>
       </header>
 
       <!-- Main Center Card -->
-      <main class="max-w-md w-full mx-auto my-auto bg-[#FFFBF7] rounded-3xl p-6 sm:p-8 border border-[#EED3BC] shadow-sm space-y-6">
+      <main class="max-w-md w-full mx-auto my-auto bg-[#FAFAF6] rounded-3xl p-6 sm:p-8 border border-[#CDD6CC] shadow-sm space-y-6">
         @if (isLoading()) {
           <div class="py-12 text-center space-y-3">
             <span class="animate-spin text-3xl inline-block">⏳</span>
-            <p class="text-xs text-[#556D73]">Verifying your security credentials...</p>
+            <p class="text-xs text-[#55665E]">Verifying your security credentials...</p>
           </div>
         } @else if (tokenError()) {
           <!-- Invalid or Expired Token State -->
@@ -47,21 +47,21 @@ function passwordMatchValidator(control: AbstractControl): ValidationErrors | nu
             <div class="w-14 h-14 mx-auto rounded-2xl bg-amber-100 text-amber-800 flex items-center justify-center text-2xl shadow-xs">
               ⚠️
             </div>
-            <h1 class="font-serif-display text-xl sm:text-2xl font-bold text-[#18353B]">
+            <h1 class="font-serif-display text-xl sm:text-2xl font-bold text-[#1C2A24]">
               Reset Link Expired or Invalid
             </h1>
-            <p class="text-xs text-[#556D73] leading-relaxed">
+            <p class="text-xs text-[#55665E] leading-relaxed">
               {{ tokenError() }}
             </p>
             <div class="pt-3 flex flex-col gap-2">
               <a 
                 routerLink="/" 
-                class="w-full py-3 rounded-xl bg-[#18353B] hover:bg-[#244B54] text-white font-semibold text-xs transition text-center shadow-xs">
+                class="w-full py-3 rounded-xl bg-[#1C2A24] hover:bg-[#2A3E35] text-white font-semibold text-xs transition text-center shadow-xs">
                 Request a New Reset Link on Board
               </a>
               <a 
                 routerLink="/" 
-                class="w-full py-2.5 rounded-xl border border-[#E3BE9F] text-xs font-semibold text-[#556D73] hover:bg-stone-50 transition text-center">
+                class="w-full py-2.5 rounded-xl border border-[#BFCAC0] text-xs font-semibold text-[#55665E] hover:bg-stone-50 transition text-center">
                 Return to Home
               </a>
             </div>
@@ -72,17 +72,17 @@ function passwordMatchValidator(control: AbstractControl): ValidationErrors | nu
             <div class="w-14 h-14 mx-auto rounded-2xl bg-emerald-100 text-emerald-800 flex items-center justify-center text-3xl shadow-xs">
               🎉
             </div>
-            <h1 class="font-serif-display text-xl sm:text-2xl font-bold text-[#18353B]">
+            <h1 class="font-serif-display text-xl sm:text-2xl font-bold text-[#1C2A24]">
               Password Updated Successfully
             </h1>
-            <p class="text-xs text-[#556D73] leading-relaxed">
+            <p class="text-xs text-[#55665E] leading-relaxed">
               Your password has been securely updated. You are now signed in to your account.
             </p>
             <div class="pt-3">
               <button 
                 type="button"
                 (click)="continueToBoard()"
-                class="w-full py-3 rounded-xl bg-[#D46241] hover:bg-[#B84E30] text-white font-bold text-xs transition shadow-xs cursor-pointer">
+                class="w-full py-3 rounded-xl bg-[#C6371F] hover:bg-[#A62C17] text-white font-bold text-xs transition shadow-xs cursor-pointer">
                 Enter Be HERE Living Board →
               </button>
             </div>
@@ -94,10 +94,10 @@ function passwordMatchValidator(control: AbstractControl): ValidationErrors | nu
               <div class="w-12 h-12 mx-auto rounded-2xl bg-emerald-50 text-emerald-700 flex items-center justify-center text-2xl shadow-2xs mb-2">
                 🛡️
               </div>
-              <h1 class="font-serif-display text-2xl font-bold text-[#18353B]">
+              <h1 class="font-serif-display text-2xl font-bold text-[#1C2A24]">
                 Set New Password
               </h1>
-              <p class="text-xs text-[#556D73] leading-relaxed">
+              <p class="text-xs text-[#55665E] leading-relaxed">
                 Choose a strong new password for your Be HERE account.
               </p>
             </div>
@@ -112,26 +112,26 @@ function passwordMatchValidator(control: AbstractControl): ValidationErrors | nu
             <form [formGroup]="resetForm" (ngSubmit)="onSubmit()" class="space-y-4">
               <!-- New Password Input -->
               <div>
-                <label class="block text-xs font-semibold text-[#18353B] mb-1">
-                  New Password <span class="text-[#D46241]">*</span>
+                <label class="block text-xs font-semibold text-[#1C2A24] mb-1">
+                  New Password <span class="text-[#C6371F]">*</span>
                 </label>
                 <div class="relative">
                   <input 
                     [type]="showPassword() ? 'text' : 'password'"
                     formControlName="newPassword"
                     placeholder="At least 8 characters"
-                    class="w-full px-3.5 py-2.5 pr-10 text-xs rounded-xl border border-[#E3BE9F] bg-[#FCE9D8] focus:bg-white focus:outline-none focus:border-[#D46241] transition"
+                    class="w-full px-3.5 py-2.5 pr-10 text-xs rounded-xl border border-[#BFCAC0] bg-[#EAECE6] focus:bg-white focus:outline-none focus:border-[#C6371F] transition"
                   />
                   <button 
                     type="button" 
                     (click)="toggleShowPassword()" 
-                    class="absolute right-3 top-2.5 text-[#556D73] hover:text-[#18353B] text-sm cursor-pointer select-none">
+                    class="absolute right-3 top-2.5 text-[#55665E] hover:text-[#1C2A24] text-sm cursor-pointer select-none">
                     {{ showPassword() ? '🙈' : '👁️' }}
                   </button>
                 </div>
 
                 <!-- Password Requirements Checklist -->
-                <div class="mt-2.5 p-2.5 bg-[#FCE9D8] rounded-xl border border-[#EED3BC] text-[11px] space-y-1">
+                <div class="mt-2.5 p-2.5 bg-[#EAECE6] rounded-xl border border-[#CDD6CC] text-[11px] space-y-1">
                   <div [class.text-emerald-700]="criteria().hasMinLength" [class.text-stone-400]="!criteria().hasMinLength" class="flex items-center gap-1.5 font-medium">
                     <span>{{ criteria().hasMinLength ? '✓' : '○' }}</span>
                     <span>At least 8 characters</span>
@@ -149,14 +149,14 @@ function passwordMatchValidator(control: AbstractControl): ValidationErrors | nu
 
               <!-- Confirm Password Input -->
               <div>
-                <label class="block text-xs font-semibold text-[#18353B] mb-1">
-                  Confirm New Password <span class="text-[#D46241]">*</span>
+                <label class="block text-xs font-semibold text-[#1C2A24] mb-1">
+                  Confirm New Password <span class="text-[#C6371F]">*</span>
                 </label>
                 <input 
                   [type]="showPassword() ? 'text' : 'password'"
                   formControlName="confirmPassword"
                   placeholder="Re-enter your password"
-                  class="w-full px-3.5 py-2.5 text-xs rounded-xl border border-[#E3BE9F] bg-[#FCE9D8] focus:bg-white focus:outline-none focus:border-[#D46241] transition"
+                  class="w-full px-3.5 py-2.5 text-xs rounded-xl border border-[#BFCAC0] bg-[#EAECE6] focus:bg-white focus:outline-none focus:border-[#C6371F] transition"
                 />
                 @if (resetForm.errors?.['passwordMismatch'] && resetForm.get('confirmPassword')?.touched) {
                   <p class="text-rose-600 text-[11px] mt-1 font-semibold">Passwords do not match</p>
@@ -166,7 +166,7 @@ function passwordMatchValidator(control: AbstractControl): ValidationErrors | nu
               <button 
                 type="submit"
                 [disabled]="isSubmitting() || resetForm.invalid"
-                class="w-full py-3 rounded-xl bg-[#D46241] hover:bg-[#B84E30] disabled:opacity-50 text-white font-bold text-xs shadow-xs transition flex items-center justify-center gap-2 cursor-pointer">
+                class="w-full py-3 rounded-xl bg-[#C6371F] hover:bg-[#A62C17] disabled:opacity-50 text-white font-bold text-xs shadow-xs transition flex items-center justify-center gap-2 cursor-pointer">
                 @if (isSubmitting()) {
                   <span class="animate-spin text-sm">⏳</span>
                   <span>Updating Password...</span>
@@ -180,7 +180,7 @@ function passwordMatchValidator(control: AbstractControl): ValidationErrors | nu
       </main>
 
       <!-- Footer Info -->
-      <footer class="max-w-md w-full mx-auto text-center py-4 text-[11px] text-[#556D73]">
+      <footer class="max-w-md w-full mx-auto text-center py-4 text-[11px] text-[#55665E]">
         <p>Encrypted & secured by Be HERE Platform</p>
       </footer>
     </div>

@@ -20,24 +20,24 @@ interface ReportOption {
         class="fixed inset-0 z-[60] bg-black/65 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 animate-fadeIn"
         (click)="onClose()">
         <div
-          class="bg-[#FFFBF7] rounded-3xl max-w-md w-full p-5 sm:p-6 space-y-4 shadow-2xl border border-[#EED3BC] max-h-[90vh] overflow-y-auto"
+          class="bg-[#FAFAF6] rounded-3xl max-w-md w-full p-5 sm:p-6 space-y-4 shadow-2xl border border-[#CDD6CC] max-h-[90vh] overflow-y-auto"
           role="dialog"
           aria-modal="true"
           aria-labelledby="report-modal-title"
           (click)="$event.stopPropagation()">
 
           <!-- Header -->
-          <div class="flex items-start justify-between gap-3 border-b border-[#EED3BC] pb-3">
+          <div class="flex items-start justify-between gap-3 border-b border-[#CDD6CC] pb-3">
             <div class="flex items-center gap-2.5 min-w-0">
               <div class="w-9 h-9 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 flex items-center justify-center text-base shrink-0">
                 🚩
               </div>
               <div class="min-w-0">
-                <h3 id="report-modal-title" class="font-serif-display font-bold text-base text-[#18353B]">
+                <h3 id="report-modal-title" class="font-serif-display font-bold text-base text-[#1C2A24]">
                   Report {{ targetTypeLabel }}
                 </h3>
                 @if (targetLabel) {
-                  <p class="text-[11px] text-[#556D73] truncate">
+                  <p class="text-[11px] text-[#55665E] truncate">
                     {{ targetLabel }}
                   </p>
                 }
@@ -69,13 +69,13 @@ interface ReportOption {
             <button
               type="button"
               (click)="onClose()"
-              class="w-full py-2.5 rounded-xl bg-[#18353B] hover:bg-[#244B54] text-white text-xs font-semibold transition cursor-pointer">
+              class="w-full py-2.5 rounded-xl bg-[#1C2A24] hover:bg-[#2A3E35] text-white text-xs font-semibold transition cursor-pointer">
               Done
             </button>
           } @else {
             <!-- Reason Selection -->
             <div class="space-y-2">
-              <p class="text-xs font-semibold text-[#18353B]">
+              <p class="text-xs font-semibold text-[#1C2A24]">
                 Why are you reporting this {{ targetType }}?
               </p>
 
@@ -84,20 +84,20 @@ interface ReportOption {
                   <label
                     class="flex items-start gap-2.5 p-2.5 rounded-2xl border transition cursor-pointer"
                     [ngClass]="selectedReason() === opt.value
-                      ? 'bg-[#FDF3EA] border-[#D46241] ring-1 ring-[#D46241]/20'
-                      : 'bg-white border-[#EED3BC] hover:bg-[#FDF3EA]/60'">
+                      ? 'bg-[#F3F5EF] border-[#C6371F] ring-1 ring-[#C6371F]/20'
+                      : 'bg-white border-[#CDD6CC] hover:bg-[#F3F5EF]/60'">
                     <input
                       type="radio"
                       name="reportReason"
                       [value]="opt.value"
                       [checked]="selectedReason() === opt.value"
                       (change)="selectedReason.set(opt.value)"
-                      class="mt-0.5 accent-[#D46241] cursor-pointer" />
+                      class="mt-0.5 accent-[#C6371F] cursor-pointer" />
                     <div class="min-w-0">
-                      <span class="block text-xs font-semibold text-[#18353B]">
+                      <span class="block text-xs font-semibold text-[#1C2A24]">
                         {{ opt.label }}
                       </span>
-                      <span class="block text-[11px] text-[#556D73] leading-snug">
+                      <span class="block text-[11px] text-[#55665E] leading-snug">
                         {{ opt.description }}
                       </span>
                     </div>
@@ -109,10 +109,10 @@ interface ReportOption {
             <!-- Optional Details -->
             <div class="space-y-1">
               <div class="flex items-center justify-between text-[11px]">
-                <label for="report-details" class="font-semibold text-[#18353B]">
-                  Additional details <span class="font-normal text-[#556D73]">(optional)</span>
+                <label for="report-details" class="font-semibold text-[#1C2A24]">
+                  Additional details <span class="font-normal text-[#55665E]">(optional)</span>
                 </label>
-                <span class="text-[#556D73]" [class.text-amber-700]="details.length > 260">
+                <span class="text-[#55665E]" [class.text-amber-700]="details.length > 260">
                   {{ details.length }} / 300
                 </span>
               </div>
@@ -122,7 +122,7 @@ interface ReportOption {
                 maxlength="300"
                 rows="3"
                 placeholder="Share any context that helps explain the issue..."
-                class="w-full p-3 rounded-2xl border border-[#E3BE9F] text-xs bg-[#FDF3EA] focus:bg-white focus:outline-none focus:border-[#D46241] resize-none leading-relaxed">
+                class="w-full p-3 rounded-2xl border border-[#BFCAC0] text-xs bg-[#F3F5EF] focus:bg-white focus:outline-none focus:border-[#C6371F] resize-none leading-relaxed">
               </textarea>
             </div>
 
@@ -145,7 +145,7 @@ interface ReportOption {
                 type="button"
                 (click)="onClose()"
                 [disabled]="isSubmitting()"
-                class="flex-1 py-2.5 rounded-xl border border-[#E3BE9F] text-xs font-semibold text-[#556D73] hover:bg-stone-100 transition cursor-pointer disabled:opacity-50">
+                class="flex-1 py-2.5 rounded-xl border border-[#BFCAC0] text-xs font-semibold text-[#55665E] hover:bg-stone-100 transition cursor-pointer disabled:opacity-50">
                 Cancel
               </button>
               <button
