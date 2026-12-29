@@ -10,7 +10,7 @@ import { AuthModalService } from '../../services/auth-modal.service';
   standalone: true,
   imports: [CommonModule, RouterModule],
   template: `
-    <header class="border-b border-[#D8C5AC]/75 bg-[#FAF0E1]/68 backdrop-blur-md sticky top-0 z-20 transition-all">
+    <header class="bg-gradient-to-b from-[#F4D9AE]/55 via-[#F4D9AE]/25 to-transparent backdrop-blur-[4px] sticky top-0 z-20 transition-all">
       <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <!-- Brand Logo & Title -->
@@ -29,7 +29,7 @@ import { AuthModalService } from '../../services/auth-modal.service';
               <h1 class="font-serif-display text-xl sm:text-[22px] font-semibold tracking-tight text-[#1E1B18] leading-none group-hover:text-[#B84E29] transition-colors">
                 Be HERE
               </h1>
-              <p class="text-[11px] sm:text-xs text-[#6D655C] mt-1 leading-snug tracking-wide">
+              <p class="text-[11px] sm:text-xs text-[#3D2B1A] mt-1 leading-snug tracking-wide">
                 Neighbourhood memories: photos, videos and letters to the future
               </p>
             </div>
@@ -70,7 +70,7 @@ import { AuthModalService } from '../../services/auth-modal.service';
               <button 
                 type="button"
                 (click)="openAboutModal()"
-                class="px-3 py-1.5 rounded-full text-xs font-medium text-[#6D655C] hover:text-[#1E1B18] hover:bg-[#EDE6DA]/70 transition cursor-pointer">
+                class="px-3 py-1.5 rounded-full text-xs font-medium text-[#2E2013] hover:text-[#1E1B18] hover:bg-[#1E1B18]/10 transition cursor-pointer">
                 About
               </button>
 
@@ -90,7 +90,7 @@ import { AuthModalService } from '../../services/auth-modal.service';
                     (click)="signOut()"
                     title="Sign out"
                     aria-label="Sign out"
-                    class="p-1.5 rounded-full text-xs text-[#6D655C] hover:text-[#B84E29] hover:bg-[#EDE6DA]/70 transition cursor-pointer">
+                    class="p-1.5 rounded-full text-xs text-[#2E2013] hover:text-[#B84E29] hover:bg-[#1E1B18]/10 transition cursor-pointer">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
                       <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
                     </svg>

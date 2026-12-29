@@ -25,10 +25,10 @@ html {
 
 body {
   font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-  background-color: #F3E2C6;
+  background-color: #F4D9AE;
   background-image:
-    radial-gradient(ellipse 80% 55% at 15% 0%, rgba(212, 134, 52, 0.14), transparent 62%),
-    radial-gradient(ellipse 75% 50% at 88% 15%, rgba(184, 78, 41, 0.11), transparent 58%);
+    radial-gradient(ellipse 82% 56% at 15% 0%, rgba(236, 152, 42, 0.22), transparent 62%),
+    radial-gradient(ellipse 76% 52% at 88% 15%, rgba(220, 112, 34, 0.15), transparent 60%);
   background-attachment: fixed;
   color: var(--ink);
   margin: 0;
@@ -67,8 +67,8 @@ body {
   background-image: url('/oak-leaves-bg.jpg');
   background-size: cover;
   background-position: center 44%;
-  opacity: 0.48;
-  filter: sepia(0.18) saturate(1.24) brightness(1.03) contrast(0.98) blur(0.25px);
+  opacity: 0.5;
+  filter: sepia(0.28) hue-rotate(-6deg) saturate(1.42) brightness(1.04) contrast(0.98) blur(0.25px);
   transform-origin: 50% 14%;
   will-change: transform;
   animation: bhLeafBreeze 13.5s ease-in-out infinite;
@@ -79,8 +79,8 @@ body {
   background-image: url('/oak-leaves-bg.jpg');
   background-size: cover;
   background-position: center;
-  opacity: 0.46;
-  filter: sepia(0.2) saturate(1.28) brightness(1.04) blur(0.35px);
+  opacity: 0.48;
+  filter: sepia(0.3) hue-rotate(-7deg) saturate(1.45) brightness(1.05) blur(0.35px);
   will-change: transform;
   -webkit-mask-image: radial-gradient(ellipse 72% 72% at 50% 50%, #000 38%, transparent 80%);
   mask-image: radial-gradient(ellipse 72% 72% at 50% 50%, #000 38%, transparent 80%);
@@ -108,7 +108,7 @@ body {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(ellipse 74% 70% at 50% 48%, rgba(251, 237, 214, 0.56) 0%, rgba(247, 226, 192, 0.28) 64%, rgba(235, 193, 134, 0.14) 100%);
+    radial-gradient(ellipse 74% 70% at 50% 48%, rgba(253, 231, 192, 0.48) 0%, rgba(248, 212, 154, 0.25) 64%, rgba(238, 176, 94, 0.16) 100%);
 }
 
 @keyframes bhLeafBreeze {
