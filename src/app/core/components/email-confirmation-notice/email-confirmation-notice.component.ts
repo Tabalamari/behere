@@ -24,7 +24,7 @@ import { AuthService } from '../../services/auth.service';
             </div>
             <div>
               <div class="flex items-center gap-2 flex-wrap">
-                <h4 class="font-bold text-xs sm:text-sm text-ink tracking-tight font-serif">
+                <h4 class="text-sm sm:text-base leading-tight text-ink font-serif">
                   Email Confirmation Required
                 </h4>
                 @if (targetEmail()) {

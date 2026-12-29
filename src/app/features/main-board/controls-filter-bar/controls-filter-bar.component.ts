@@ -66,9 +66,9 @@ import { POPULAR_LOCATIONS_SEED } from '../../../core/constants/geo-data';
               (focus)="onCountryFocus()"
               (blur)="onBlurField('country')"
               (keyup.enter)="applyTextFilters()"
-              class="w-full px-3 py-2 rounded-xl border border-[#DFD5C8] text-xs bg-[#FAF6F0] focus:bg-white focus:outline-none focus:border-[#B84E29] focus:ring-2 focus:ring-[#B84E29]/12 transition placeholder:text-[#9A9086]" />
+              class="w-full px-3 py-2 rounded-xl border border-[#DFC293] text-xs bg-[#FBF0DA]/85 focus:bg-[#FFF9EC] focus:outline-none focus:border-[#B84E29] focus:ring-2 focus:ring-[#B84E29]/12 transition placeholder:text-[#8A6D4B]" />
             @if (countrySuggestions().length > 0) {
-              <ul class="absolute z-30 left-0 right-0 top-full mt-1.5 bg-[#FFFDF9] border border-[#E6DDD2] rounded-xl shadow-xl max-h-48 overflow-y-auto text-xs py-1">
+              <ul class="absolute z-30 left-0 right-0 top-full mt-1.5 bg-[#FDF1DA] border border-[#DFC293] rounded-xl shadow-xl max-h-48 overflow-y-auto text-xs py-1">
                 @for (item of countrySuggestions(); track item.id) {
                   <li 
                     (pointerdown)="$event.preventDefault(); selectCountry(item)"
@@ -90,9 +90,9 @@ import { POPULAR_LOCATIONS_SEED } from '../../../core/constants/geo-data';
               (focus)="onCityFocus()"
               (blur)="onBlurField('city')"
               (keyup.enter)="applyTextFilters()"
-              class="w-full px-3 py-2 rounded-xl border border-[#DFD5C8] text-xs bg-[#FAF6F0] focus:bg-white focus:outline-none focus:border-[#B84E29] focus:ring-2 focus:ring-[#B84E29]/12 transition placeholder:text-[#9A9086]" />
+              class="w-full px-3 py-2 rounded-xl border border-[#DFC293] text-xs bg-[#FBF0DA]/85 focus:bg-[#FFF9EC] focus:outline-none focus:border-[#B84E29] focus:ring-2 focus:ring-[#B84E29]/12 transition placeholder:text-[#8A6D4B]" />
             @if (citySuggestions().length > 0) {
-              <ul class="absolute z-30 left-0 right-0 top-full mt-1.5 bg-[#FFFDF9] border border-[#E6DDD2] rounded-xl shadow-xl max-h-48 overflow-y-auto text-xs py-1">
+              <ul class="absolute z-30 left-0 right-0 top-full mt-1.5 bg-[#FDF1DA] border border-[#DFC293] rounded-xl shadow-xl max-h-48 overflow-y-auto text-xs py-1">
                 @for (item of citySuggestions(); track item.id) {
                   <li 
                     (pointerdown)="$event.preventDefault(); selectCity(item)"
@@ -114,9 +114,9 @@ import { POPULAR_LOCATIONS_SEED } from '../../../core/constants/geo-data';
               (focus)="onDistrictFocus()"
               (blur)="onBlurField('district')"
               (keyup.enter)="applyTextFilters()"
-              class="w-full px-3 py-2 rounded-xl border border-[#DFD5C8] text-xs bg-[#FAF6F0] focus:bg-white focus:outline-none focus:border-[#B84E29] focus:ring-2 focus:ring-[#B84E29]/12 transition font-medium placeholder:font-normal placeholder:text-[#9A9086]" />
+              class="w-full px-3 py-2 rounded-xl border border-[#DFC293] text-xs bg-[#FBF0DA]/85 focus:bg-[#FFF9EC] focus:outline-none focus:border-[#B84E29] focus:ring-2 focus:ring-[#B84E29]/12 transition font-medium placeholder:font-normal placeholder:text-[#8A6D4B]" />
             @if (districtSuggestions().length > 0) {
-              <ul class="absolute z-30 left-0 right-0 top-full mt-1.5 bg-[#FFFDF9] border border-[#E6DDD2] rounded-xl shadow-xl max-h-48 overflow-y-auto text-xs py-1">
+              <ul class="absolute z-30 left-0 right-0 top-full mt-1.5 bg-[#FDF1DA] border border-[#DFC293] rounded-xl shadow-xl max-h-48 overflow-y-auto text-xs py-1">
                 @for (item of districtSuggestions(); track item.id) {
                   <li 
                     (pointerdown)="$event.preventDefault(); selectDistrict(item)"
@@ -137,7 +137,7 @@ import { POPULAR_LOCATIONS_SEED } from '../../../core/constants/geo-data';
               (ngModelChange)="onDateFilterChange($event)"
               [max]="todayDate"
               title="Filter by memory date"
-              class="w-full px-3 py-2 rounded-xl border border-[#DFD5C8] text-xs bg-[#FAF6F0] focus:bg-white focus:outline-none focus:border-[#B84E29] focus:ring-2 focus:ring-[#B84E29]/12 transition text-[#1E1B18]" />
+              class="w-full px-3 py-2 rounded-xl border border-[#DFC293] text-xs bg-[#FBF0DA]/85 focus:bg-[#FFF9EC] focus:outline-none focus:border-[#B84E29] focus:ring-2 focus:ring-[#B84E29]/12 transition text-[#1E1B18]" />
           </div>
 
           <!-- Reset Filter Button -->
@@ -156,7 +156,7 @@ import { POPULAR_LOCATIONS_SEED } from '../../../core/constants/geo-data';
       <!-- ACTIVE FILTER BADGES -->
       <div class="space-y-1.5">
         @if (boardState.selectedLocation(); as loc) {
-          <div class="flex items-center justify-between px-4 py-2 rounded-xl bg-[#EFE8DC]/85 border border-[#DFD5C8] text-xs text-[#3B3531] animate-fadeIn">
+          <div class="flex items-center justify-between px-4 py-2 rounded-xl bg-[#FBE5BC]/85 border border-[#DFC08E] text-xs text-[#3B3531] animate-fadeIn">
             <div class="flex items-center gap-2">
               <svg class="w-3.5 h-3.5 text-[#B84E29] shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 21s-6-5.686-6-10a6 6 0 1112 0c0 4.314-6 10-6 10z" />
@@ -172,7 +172,7 @@ import { POPULAR_LOCATIONS_SEED } from '../../../core/constants/geo-data';
             </button>
           </div>
         } @else if (boardState.filterDistrict() || boardState.filterCity() || boardState.filterCountry()) {
-          <div class="flex items-center justify-between px-4 py-2 rounded-xl bg-[#EFE8DC]/85 border border-[#DFD5C8] text-xs text-[#3B3531] animate-fadeIn">
+          <div class="flex items-center justify-between px-4 py-2 rounded-xl bg-[#FBE5BC]/85 border border-[#DFC08E] text-xs text-[#3B3531] animate-fadeIn">
             <div class="flex items-center gap-2">
               <svg class="w-3.5 h-3.5 text-[#B84E29] shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 21s-6-5.686-6-10a6 6 0 1112 0c0 4.314-6 10-6 10z" />
@@ -193,7 +193,7 @@ import { POPULAR_LOCATIONS_SEED } from '../../../core/constants/geo-data';
         }
 
         @if (boardState.filterDate(); as fDate) {
-          <div class="flex items-center justify-between px-4 py-2 rounded-xl bg-[#EFE8DC]/85 border border-[#DFD5C8] text-xs text-[#3B3531] animate-fadeIn">
+          <div class="flex items-center justify-between px-4 py-2 rounded-xl bg-[#FBE5BC]/85 border border-[#DFC08E] text-xs text-[#3B3531] animate-fadeIn">
             <div class="flex items-center gap-2">
               <svg class="w-3.5 h-3.5 text-[#23534D] shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                 <rect x="3" y="4" width="18" height="18" rx="2" />
@@ -261,7 +261,7 @@ import { POPULAR_LOCATIONS_SEED } from '../../../core/constants/geo-data';
                 }
               </div>
               <div>
-                <h3 class="font-serif-display font-semibold text-lg text-[#1E1B18] leading-tight">
+                <h3 class="font-serif-display text-lg sm:text-xl text-[#1E1B18] leading-tight">
                   {{ modalType() === 'photo' ? 'Add Photo Memory' : modalType() === 'video' ? 'Add Video Memory' : 'Add Time-Capsule Letter' }}
                 </h3>
                 <p class="text-[11px] text-[#6D655C] mt-0.5">
