@@ -24,7 +24,8 @@ html {
 }
 
 body {
-  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: 'Jost', -apple-system, BlinkMacSystemFont, sans-serif;
+  letter-spacing: 0.01em;
   background-color: #F4D9AE;
   background-image:
     radial-gradient(ellipse 82% 56% at 15% 0%, rgba(236, 152, 42, 0.22), transparent 62%),
@@ -35,14 +36,14 @@ body {
   padding: 0;
 }
 
-/* Vintage Woodcut Poster Serif — Rye (with Yeseva One Cyrillic fallback) */
+/* Art Deco Display — Limelight (with Poiret One Cyrillic fallback) */
 .font-serif-display,
 .font-serif {
-  font-family: 'Rye', 'Yeseva One', Georgia, serif;
+  font-family: 'Limelight', 'Poiret One', Georgia, serif;
   font-weight: 400 !important;
   font-style: normal !important;
   font-synthesis: none;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.025em;
   word-spacing: 0.04em;
 }
 
