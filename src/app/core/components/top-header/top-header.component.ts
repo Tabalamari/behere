@@ -38,7 +38,7 @@ import { AuthModalService } from '../../services/auth-modal.service';
           <!-- Right Section: Refined Archival Counters + About + Auth -->
           <div class="flex items-center justify-between sm:justify-end gap-2.5 flex-wrap">
             <!-- Unified Archival Stats Pill -->
-            <div class="flex items-center rounded-full bg-[#FFFDF9] border border-[#E6DDD2] px-3 py-1.5 shadow-2xs text-xs text-[#1E1B18] divide-x divide-[#E6DDD2]">
+            <div class="flex items-center rounded-full bg-[#FDF0D6]/88 border border-[#DFC293] px-3 py-1.5 shadow-2xs text-xs text-[#1E1B18] divide-x divide-[#DFC293]">
               <!-- Locked Time-Capsule Letters -->
               <div 
                 [title]="'Locked Time-Capsule Letters in ' + (boardState.selectedLocation()?.district || 'all districts')"
@@ -110,7 +110,7 @@ import { AuthModalService } from '../../services/auth-modal.service';
 
         <!-- Subtle Editorial Guest Notice -->
         @if (showGuestTip()) {
-          <div class="mt-2.5 px-3.5 py-2 rounded-xl bg-[#EFE8DC]/75 border border-[#E6DDD2] text-[11px] text-[#574F47] flex items-center justify-between gap-2 animate-fadeIn">
+          <div class="mt-2.5 px-3.5 py-2 rounded-xl bg-[#FBE5BC]/80 border border-[#DFC08E] text-[11px] text-[#4A3520] flex items-center justify-between gap-2 animate-fadeIn">
             <div class="flex items-center gap-2 min-w-0">
               <span class="w-1.5 h-1.5 rounded-full bg-[#B84E29] shrink-0"></span>
               <span class="leading-snug">

@@ -82,7 +82,7 @@ import { AuthService } from '../../../core/services/auth.service';
       </div>
 
       <!-- Main Controls Bar: Play/Pause/Stop + Waveform + Progress -->
-      <div class="flex items-center gap-3 sm:gap-4 bg-[#FAF6F0]/90 p-3 sm:p-3.5 rounded-2xl border border-[#E6DDD2]/90">
+      <div class="flex items-center gap-3 sm:gap-4 bg-[#FBECCC]/75 p-3 sm:p-3.5 rounded-2xl border border-[#E2C698]/85">
         <!-- CONTROLS GROUP: PLAY/PAUSE + STOP -->
         <div class="flex items-center gap-2 shrink-0">
           @if (audio.isGenerating()) {
@@ -213,7 +213,7 @@ import { AuthService } from '../../../core/services/auth.service';
 
       <!-- EXPANDABLE TRANSCRIPT DRAWER -->
       @if (isTranscriptOpen()) {
-        <div class="p-4 sm:p-5 rounded-2xl bg-[#FCF9F2] border border-[#E6DDD2] animate-fadeIn relative">
+        <div class="p-4 sm:p-5 rounded-2xl bg-[#FDF2DC] border border-[#E2C698] animate-fadeIn relative">
           <div class="flex items-center justify-between text-[10px] uppercase tracking-[0.14em] font-semibold text-[#8A8177] mb-2">
             <span>Archival Spoken Script</span>
             <span>Local History</span>

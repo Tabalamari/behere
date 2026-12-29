@@ -67,7 +67,7 @@ interface JustifiedRow {
             (click)="refreshBoard()"
             [disabled]="memoryService.isLoading()"
             title="Refresh live memories"
-            class="px-3 py-1 rounded-full border border-[#DFD5C8] bg-[#FFFDF9] hover:bg-[#FAF6F0] hover:border-[#B84E29] text-[11px] font-medium text-[#574F47] hover:text-[#1E1B18] transition flex items-center gap-1.5 cursor-pointer disabled:opacity-50 shadow-2xs">
+            class="px-3 py-1 rounded-full border border-[#DFC293] bg-[#FDF0D6]/88 hover:bg-[#F7E2BC] hover:border-[#B84E29] text-[11px] font-medium text-[#4A3724] hover:text-[#1E1B18] transition flex items-center gap-1.5 cursor-pointer disabled:opacity-50 shadow-2xs">
             <svg class="w-3 h-3" [class.animate-spin]="memoryService.isLoading()" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M23 4v6h-6M1 20v-6h6" />
               <path stroke-linecap="round" stroke-linejoin="round" d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15" />
@@ -92,7 +92,7 @@ interface JustifiedRow {
       <!-- JUSTIFIED ASPECT-RATIO ARCHIVAL GALLERY BOARD -->
       <div
         #collageContainer
-        class="bh-canvas-board relative w-full rounded-3xl border border-[#DFD5C8] overflow-visible select-none p-4 sm:p-5"
+        class="bh-canvas-board relative w-full rounded-3xl border border-[#DFC293]/90 overflow-visible select-none p-4 sm:p-5"
         [ngClass]="visibleMemories().length === 0 ? 'min-h-[300px] sm:min-h-[340px]' : ''">
 
         <!-- Subtle Museum Pinboard Dot Texture -->

@@ -32,7 +32,7 @@ import { ReportModalComponent } from '../report-modal/report-modal.component';
           <button 
             type="button"
             (click)="onAddWishClick()"
-            class="bh-btn-lift px-4 py-2 rounded-full bg-[#FAF6F0] hover:bg-[#F0E8DC] border border-[#DFD5C8] text-[#1E1B18] text-xs font-semibold flex items-center gap-1.5 cursor-pointer">
+            class="bh-btn-lift px-4 py-2 rounded-full bg-[#FBF0DA]/90 hover:bg-[#F5E0BA] border border-[#DFC293] text-[#1E1B18] text-xs font-semibold flex items-center gap-1.5 cursor-pointer">
             <svg class="w-3.5 h-3.5 text-[#6D655C]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z" />
             </svg>
@@ -41,7 +41,7 @@ import { ReportModalComponent } from '../report-modal/report-modal.component';
         </div>
 
         <!-- Subtle Tagline -->
-        <span class="text-[11px] text-[#8A8177] tracking-wide select-none">
+        <span class="text-[11px] text-[#7A5E3E] tracking-wide select-none">
           Global warmth pool · Anonymous notes across cities
         </span>
       </div>

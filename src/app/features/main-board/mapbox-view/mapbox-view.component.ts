@@ -89,7 +89,7 @@ const OSM_FALLBACK_STYLE: maplibregl.StyleSpecification = {
       class="w-full bh-surface rounded-3xl overflow-hidden flex flex-col transition-shadow duration-500"
       [ngClass]="isMapHighlighted() ? 'ring-2 ring-[#B84E29]/45 shadow-lg' : ''">
       <!-- Section Header -->
-      <div class="px-4 sm:px-5 py-3.5 bg-[#FAF6F0]/85 border-b border-[#E6DDD2]/80 flex flex-wrap items-center justify-between gap-2">
+      <div class="px-4 sm:px-5 py-3.5 bg-[#FBECCC]/75 border-b border-[#E2C698]/80 flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-2.5">
           <div class="w-8 h-8 rounded-xl bg-[#F5E6DF] text-[#B84E29] flex items-center justify-center shrink-0">
             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.85">
@@ -147,7 +147,7 @@ const OSM_FALLBACK_STYLE: maplibregl.StyleSpecification = {
               class="px-3 py-1.5 rounded-full text-[11px] font-medium transition flex items-center gap-1.5 shadow-sm border backdrop-blur-md cursor-pointer"
               [ngClass]="boardState.selectedLocation()?.id === pin.id
                 ? 'bg-[#B84E29] text-white border-[#B84E29] ring-2 ring-[#B84E29]/25'
-                : 'bg-[#FFFDF9]/95 text-[#1E1B18] border-[#DFD5C8] hover:border-[#B84E29]/60 hover:bg-[#FFFDF9]'"
+                : 'bg-[#FDF0D6]/95 text-[#1E1B18] border-[#DFC293] hover:border-[#B84E29]/60 hover:bg-[#FDF0D6]'"
             >
               <span
                 class="w-1.5 h-1.5 rounded-full shrink-0"
