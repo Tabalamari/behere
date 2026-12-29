@@ -35,15 +35,15 @@ body {
   padding: 0;
 }
 
-/* Retro Art Deco Inline Display — Monoton (with Poiret One Cyrillic fallback) */
+/* Vintage Woodcut Poster Serif — Rye (with Yeseva One Cyrillic fallback) */
 .font-serif-display,
 .font-serif {
-  font-family: 'Monoton', 'Poiret One', Georgia, sans-serif;
+  font-family: 'Rye', 'Yeseva One', Georgia, serif;
   font-weight: 400 !important;
   font-style: normal !important;
   font-synthesis: none;
-  letter-spacing: 0.045em;
-  word-spacing: 0.16em;
+  letter-spacing: 0.02em;
+  word-spacing: 0.04em;
 }
 
 /* Tactile Editorial Card Surface */

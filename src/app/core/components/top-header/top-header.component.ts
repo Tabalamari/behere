@@ -26,7 +26,7 @@ import { AuthModalService } from '../../services/auth-modal.service';
               </svg>
             </div>
             <div class="min-w-0">
-              <h1 class="font-serif-display text-[24px] sm:text-[28px] text-[#1E1B18] leading-none group-hover:text-[#B84E29] transition-colors">
+              <h1 class="font-serif-display text-[22px] sm:text-[26px] text-[#1E1B18] leading-none group-hover:text-[#B84E29] transition-colors">
                 Be HERE
               </h1>
               <p class="text-[11px] sm:text-xs text-[#3D2B1A] mt-1 leading-snug tracking-wide">
