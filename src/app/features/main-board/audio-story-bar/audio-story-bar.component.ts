@@ -28,17 +28,17 @@ import { AuthService } from '../../../core/services/auth.service';
       <!-- Top Row: Editorial Header + Status + Transcript Toggle -->
       <div class="flex flex-wrap items-center justify-between gap-2.5">
         <div class="flex items-center gap-2.5 min-w-0">
-          <div class="w-8 h-8 rounded-xl bg-[#FAE7E2] text-[#C6371F] flex items-center justify-center shrink-0">
+          <div class="w-8 h-8 rounded-xl bg-[#F5E6DF] text-[#B84E29] flex items-center justify-center shrink-0">
             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.85">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z" />
             </svg>
           </div>
           <div class="min-w-0">
             <div class="flex items-center gap-2 flex-wrap">
-              <h3 class="font-serif-display text-[15px] sm:text-base font-semibold tracking-tight text-[#1C2A24] leading-none">
+              <h3 class="font-serif-display text-[15px] sm:text-base font-semibold tracking-tight text-[#1E1B18] leading-none">
                 AI Local Historian
               </h3>
-              <span class="text-xs text-[#55665E] truncate">
+              <span class="text-xs text-[#6D655C] truncate">
                 · {{ boardState.selectedLocation()?.district || 'Global Brighton Archive' }}
               </span>
             </div>
@@ -50,7 +50,7 @@ import { AuthService } from '../../../core/services/auth.service';
           @if (audio.isCacheValid()) {
             <span
               title="Narration matches all visible memories on the Canvas"
-              class="px-2.5 py-1 rounded-full bg-[#E4ECE8] text-[#3D6052] border border-[#3D6052]/15 text-[11px] font-medium flex items-center gap-1.5">
+              class="px-2.5 py-1 rounded-full bg-[#E7F0EE] text-[#23534D] border border-[#23534D]/15 text-[11px] font-medium flex items-center gap-1.5">
               <svg class="w-3 h-3 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
               </svg>
@@ -59,8 +59,8 @@ import { AuthService } from '../../../core/services/auth.service';
           } @else {
             <span
               title="New memories were added to this district. Click Play to synthesize fresh audio narration."
-              class="px-2.5 py-1 rounded-full bg-[#FAE7E2] text-[#A62C17] border border-[#C6371F]/20 text-[11px] font-medium flex items-center gap-1.5">
-              <span class="w-1.5 h-1.5 rounded-full bg-[#C6371F]"></span>
+              class="px-2.5 py-1 rounded-full bg-[#F5E6DF] text-[#9E3F1E] border border-[#B84E29]/20 text-[11px] font-medium flex items-center gap-1.5">
+              <span class="w-1.5 h-1.5 rounded-full bg-[#B84E29]"></span>
               <span>New Memories Added</span>
             </span>
           }
@@ -69,7 +69,7 @@ import { AuthService } from '../../../core/services/auth.service';
           <button
             type="button"
             (click)="isTranscriptOpen.set(!isTranscriptOpen())"
-            class="px-2.5 py-1 rounded-full text-[11px] font-medium text-[#55665E] hover:text-[#1C2A24] hover:bg-[#E2E7DF] border border-transparent hover:border-[#CDD6CC] transition inline-flex items-center gap-1 cursor-pointer">
+            class="px-2.5 py-1 rounded-full text-[11px] font-medium text-[#6D655C] hover:text-[#1E1B18] hover:bg-[#F3ECE2] border border-transparent hover:border-[#E6DDD2] transition inline-flex items-center gap-1 cursor-pointer">
             <span>{{ isTranscriptOpen() ? 'Hide Script' : 'Read Script' }}</span>
             <svg
               class="w-3 h-3 transition-transform duration-200"
@@ -82,7 +82,7 @@ import { AuthService } from '../../../core/services/auth.service';
       </div>
 
       <!-- Main Controls Bar: Play/Pause/Stop + Waveform + Progress -->
-      <div class="flex items-center gap-3 sm:gap-4 bg-[#F3F5EF]/90 p-3 sm:p-3.5 rounded-2xl border border-[#CDD6CC]/90">
+      <div class="flex items-center gap-3 sm:gap-4 bg-[#FAF6F0]/90 p-3 sm:p-3.5 rounded-2xl border border-[#E6DDD2]/90">
         <!-- CONTROLS GROUP: PLAY/PAUSE + STOP -->
         <div class="flex items-center gap-2 shrink-0">
           @if (audio.isGenerating()) {
@@ -91,7 +91,7 @@ import { AuthService } from '../../../core/services/auth.service';
               type="button"
               disabled
               title="Generating spoken narration..."
-              class="w-11 h-11 rounded-2xl bg-[#C6371F] text-white flex items-center justify-center shadow-sm shrink-0 opacity-85 cursor-wait">
+              class="w-11 h-11 rounded-2xl bg-[#B84E29] text-white flex items-center justify-center shadow-sm shrink-0 opacity-85 cursor-wait">
               <svg class="w-5 h-5 animate-spin" fill="none" viewBox="0 0 24 24">
                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2.5"></circle>
                 <path class="opacity-90" fill="currentColor" d="M4 12a8 8 0 018-8v3a5 5 0 00-5 5H4z"></path>
@@ -104,7 +104,7 @@ import { AuthService } from '../../../core/services/auth.service';
               (click)="onPauseClick()"
               title="Pause spoken narration"
               aria-label="Pause spoken narration"
-              class="w-11 h-11 rounded-2xl bg-[#1C2A24] hover:bg-[#2A3E35] text-[#FAFAF6] flex items-center justify-center shadow-sm shrink-0 transition active:scale-95 cursor-pointer">
+              class="w-11 h-11 rounded-2xl bg-[#1E1B18] hover:bg-[#332E29] text-[#FFFDF9] flex items-center justify-center shadow-sm shrink-0 transition active:scale-95 cursor-pointer">
               <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
                 <path d="M6 4h4v16H6V4zm8 0h4v16h-4V4z"/>
               </svg>
@@ -116,7 +116,7 @@ import { AuthService } from '../../../core/services/auth.service';
               (click)="onPlayClick()"
               [title]="audio.currentTime() > 0 ? 'Resume spoken narration' : 'Play spoken narration'"
               [attr.aria-label]="audio.currentTime() > 0 ? 'Resume spoken narration' : 'Play spoken narration'"
-              class="w-11 h-11 rounded-2xl bg-[#C6371F] hover:bg-[#A62C17] text-white flex items-center justify-center shadow-sm shrink-0 transition active:scale-95 cursor-pointer">
+              class="w-11 h-11 rounded-2xl bg-[#B84E29] hover:bg-[#9E3F1E] text-white flex items-center justify-center shadow-sm shrink-0 transition active:scale-95 cursor-pointer">
               <svg class="w-4 h-4 ml-0.5" fill="currentColor" viewBox="0 0 24 24">
                 <path d="M8 5v14l11-7z"/>
               </svg>
@@ -130,7 +130,7 @@ import { AuthService } from '../../../core/services/auth.service';
               (click)="onStopClick()"
               title="Stop playback and rewind to beginning"
               aria-label="Stop playback"
-              class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-[#FAFAF6] hover:bg-[#E2E7DF] text-[#55665E] hover:text-[#1C2A24] border border-[#BFCAC0] flex items-center justify-center shrink-0 transition active:scale-95 cursor-pointer">
+              class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-[#FFFDF9] hover:bg-[#F3ECE2] text-[#6D655C] hover:text-[#1E1B18] border border-[#DFD5C8] flex items-center justify-center shrink-0 transition active:scale-95 cursor-pointer">
               <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24">
                 <path d="M6 6h12v12H6z"/>
               </svg>
@@ -140,31 +140,31 @@ import { AuthService } from '../../../core/services/auth.service';
 
         <!-- Progress & Text Section -->
         <div class="flex-1 min-w-0 flex flex-col justify-center gap-1.5">
-          <div class="flex items-center justify-between gap-2 text-[11px] text-[#55665E]">
+          <div class="flex items-center justify-between gap-2 text-[11px] text-[#6D655C]">
             @if (audio.isGenerating()) {
-              <span class="font-medium text-[#C6371F] animate-pulse truncate">
+              <span class="font-medium text-[#B84E29] animate-pulse truncate">
                 Researching local archival history...
               </span>
             } @else if (audio.isPlaying()) {
-              <span class="truncate font-semibold text-[#C6371F] flex items-center gap-2">
-                <span class="inline-block w-2 h-2 rounded-full bg-[#3D6052] animate-pulse shrink-0"></span>
+              <span class="truncate font-semibold text-[#B84E29] flex items-center gap-2">
+                <span class="inline-block w-2 h-2 rounded-full bg-[#23534D] animate-pulse shrink-0"></span>
                 <span class="truncate">Now Playing · {{ audio.currentStory()?.audio_url ? 'Archival Spoken Narration' : 'Local Historian Narration' }}</span>
               </span>
             } @else if (audio.currentTime() > 0) {
-              <span class="truncate font-medium text-[#8E2412] flex items-center gap-1.5">
-                <span class="inline-block w-2 h-2 rounded-full bg-[#C6371F]/70 shrink-0"></span>
+              <span class="truncate font-medium text-[#8F3A1C] flex items-center gap-1.5">
+                <span class="inline-block w-2 h-2 rounded-full bg-[#B84E29]/70 shrink-0"></span>
                 Paused · Click play to resume
               </span>
             } @else if (!audio.isCacheValid() && !auth.isAuthenticated()) {
-              <span class="text-[#8E2412] font-medium truncate">
+              <span class="text-[#8F3A1C] font-medium truncate">
                 New memories added · Sign in to refresh narration
               </span>
             } @else if (!audio.isCacheValid()) {
-              <span class="text-[#8E2412] font-medium truncate">
+              <span class="text-[#8F3A1C] font-medium truncate">
                 New memories added · Click Play to refresh narration
               </span>
             } @else {
-              <span class="truncate font-medium text-[#1C2A24]">
+              <span class="truncate font-medium text-[#1E1B18]">
                 {{ audio.currentStory()?.audio_url ? 'Archival Spoken Narration' : 'Local Historian Narration' }}
               </span>
             }
@@ -174,27 +174,27 @@ import { AuthService } from '../../../core/services/auth.service';
               <div class="hidden sm:flex items-end gap-[2.5px] h-3.5" aria-hidden="true">
                 <span
                   class="w-[2.5px] rounded-full transition-colors"
-                  [ngClass]="audio.isPlaying() ? 'bg-[#C6371F] h-full bh-wave-bar' : 'bg-[#BFCAC0] h-1.5'"
+                  [ngClass]="audio.isPlaying() ? 'bg-[#B84E29] h-full bh-wave-bar' : 'bg-[#D7CBBF] h-1.5'"
                   style="animation-delay: 0ms"></span>
                 <span
                   class="w-[2.5px] rounded-full transition-colors"
-                  [ngClass]="audio.isPlaying() ? 'bg-[#C6371F] h-full bh-wave-bar' : 'bg-[#BFCAC0] h-2.5'"
+                  [ngClass]="audio.isPlaying() ? 'bg-[#B84E29] h-full bh-wave-bar' : 'bg-[#D7CBBF] h-2.5'"
                   style="animation-delay: 180ms"></span>
                 <span
                   class="w-[2.5px] rounded-full transition-colors"
-                  [ngClass]="audio.isPlaying() ? 'bg-[#C6371F] h-full bh-wave-bar' : 'bg-[#BFCAC0] h-3'"
+                  [ngClass]="audio.isPlaying() ? 'bg-[#B84E29] h-full bh-wave-bar' : 'bg-[#D7CBBF] h-3'"
                   style="animation-delay: 340ms"></span>
                 <span
                   class="w-[2.5px] rounded-full transition-colors"
-                  [ngClass]="audio.isPlaying() ? 'bg-[#C6371F] h-full bh-wave-bar' : 'bg-[#BFCAC0] h-2'"
+                  [ngClass]="audio.isPlaying() ? 'bg-[#B84E29] h-full bh-wave-bar' : 'bg-[#D7CBBF] h-2'"
                   style="animation-delay: 120ms"></span>
                 <span
                   class="w-[2.5px] rounded-full transition-colors"
-                  [ngClass]="audio.isPlaying() ? 'bg-[#C6371F] h-full bh-wave-bar' : 'bg-[#BFCAC0] h-1.5'"
+                  [ngClass]="audio.isPlaying() ? 'bg-[#B84E29] h-full bh-wave-bar' : 'bg-[#D7CBBF] h-1.5'"
                   style="animation-delay: 260ms"></span>
               </div>
 
-              <span class="font-mono text-[10px] tabular-nums text-[#55665E]">
+              <span class="font-mono text-[10px] tabular-nums text-[#6D655C]">
                 {{ formattedCurrentTime() }} / {{ formattedDuration() }}
               </span>
             </div>
@@ -203,9 +203,9 @@ import { AuthService } from '../../../core/services/auth.service';
           <!-- Clickable Progress Bar -->
           <div
             (click)="onScrubProgress($event)"
-            class="relative w-full h-2 bg-[#CDD6CC] rounded-full overflow-hidden cursor-pointer group">
+            class="relative w-full h-2 bg-[#E6DDD2] rounded-full overflow-hidden cursor-pointer group">
             <div
-              class="h-full bg-[#C6371F] rounded-full transition-all duration-100"
+              class="h-full bg-[#B84E29] rounded-full transition-all duration-100"
               [style.width.%]="progressPercentage()"></div>
           </div>
         </div>
@@ -213,12 +213,12 @@ import { AuthService } from '../../../core/services/auth.service';
 
       <!-- EXPANDABLE TRANSCRIPT DRAWER -->
       @if (isTranscriptOpen()) {
-        <div class="p-4 sm:p-5 rounded-2xl bg-[#F7F6F0] border border-[#CDD6CC] animate-fadeIn relative">
-          <div class="flex items-center justify-between text-[10px] uppercase tracking-[0.14em] font-semibold text-[#76877F] mb-2">
+        <div class="p-4 sm:p-5 rounded-2xl bg-[#FCF9F2] border border-[#E6DDD2] animate-fadeIn relative">
+          <div class="flex items-center justify-between text-[10px] uppercase tracking-[0.14em] font-semibold text-[#8A8177] mb-2">
             <span>Archival Spoken Script</span>
             <span>Local History</span>
           </div>
-          <p class="font-serif-display text-[13.5px] sm:text-sm leading-relaxed text-[#1C2A24] italic">
+          <p class="font-serif-display text-[13.5px] sm:text-sm leading-relaxed text-[#2C2723] italic">
             “{{ audio.currentStory()?.transcript }}”
           </p>
         </div>

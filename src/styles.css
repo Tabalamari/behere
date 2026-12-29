@@ -3,20 +3,18 @@
 @tailwind utilities;
 
 :root {
-  --bg-paper: #EAECE6;
-  --bg-card: #FAFAF6;
-  --ink: #1C2A24;
-  --muted: #55665E;
-  --accent: #C6371F;
-  --accent-hover: #A62C17;
-  --accent-soft: #FAE7E2;
-  --teal: #3D6052;
-  --cognac: #6E3B23;
-  --caramel: #C87A42;
-  --border: #CDD6CC;
-  --shadow-editorial: 0 1px 2px rgba(28, 42, 36, 0.05), 0 12px 32px -16px rgba(28, 42, 36, 0.14);
-  --shadow-polaroid: 0 2px 6px rgba(28, 42, 36, 0.09), 0 10px 24px -12px rgba(28, 42, 36, 0.2);
-  --shadow-polaroid-hover: 0 14px 36px -8px rgba(28, 42, 36, 0.28), 0 4px 12px rgba(28, 42, 36, 0.14);
+  --bg-paper: #F7F3EC;
+  --bg-card: #FFFDF9;
+  --ink: #1E1B18;
+  --muted: #6D655C;
+  --accent: #B84E29;
+  --accent-hover: #9E3F1E;
+  --accent-soft: #F5E6DF;
+  --teal: #23534D;
+  --border: #E6DDD2;
+  --shadow-editorial: 0 1px 2px rgba(30, 27, 24, 0.04), 0 12px 32px -16px rgba(30, 27, 24, 0.12);
+  --shadow-polaroid: 0 2px 6px rgba(30, 27, 24, 0.08), 0 10px 24px -12px rgba(30, 27, 24, 0.18);
+  --shadow-polaroid-hover: 0 14px 36px -8px rgba(30, 27, 24, 0.28), 0 4px 12px rgba(30, 27, 24, 0.12);
 }
 
 html {
@@ -29,9 +27,8 @@ body {
   font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
   background-color: var(--bg-paper);
   background-image:
-    radial-gradient(ellipse 80% 50% at 15% 0%, rgba(61, 96, 82, 0.085), transparent 58%),
-    radial-gradient(ellipse 70% 45% at 88% 12%, rgba(200, 122, 66, 0.065), transparent 58%),
-    radial-gradient(ellipse 60% 40% at 50% 100%, rgba(198, 55, 31, 0.045), transparent 55%);
+    radial-gradient(ellipse 80% 50% at 15% 0%, rgba(184, 78, 41, 0.045), transparent 60%),
+    radial-gradient(ellipse 70% 45% at 88% 12%, rgba(35, 83, 77, 0.04), transparent 55%);
   background-attachment: fixed;
   color: var(--ink);
   margin: 0;
@@ -48,21 +45,20 @@ body {
 /* Tactile Editorial Card Surface */
 .bh-surface {
   background-color: var(--bg-card);
-  border: 1px solid rgba(28, 42, 36, 0.1);
+  border: 1px solid rgba(30, 27, 24, 0.08);
   box-shadow: var(--shadow-editorial);
 }
 
 /* Gallery Canvas Archival Backdrop */
 .bh-canvas-board {
   background:
-    radial-gradient(circle at 20% 22%, rgba(198, 55, 31, 0.065), transparent 46%),
-    radial-gradient(circle at 82% 24%, rgba(61, 96, 82, 0.11), transparent 50%),
-    radial-gradient(circle at 70% 85%, rgba(200, 122, 66, 0.08), transparent 48%),
-    linear-gradient(180deg, #DCE3DB 0%, #CFD9CE 100%);
+    radial-gradient(circle at 18% 22%, rgba(184, 78, 41, 0.065), transparent 48%),
+    radial-gradient(circle at 84% 78%, rgba(35, 83, 77, 0.06), transparent 50%),
+    linear-gradient(180deg, #F3EDE3 0%, #EDE5D8 100%);
   box-shadow:
-    inset 0 2px 12px rgba(28, 42, 36, 0.065),
-    0 1px 2px rgba(28, 42, 36, 0.04),
-    0 18px 40px -24px rgba(28, 42, 36, 0.2);
+    inset 0 2px 12px rgba(30, 27, 24, 0.05),
+    0 1px 2px rgba(30, 27, 24, 0.04),
+    0 18px 40px -24px rgba(30, 27, 24, 0.18);
 }
 
 /* Tactile Polaroid / Archival Card Physics */
