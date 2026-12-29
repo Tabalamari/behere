@@ -52,7 +52,7 @@ export function passwordMatchValidator(passwordKey: string, confirmPasswordKey: 
         (click)="onBackdropClick($event)"
       >
         <div 
-          class="relative w-full max-w-md bg-white rounded-2xl shadow-2xl border border-border-custom p-6 sm:p-8 animate-scaleUp max-h-[92vh] overflow-y-auto"
+          class="relative w-full max-w-md bg-[#FFFDF4] rounded-2xl shadow-2xl border border-border-custom p-6 sm:p-8 animate-scaleUp max-h-[92vh] overflow-y-auto"
           (click)="$event.stopPropagation()"
         >
           <!-- Close button -->
@@ -117,7 +117,7 @@ export function passwordMatchValidator(passwordKey: string, confirmPasswordKey: 
                 <button
                   type="button"
                   (click)="closeModal()"
-                  class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-accent hover:bg-[#b04d29] text-xs font-semibold text-white transition shadow cursor-pointer"
+                  class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-accent hover:bg-[#B82B1B] text-xs font-semibold text-white transition shadow cursor-pointer"
                 >
                   Got it
                 </button>
@@ -201,7 +201,7 @@ export function passwordMatchValidator(passwordKey: string, confirmPasswordKey: 
                   <button 
                     type="submit"
                     [disabled]="isSubmitting() || forgotPasswordForm.invalid || cooldownSeconds() > 0"
-                    class="w-full py-3 px-4 bg-accent hover:bg-[#b04d29] disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold text-sm rounded-lg shadow transition flex items-center justify-center gap-2 cursor-pointer"
+                    class="w-full py-3 px-4 bg-accent hover:bg-[#B82B1B] disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold text-sm rounded-lg shadow transition flex items-center justify-center gap-2 cursor-pointer"
                   >
                     @if (isSubmitting()) {
                       <span class="animate-spin inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full"></span>
@@ -336,7 +336,7 @@ export function passwordMatchValidator(passwordKey: string, confirmPasswordKey: 
                   <button 
                     type="submit"
                     [disabled]="isSubmitting() || updatePasswordForm.invalid"
-                    class="w-full py-3 px-4 bg-accent hover:bg-[#b04d29] disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold text-sm rounded-lg shadow transition flex items-center justify-center gap-2 cursor-pointer"
+                    class="w-full py-3 px-4 bg-accent hover:bg-[#B82B1B] disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold text-sm rounded-lg shadow transition flex items-center justify-center gap-2 cursor-pointer"
                   >
                     @if (isSubmitting()) {
                       <span class="animate-spin inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full"></span>
@@ -569,7 +569,7 @@ export function passwordMatchValidator(passwordKey: string, confirmPasswordKey: 
               <button 
                 type="submit"
                 [disabled]="isSubmitting() || authForm.invalid"
-                class="w-full mt-2 py-3 px-4 bg-accent hover:bg-[#b04d29] disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold text-sm rounded-lg shadow transition flex items-center justify-center gap-2 cursor-pointer"
+                class="w-full mt-2 py-3 px-4 bg-accent hover:bg-[#B82B1B] disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold text-sm rounded-lg shadow transition flex items-center justify-center gap-2 cursor-pointer"
               >
                 @if (isSubmitting()) {
                   <span class="animate-spin inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full"></span>

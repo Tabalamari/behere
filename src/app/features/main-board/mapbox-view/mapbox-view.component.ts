@@ -87,24 +87,24 @@ const OSM_FALLBACK_STYLE: maplibregl.StyleSpecification = {
       #mapSection
       id="neighbourhood-map"
       class="w-full bh-surface rounded-3xl overflow-hidden flex flex-col transition-shadow duration-500"
-      [ngClass]="isMapHighlighted() ? 'ring-2 ring-[#B84E29]/45 shadow-lg' : ''">
+      [ngClass]="isMapHighlighted() ? 'ring-2 ring-[#D63826]/45 shadow-lg' : ''">
       <!-- Section Header -->
-      <div class="px-4 sm:px-5 py-3.5 bg-[#FAF6F0]/85 border-b border-[#E6DDD2]/80 flex flex-wrap items-center justify-between gap-2">
+      <div class="px-4 sm:px-5 py-3.5 bg-[#FBF8E4]/85 border-b border-[#E1D8AD]/80 flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-2.5">
-          <div class="w-8 h-8 rounded-xl bg-[#F5E6DF] text-[#B84E29] flex items-center justify-center shrink-0">
+          <div class="w-8 h-8 rounded-xl bg-[#FCE9E4] text-[#D63826] flex items-center justify-center shrink-0">
             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.85">
               <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" />
               <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" />
             </svg>
           </div>
-          <h3 class="font-serif-display font-semibold text-[15px] sm:text-base tracking-tight text-[#1E1B18]">
+          <h3 class="font-serif-display font-semibold text-[15px] sm:text-base tracking-tight text-[#432619]">
             Neighbourhood Map
           </h3>
         </div>
-        <div class="flex items-center gap-2.5 text-xs text-[#6D655C] flex-wrap">
+        <div class="flex items-center gap-2.5 text-xs text-[#6E6962] flex-wrap">
           @if (boardState.selectedLocation(); as loc) {
-            <span class="bg-[#F5E6DF] text-[#9E3F1E] border border-[#B84E29]/20 px-3 py-1 rounded-full font-medium flex items-center gap-1.5">
-              <span class="w-1.5 h-1.5 rounded-full bg-[#B84E29]"></span>
+            <span class="bg-[#FCE9E4] text-[#B82B1B] border border-[#D63826]/20 px-3 py-1 rounded-full font-medium flex items-center gap-1.5">
+              <span class="w-1.5 h-1.5 rounded-full bg-[#D63826]"></span>
               {{ formatLocLabel(loc) }}
             </span>
             @if (getMapsUrl(loc); as mapsUrl) {
@@ -113,7 +113,7 @@ const OSM_FALLBACK_STYLE: maplibregl.StyleSpecification = {
                 target="_blank"
                 rel="noopener noreferrer"
                 title="Open in Google Maps"
-                class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#FFFDF9] border border-[#DFD5C8] hover:border-[#B84E29]/50 text-[#1E1B18] hover:text-[#B84E29] text-[11px] font-medium transition">
+                class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#FFFDF4] border border-[#D6CC9E] hover:border-[#D63826]/50 text-[#432619] hover:text-[#D63826] text-[11px] font-medium transition">
                 <span>Google Maps</span>
                 <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6M15 3h6v6M10 14L21 3" />
@@ -123,18 +123,18 @@ const OSM_FALLBACK_STYLE: maplibregl.StyleSpecification = {
             <button
               type="button"
               (click)="resetSelection()"
-              class="text-[#6D655C] hover:text-[#B84E29] underline underline-offset-2 text-[11px] font-medium transition cursor-pointer"
+              class="text-[#6E6962] hover:text-[#D63826] underline underline-offset-2 text-[11px] font-medium transition cursor-pointer"
             >
               Reset view
             </button>
           } @else {
-            <span class="text-[#6D655C] text-xs">Select a neighbourhood pin to filter the archive</span>
+            <span class="text-[#6E6962] text-xs">Select a neighbourhood pin to filter the archive</span>
           }
         </div>
       </div>
 
       <!-- Map Container -->
-      <div class="relative w-full h-[360px] sm:h-[420px] bg-[#F3EDE3]">
+      <div class="relative w-full h-[360px] sm:h-[420px] bg-[#F0E9C5]">
         <!-- WebGL Map container -->
         <div #mapContainer class="w-full h-full min-h-[360px]"></div>
 
@@ -146,12 +146,12 @@ const OSM_FALLBACK_STYLE: maplibregl.StyleSpecification = {
               (click)="onPinClick(pin)"
               class="px-3 py-1.5 rounded-full text-[11px] font-medium transition flex items-center gap-1.5 shadow-sm border backdrop-blur-md cursor-pointer"
               [ngClass]="boardState.selectedLocation()?.id === pin.id
-                ? 'bg-[#B84E29] text-white border-[#B84E29] ring-2 ring-[#B84E29]/25'
-                : 'bg-[#FFFDF9]/95 text-[#1E1B18] border-[#DFD5C8] hover:border-[#B84E29]/60 hover:bg-[#FFFDF9]'"
+                ? 'bg-[#D63826] text-white border-[#D63826] ring-2 ring-[#D63826]/25'
+                : 'bg-[#FFFDF4]/95 text-[#432619] border-[#D6CC9E] hover:border-[#D63826]/60 hover:bg-[#FFFDF4]'"
             >
               <span
                 class="w-1.5 h-1.5 rounded-full shrink-0"
-                [ngClass]="boardState.selectedLocation()?.id === pin.id ? 'bg-white' : 'bg-[#B84E29]'"></span>
+                [ngClass]="boardState.selectedLocation()?.id === pin.id ? 'bg-white' : 'bg-[#D63826]'"></span>
               <span>{{ pin.district }}</span>
             </button>
           }
@@ -391,14 +391,14 @@ export class MapboxViewComponent implements OnInit, AfterViewInit, OnDestroy {
         el.style.width = '34px';
         el.style.height = '34px';
         el.style.borderRadius = '50%';
-        el.style.backgroundColor = '#B84E29';
-        el.style.border = '2.5px solid #FFFDF9';
-        el.style.boxShadow = '0 6px 16px rgba(184, 78, 41, 0.36), 0 0 0 4px rgba(184, 78, 41, 0.14)';
+        el.style.backgroundColor = '#D63826';
+        el.style.border = '2.5px solid #FFFDF4';
+        el.style.boxShadow = '0 6px 16px rgba(214, 56, 38, 0.36), 0 0 0 4px rgba(214, 56, 38, 0.14)';
         el.style.cursor = 'pointer';
         el.style.display = 'flex';
         el.style.alignItems = 'center';
         el.style.justifyContent = 'center';
-        el.style.color = '#FFFDF9';
+        el.style.color = '#FFFDF4';
         el.style.zIndex = '15';
         el.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>`;
 
@@ -413,13 +413,13 @@ export class MapboxViewComponent implements OnInit, AfterViewInit, OnDestroy {
         const safeSub = escapeHtml(formatLocationSubtitle(pin));
         const mapsUrl = buildExternalMapsUrl(pin);
         const mapsLinkHtml = mapsUrl
-          ? `<a href="${escapeHtml(mapsUrl)}" target="_blank" rel="noopener noreferrer" style="display: inline-flex; align-items: center; gap: 4px; margin-top: 7px; font-size: 11px; font-weight: 600; color: #B84E29; text-decoration: none;">Open in Google Maps ↗</a>`
+          ? `<a href="${escapeHtml(mapsUrl)}" target="_blank" rel="noopener noreferrer" style="display: inline-flex; align-items: center; gap: 4px; margin-top: 7px; font-size: 11px; font-weight: 600; color: #D63826; text-decoration: none;">Open in Google Maps ↗</a>`
           : '';
 
         const popup = new maplibregl.Popup({ offset: 22 }).setHTML(`
           <div style="font-family: 'Plus Jakarta Sans', sans-serif; padding: 6px 8px;">
-            <strong style="font-family: 'Fraunces', Georgia, serif; font-size: 14px; font-weight: 600; color: #1E1B18; display: block; margin-bottom: 2px;">${safeTitle}</strong>
-            ${safeSub ? `<div style="font-size: 11px; color: #6D655C;">${safeSub}</div>` : ''}
+            <strong style="font-family: 'Fraunces', Georgia, serif; font-size: 14px; font-weight: 600; color: #432619; display: block; margin-bottom: 2px;">${safeTitle}</strong>
+            ${safeSub ? `<div style="font-size: 11px; color: #6E6962;">${safeSub}</div>` : ''}
             ${mapsLinkHtml}
           </div>
         `);
