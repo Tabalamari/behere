@@ -19,8 +19,8 @@ module.exports = {
         'border-custom': '#E6DDD2',
       },
       fontFamily: {
-        serif: ['"Cookie"', '"Marck Script"', 'Georgia', 'cursive'],
-        'serif-display': ['"Cookie"', '"Marck Script"', 'Georgia', 'cursive'],
+        serif: ['"Limelight"', '"Poiret One"', 'Georgia', 'serif'],
+        'serif-display': ['"Limelight"', '"Poiret One"', 'Georgia', 'serif'],
         sans: ['"Plus Jakarta Sans"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
       },
     },

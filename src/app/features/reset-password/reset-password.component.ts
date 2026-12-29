@@ -21,7 +21,7 @@ function passwordMatchValidator(control: AbstractControl): ValidationErrors | nu
       <!-- Brand Top Header -->
       <header class="max-w-md w-full mx-auto flex items-center justify-between py-4">
         <a routerLink="/" class="flex items-center gap-2 group">
-          <span class="text-3xl sm:text-4xl font-serif-display leading-none text-[#231F20] group-hover:text-[#C85A32] transition">
+          <span class="text-2xl sm:text-3xl font-serif-display leading-none text-[#231F20] group-hover:text-[#C85A32] transition">
             Be HERE
           </span>
           <span class="text-[10px] font-mono tracking-widest uppercase px-2 py-0.5 rounded-full bg-stone-200/70 text-[#6E665F]">
@@ -47,7 +47,7 @@ function passwordMatchValidator(control: AbstractControl): ValidationErrors | nu
             <div class="w-14 h-14 mx-auto rounded-2xl bg-amber-100 text-amber-800 flex items-center justify-center text-2xl shadow-xs">
               ⚠️
             </div>
-            <h1 class="font-serif-display text-3xl sm:text-[34px] leading-tight text-[#231F20]">
+            <h1 class="font-serif-display text-xl sm:text-2xl leading-tight text-[#231F20]">
               Reset Link Expired or Invalid
             </h1>
             <p class="text-xs text-[#6E665F] leading-relaxed">
@@ -72,7 +72,7 @@ function passwordMatchValidator(control: AbstractControl): ValidationErrors | nu
             <div class="w-14 h-14 mx-auto rounded-2xl bg-emerald-100 text-emerald-800 flex items-center justify-center text-3xl shadow-xs">
               🎉
             </div>
-            <h1 class="font-serif-display text-3xl sm:text-[34px] leading-tight text-[#231F20]">
+            <h1 class="font-serif-display text-xl sm:text-2xl leading-tight text-[#231F20]">
               Password Updated Successfully
             </h1>
             <p class="text-xs text-[#6E665F] leading-relaxed">
@@ -94,7 +94,7 @@ function passwordMatchValidator(control: AbstractControl): ValidationErrors | nu
               <div class="w-12 h-12 mx-auto rounded-2xl bg-emerald-50 text-emerald-700 flex items-center justify-center text-2xl shadow-2xs mb-2">
                 🛡️
               </div>
-              <h1 class="font-serif-display text-3xl sm:text-[34px] leading-tight text-[#231F20]">
+              <h1 class="font-serif-display text-xl sm:text-2xl leading-tight text-[#231F20]">
                 Set New Password
               </h1>
               <p class="text-xs text-[#6E665F] leading-relaxed">

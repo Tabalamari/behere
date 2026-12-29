@@ -35,14 +35,14 @@ body {
   padding: 0;
 }
 
-/* Display Brush Script — Cookie (with Marck Script Cyrillic fallback) */
+/* Art Deco Display — Limelight (with Poiret One Cyrillic fallback) */
 .font-serif-display,
 .font-serif {
-  font-family: 'Cookie', 'Marck Script', Georgia, cursive;
+  font-family: 'Limelight', 'Poiret One', Georgia, serif;
   font-weight: 400 !important;
   font-style: normal !important;
   font-synthesis: none;
-  letter-spacing: 0.015em;
+  letter-spacing: 0.025em;
 }
 
 /* Tactile Editorial Card Surface */
