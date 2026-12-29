@@ -51,8 +51,16 @@ export class BoardStateService {
   // Trigger to reload map pins whenever a new memory/location is created
   readonly districtPinsRefreshTrigger = signal<number>(0);
 
+  // Trigger to scroll to Neighbourhood Map, fly to a location pin, and open its popup
+  readonly mapFocusRequest = signal<{ location: LocationPin; nonce: number } | null>(null);
+
   triggerPinsRefresh(): void {
     this.districtPinsRefreshTrigger.update((n) => n + 1);
+  }
+
+  focusLocationOnMap(pin: LocationPin): void {
+    this.setSelectedLocation(pin);
+    this.mapFocusRequest.set({ location: pin, nonce: Date.now() });
   }
 
   // Computed helper
@@ -74,6 +82,7 @@ export class BoardStateService {
 
   clearLocation(): void {
     this.selectedLocation.set(null);
+    this.mapFocusRequest.set(null);
     this.filterCountry.set('');
     this.filterCity.set('');
     this.filterDistrict.set('');
