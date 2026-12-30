@@ -1414,6 +1414,67 @@ export class MemoryService {
   }
 
   /**
+   * Re-runs server-side AI safety verification for a user's pending memory.
+   */
+  async retryPendingModeration(
+    memoryId: string
+  ): Promise<{
+    success: boolean;
+    status: ModerationStatus;
+    reason?: string | null;
+    r2Purged?: boolean;
+    error?: string | null;
+  }> {
+    const user = this.auth.currentUser();
+    if (!user) {
+      return { success: false, status: 'pending', error: 'User is not authenticated.' };
+    }
+    if (!isValidUUID(memoryId)) {
+      return { success: false, status: 'pending', error: 'Invalid memory ID.' };
+    }
+
+    const modResult = await this.moderation.moderateItem('memory', memoryId, 1);
+
+    if (modResult.approved) {
+      this.userLocalMemories = this.userLocalMemories.map((m) =>
+        m.id === memoryId ? { ...m, moderation_status: 'approved', moderation_reason: null } : m
+      );
+      await this.loadCanvasMemories();
+      await this.boardState.refreshPlatformCounters();
+      await this.boardState.refreshLockedLettersCount();
+      this.boardState.triggerPinsRefresh();
+      return { success: true, status: 'approved', reason: null, error: null };
+    }
+
+    if (modResult.status === 'rejected') {
+      this.userLocalMemories = this.userLocalMemories.map((m) =>
+        m.id === memoryId
+          ? {
+              ...m,
+              moderation_status: 'rejected',
+              moderation_reason: modResult.reason ?? null,
+              media_url: modResult.r2Purged ? null : m.media_url
+            }
+          : m
+      );
+      return {
+        success: false,
+        status: 'rejected',
+        reason: modResult.reason ?? null,
+        r2Purged: Boolean(modResult.r2Purged),
+        error: modResult.reason || this.moderation.formatFriendlyReason('policy_violation')
+      };
+    }
+
+    return {
+      success: false,
+      status: modResult.status,
+      reason: modResult.reason ?? null,
+      error: modResult.error || 'Safety check could not be completed right now.'
+    };
+  }
+
+  /**
    * Updates the caption (title) of a user's photo or video memory after server-side text safety check.
    */
   async updateUserMemoryTitle(

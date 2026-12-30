@@ -318,39 +318,79 @@ ${params.textContent || "(no text content)"}`;
   }
 
   try {
-    const geminiModel = Deno.env.get("GEMINI_MODEL") || "gemini-3.5-flash-lite";
-    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${geminiModel}:generateContent?key=${geminiApiKey}`;
-    const geminiRes = await fetch(endpoint, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        contents: [{ parts }],
-        generationConfig: {
-          temperature: 0.1,
-          maxOutputTokens: 256,
-          responseMimeType: "application/json",
-          responseSchema: {
-            type: "OBJECT",
-            properties: {
-              approved: { type: "BOOLEAN" },
-              category: {
-                type: "STRING",
-                enum: ["safe", "illegal", "nsfw_gore", "hate_harassment", "spam", "self_harm", "policy_violation"],
-              },
-              reason: { type: "STRING" },
+    const primaryModel = (Deno.env.get("GEMINI_MODEL") || "gemini-3.5-flash-lite").trim();
+    const candidateModels = Array.from(
+      new Set([
+        primaryModel,
+        "gemini-3.5-flash",
+        "gemini-2.5-flash-lite",
+        "gemini-2.5-flash",
+      ])
+    );
+
+    const requestBody = JSON.stringify({
+      contents: [{ parts }],
+      generationConfig: {
+        temperature: 0.1,
+        maxOutputTokens: 256,
+        responseMimeType: "application/json",
+        responseSchema: {
+          type: "OBJECT",
+          properties: {
+            approved: { type: "BOOLEAN" },
+            category: {
+              type: "STRING",
+              enum: ["safe", "illegal", "nsfw_gore", "hate_harassment", "spam", "self_harm", "policy_violation"],
             },
-            required: ["approved", "category", "reason"],
+            reason: { type: "STRING" },
           },
+          required: ["approved", "category", "reason"],
         },
-      }),
+      },
     });
 
-    if (!geminiRes.ok) {
-      const errBody = await geminiRes.text();
-      throw new Error(`Gemini moderation API failed (${geminiRes.status}): ${errBody}`);
+    let geminiData: any = null;
+    let lastErrorText = "Gemini moderation API unavailable";
+
+    // Try each model in the fallback chain; retry once on transient 503/429/5xx spikes
+    for (let pass = 0; pass < 2 && !geminiData; pass++) {
+      for (const modelName of candidateModels) {
+        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${geminiApiKey}`;
+        const geminiRes = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: requestBody,
+        });
+
+        if (geminiRes.ok) {
+          geminiData = await geminiRes.json();
+          break;
+        }
+
+        const errBody = await geminiRes.text();
+        lastErrorText = `Gemini moderation API failed (${geminiRes.status}) on ${modelName}: ${errBody}`;
+        console.warn(lastErrorText);
+
+        // Fail fast only on invalid key / bad request (400/401/403); fall back on 404/429/5xx
+        const retryable =
+          geminiRes.status === 404 ||
+          geminiRes.status === 429 ||
+          geminiRes.status >= 500;
+        if (!retryable) {
+          throw new Error(lastErrorText);
+        }
+
+        await new Promise((resolve) => setTimeout(resolve, 450));
+      }
+
+      if (!geminiData && pass === 0) {
+        await new Promise((resolve) => setTimeout(resolve, 1200));
+      }
     }
 
-    const geminiData = await geminiRes.json();
+    if (!geminiData) {
+      throw new Error(lastErrorText);
+    }
 
     // If Gemini's native safety filter blocked the prompt/media outright, reject immediately
     const blockReason = geminiData?.promptFeedback?.blockReason;
