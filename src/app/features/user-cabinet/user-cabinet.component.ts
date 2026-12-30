@@ -478,10 +478,30 @@ interface CountdownDisplay {
                     </div>
                   </div>
 
-                  <div class="pt-3 border-t border-[#E6DDD2] text-[11px] text-[#6D655C] flex items-center justify-between">
+                  <div class="pt-3 border-t border-[#E6DDD2] text-[11px] text-[#6D655C] flex flex-wrap items-center justify-between gap-2">
                     <span>Sealed {{ formatReadableDate(capsule.created_at) }}</span>
-                    <span class="text-[#8F3A1C] font-medium text-[10px] uppercase tracking-wider">Content Protected</span>
+                    @if (capsule.moderation_status === 'pending') {
+                      <button
+                        type="button"
+                        (click)="retryModeration(capsule.id, capsule.title)"
+                        [disabled]="retryingMemoryId() === capsule.id"
+                        class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#B84E29] hover:bg-[#9E3F1E] text-[#FFFDF9] transition flex items-center gap-1.5 cursor-pointer disabled:opacity-60">
+                        @if (retryingMemoryId() === capsule.id) {
+                          <span class="w-3 h-3 border-2 border-white/80 border-t-transparent rounded-full animate-spin"></span>
+                          <span>Checking...</span>
+                        } @else {
+                          <span>Retry Check</span>
+                        }
+                      </button>
+                    } @else {
+                      <span class="text-[#8F3A1C] font-medium text-[10px] uppercase tracking-wider">Content Protected</span>
+                    }
                   </div>
+                  @if (retryErrorById()[capsule.id]; as retryErr) {
+                    <p class="text-[11px] text-amber-900 bg-amber-50 border border-amber-200 rounded-xl px-2.5 py-1.5 leading-snug">
+                      {{ retryErr }}
+                    </p>
+                  }
                 </article>
               }
             </div>
@@ -505,6 +525,26 @@ interface CountdownDisplay {
               </p>
             </div>
           </div>
+
+          @if (retrySuccess()) {
+            <div class="p-3.5 rounded-2xl bg-[#E7F0EE] border border-[#23534D]/20 text-[#23534D] text-xs flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                </svg>
+                <span>{{ retrySuccess() }}</span>
+              </div>
+              <button
+                type="button"
+                (click)="retrySuccess.set(null)"
+                aria-label="Dismiss notification"
+                class="w-6 h-6 rounded-full hover:bg-[#23534D]/10 text-[#23534D] flex items-center justify-center cursor-pointer">
+                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+          }
 
           @if (deleteSuccess()) {
             <div class="p-3.5 rounded-2xl bg-[#E7F0EE] border border-[#23534D]/20 text-[#23534D] text-xs flex items-center gap-2">
@@ -634,6 +674,33 @@ interface CountdownDisplay {
                         <p class="mt-2.5 text-[11px] text-rose-700 bg-rose-50/90 border border-rose-200 rounded-xl px-2.5 py-1.5 leading-snug">
                           {{ getFriendlyModerationReason(item.moderation_reason) }}
                         </p>
+                      } @else if (item.moderation_status === 'pending') {
+                        <div class="mt-2.5 p-2.5 rounded-xl bg-[#F5E6DF]/70 border border-[#B84E29]/20 space-y-2">
+                          <p class="text-[11px] text-[#7D361B] leading-snug">
+                            Pending safety check — not yet visible on the main board.
+                          </p>
+                          <button
+                            type="button"
+                            (click)="retryModeration(item.id, item.title)"
+                            [disabled]="retryingMemoryId() === item.id"
+                            class="w-full py-1.5 px-3 rounded-full bg-[#B84E29] hover:bg-[#9E3F1E] text-[#FFFDF9] text-[11px] font-semibold transition flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-60">
+                            @if (retryingMemoryId() === item.id) {
+                              <span class="w-3 h-3 border-2 border-white/80 border-t-transparent rounded-full animate-spin"></span>
+                              <span>Checking safety...</span>
+                            } @else {
+                              <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M23 4v6h-6M1 20v-6h6" />
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15" />
+                              </svg>
+                              <span>Retry Check</span>
+                            }
+                          </button>
+                          @if (retryErrorById()[item.id]; as retryErr) {
+                            <p class="text-[11px] text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-2 py-1 leading-snug break-words">
+                              {{ retryErr }}
+                            </p>
+                          }
+                        </div>
                       }
                     </div>
 
@@ -891,6 +958,11 @@ export class UserCabinetComponent implements OnInit, OnDestroy {
   readonly editCaptionError = signal<string | null>(null);
   readonly editSuccess = signal<string | null>(null);
 
+  // Pending Moderation Retry
+  readonly retryingMemoryId = signal<string | null>(null);
+  readonly retryErrorById = signal<Record<string, string>>({});
+  readonly retrySuccess = signal<string | null>(null);
+
   // Live timer tick
   private timerIntervalId: any = null;
   readonly currentTimeTick = signal<number>(Date.now());
@@ -1095,6 +1167,64 @@ export class UserCabinetComponent implements OnInit, OnDestroy {
       }
     } finally {
       this.isSavingCaption.set(false);
+    }
+  }
+
+  async retryModeration(memoryId: string, title: string): Promise<void> {
+    if (this.retryingMemoryId()) return;
+
+    this.retryingMemoryId.set(memoryId);
+    this.retrySuccess.set(null);
+    this.retryErrorById.update((map) => {
+      const next = { ...map };
+      delete next[memoryId];
+      return next;
+    });
+
+    try {
+      const res = await this.memoryService.retryPendingModeration(memoryId);
+
+      if (res.success && res.status === 'approved') {
+        this.mediaList.update((items) =>
+          items.map((m) =>
+            m.id === memoryId ? { ...m, moderation_status: 'approved', moderation_reason: null } : m
+          )
+        );
+        this.sealedLetters.update((items) =>
+          items.map((l) =>
+            l.id === memoryId ? { ...l, moderation_status: 'approved', moderation_reason: null } : l
+          )
+        );
+        this.retrySuccess.set(`"${title}" passed safety check and is now live on the main board!`);
+        setTimeout(() => this.retrySuccess.set(null), 6000);
+      } else if (res.status === 'rejected') {
+        this.mediaList.update((items) =>
+          items.map((m) =>
+            m.id === memoryId
+              ? {
+                  ...m,
+                  moderation_status: 'rejected',
+                  moderation_reason: res.reason ?? null,
+                  media_url: res.r2Purged ? null : m.media_url
+                }
+              : m
+          )
+        );
+        this.sealedLetters.update((items) =>
+          items.map((l) =>
+            l.id === memoryId
+              ? { ...l, moderation_status: 'rejected', moderation_reason: res.reason ?? null }
+              : l
+          )
+        );
+      } else {
+        this.retryErrorById.update((map) => ({
+          ...map,
+          [memoryId]: res.error || 'Safety check could not be completed right now.'
+        }));
+      }
+    } finally {
+      this.retryingMemoryId.set(null);
     }
   }
 

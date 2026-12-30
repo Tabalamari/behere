@@ -66,11 +66,13 @@ export class ModerationService {
   }
 
   /**
-   * Invokes the server-side `moderate-content` Edge Function for a newly inserted pending item.
+   * Invokes the server-side `moderate-content` Edge Function for a pending item.
+   * Automatically retries transient network/5xx/429 failures up to `maxAttempts` times.
    */
   async moderateItem(
     targetType: ModerationTargetType,
-    targetId: string
+    targetId: string,
+    maxAttempts = 2
   ): Promise<ModerationResult> {
     this.isModerating.set(true);
     try {
@@ -86,34 +88,56 @@ export class ModerationService {
         };
       }
 
-      const { data, error } = await this.supabase.client.functions.invoke('moderate-content', {
-        body: { targetType, targetId },
-        headers: {
-          Authorization: `Bearer ${accessToken}`
+      const attempts = Math.max(1, maxAttempts);
+      let lastErrorMsg = 'Safety check could not be completed right now.';
+
+      for (let attempt = 1; attempt <= attempts; attempt++) {
+        const { data, error } = await this.supabase.client.functions.invoke('moderate-content', {
+          body: { targetType, targetId },
+          headers: {
+            Authorization: `Bearer ${accessToken}`
+          }
+        });
+
+        if (!error) {
+          this.isModerating.set(false);
+          const status = (data?.status as ModerationStatus) || (data?.approved ? 'approved' : 'rejected');
+          const approved = status === 'approved';
+          const rawReason = data?.reason || data?.category || null;
+
+          return {
+            status,
+            approved,
+            category: data?.category,
+            reason: approved ? null : this.formatFriendlyReason(rawReason),
+            r2Purged: Boolean(data?.r2Purged),
+            error: null
+          };
         }
-      });
 
-      this.isModerating.set(false);
+        lastErrorMsg = error.message || lastErrorMsg;
+        try {
+          const ctx = (error as { context?: Response }).context;
+          if (ctx && typeof ctx.json === 'function') {
+            const parsed = await ctx.json();
+            if (parsed?.error) {
+              lastErrorMsg = String(parsed.error);
+            }
+          }
+        } catch {
+          // Keep default error message
+        }
 
-      if (error) {
-        return {
-          status: 'pending',
-          approved: false,
-          error: error.message || 'Safety check could not be completed right now.'
-        };
+        if (attempt < attempts) {
+          await new Promise((resolve) => setTimeout(resolve, 2000));
+        }
       }
 
-      const status = (data?.status as ModerationStatus) || (data?.approved ? 'approved' : 'rejected');
-      const approved = status === 'approved';
-      const rawReason = data?.reason || data?.category || null;
-
+      this.isModerating.set(false);
       return {
-        status,
-        approved,
-        category: data?.category,
-        reason: approved ? null : this.formatFriendlyReason(rawReason),
-        r2Purged: Boolean(data?.r2Purged),
-        error: null
+        status: 'pending',
+        approved: false,
+        error: this.formatTransientError(lastErrorMsg)
       };
     } catch (err: unknown) {
       this.isModerating.set(false);
@@ -121,9 +145,20 @@ export class ModerationService {
       return {
         status: 'pending',
         approved: false,
-        error: message
+        error: this.formatTransientError(message)
       };
     }
+  }
+
+  private formatTransientError(raw: string): string {
+    const lower = (raw || '').toLowerCase();
+    if (lower.includes('(503)') || lower.includes('unavailable') || lower.includes('high demand')) {
+      return 'AI safety service is temporarily busy (high demand). Please tap Retry Check again in a moment.';
+    }
+    if (lower.includes('(429)') || lower.includes('resource_exhausted') || lower.includes('quota')) {
+      return 'AI safety check reached a temporary rate limit. Please wait a minute and tap Retry Check.';
+    }
+    return raw;
   }
 
   /**
