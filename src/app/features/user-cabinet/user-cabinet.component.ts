@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, inject, signal, computed } from '@angular/core';
+import { Component, HostListener, OnInit, OnDestroy, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { ReactiveFormsModule, FormBuilder, Validators, FormGroup } from '@angular/forms';
@@ -599,11 +599,15 @@ interface CountdownDisplay {
               </a>
             </div>
           } @else {
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3">
               @for (item of mediaList(); track item.id) {
-                <div class="bh-surface rounded-3xl overflow-hidden flex flex-col justify-between group transition-all duration-300 ease-out hover:scale-[1.03] hover:-translate-y-1 hover:shadow-xl hover:z-10">
-                  <!-- Media Preview Box -->
-                  <div class="relative w-full h-48 bg-[#EFE8DC] overflow-hidden">
+                <div class="bh-surface rounded-2xl overflow-hidden flex flex-col justify-between group transition-all duration-300 ease-out hover:scale-[1.025] hover:-translate-y-0.5 hover:shadow-xl hover:z-10">
+                  <!-- Media Preview Box (click to enlarge photo or play video) -->
+                  <div
+                    (click)="item.media_url ? openMediaPreview(item) : null"
+                    [class.cursor-pointer]="!!item.media_url"
+                    [attr.title]="item.media_url ? (item.type === 'video' ? 'Click to watch video' : 'Click to enlarge photo') : null"
+                    class="relative w-full h-48 bg-[#EFE8DC] overflow-hidden">
                     @let mediaBadge = getModerationBadge(item.moderation_status);
                     @if (!item.media_url) {
                       <div class="w-full h-full bg-[#FAF6F0] flex flex-col items-center justify-center p-4 text-center gap-2">
@@ -619,10 +623,10 @@ interface CountdownDisplay {
                           preload="metadata"
                           muted
                           playsinline
-                          class="w-full h-full object-cover">
+                          class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105">
                         </video>
-                        <div class="absolute inset-0 bg-[#1E1B18]/25 flex items-center justify-center pointer-events-none">
-                          <div class="w-10 h-10 rounded-full bg-[#FFFDF9]/95 text-[#1E1B18] flex items-center justify-center shadow-md">
+                        <div class="absolute inset-0 bg-[#1E1B18]/25 group-hover:bg-[#1E1B18]/15 transition-colors flex items-center justify-center pointer-events-none">
+                          <div class="w-10 h-10 rounded-full bg-[#FFFDF9]/95 text-[#1E1B18] flex items-center justify-center shadow-md group-hover:scale-110 transition-transform">
                             <svg class="w-4 h-4 ml-0.5" fill="currentColor" viewBox="0 0 24 24">
                               <path d="M8 5v14l11-7z"/>
                             </svg>
@@ -636,22 +640,31 @@ interface CountdownDisplay {
                       <img
                         [src]="item.media_url"
                         [alt]="item.title"
-                        class="w-full h-full object-cover" />
-                      <span class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-full bg-[#1E1B18]/65 text-[#FFFDF9] text-[10px] font-medium tracking-wider uppercase">
+                        class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" />
+                      <span class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-full bg-[#1E1B18]/65 text-[#FFFDF9] text-[10px] font-medium tracking-wider uppercase pointer-events-none">
                         Photo
+                      </span>
+                    }
+
+                    <!-- Enlarge Hint Pill -->
+                    @if (item.media_url) {
+                      <span class="absolute bottom-2 right-2 w-7 h-7 rounded-full bg-[#1E1B18]/65 text-[#FFFDF9] backdrop-blur-xs flex items-center justify-center opacity-80 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity pointer-events-none">
+                        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
+                        </svg>
                       </span>
                     }
 
                     <!-- Moderation Status Badge -->
                     <span
-                      class="absolute top-2.5 right-2.5 px-2.5 py-0.5 rounded-full text-[10px] font-semibold border shadow-xs backdrop-blur-xs"
+                      class="absolute top-2.5 right-2.5 px-2.5 py-0.5 rounded-full text-[10px] font-semibold border shadow-xs backdrop-blur-xs pointer-events-none"
                       [ngClass]="mediaBadge.classes">
                       {{ mediaBadge.label }}
                     </span>
                   </div>
 
                   <!-- Details -->
-                  <div class="p-4 sm:p-5 space-y-2.5 flex-1 flex flex-col justify-between">
+                  <div class="p-3.5 sm:p-4 space-y-2 flex-1 flex flex-col justify-between">
                     <div>
                       <h4 class="font-serif-display text-[15px] leading-snug text-[#1E1B18] line-clamp-1">
                         {{ item.title }}
@@ -743,7 +756,8 @@ interface CountdownDisplay {
       @if (itemToDelete()) {
         <div
           class="fixed inset-0 z-50 bg-[#1E1B18]/55 backdrop-blur-sm flex items-center justify-center p-4 animate-fadeIn"
-          (click)="cancelDelete()">
+          (pointerdown)="onBackdropPointerDown($event)"
+          (click)="onBackdropClick($event, 'delete')">
           <div
             class="bg-[#FFFDF9] rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl border border-[#E6DDD2]"
             (click)="$event.stopPropagation()">
@@ -791,7 +805,8 @@ interface CountdownDisplay {
       @if (itemToEdit(); as editItem) {
         <div
           class="fixed inset-0 z-50 bg-[#1E1B18]/55 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 animate-fadeIn"
-          (click)="cancelEditCaption()">
+          (pointerdown)="onBackdropPointerDown($event)"
+          (click)="onBackdropClick($event, 'edit')">
           <div
             class="bg-[#FFFDF9] rounded-3xl max-w-md w-full p-5 sm:p-6 space-y-4 shadow-2xl border border-[#E6DDD2] max-h-[90vh] overflow-y-auto"
             role="dialog"
@@ -917,6 +932,135 @@ interface CountdownDisplay {
           </div>
         </div>
       }
+
+      <!-- LIGHTBOX PREVIEW MODAL FOR CABINET PHOTOS & VIDEOS -->
+      @if (expandedMediaItem(); as preview) {
+        <div
+          class="fixed inset-0 z-50 bg-[#1E1B18]/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5 animate-fadeIn"
+          (pointerdown)="onBackdropPointerDown($event)"
+          (click)="onBackdropClick($event, 'preview')">
+          <div
+            class="bg-[#FFFDF9] rounded-3xl max-w-3xl w-full overflow-hidden shadow-2xl border border-[#E6DDD2] max-h-[94vh] flex flex-col"
+            role="dialog"
+            aria-modal="true"
+            [attr.aria-label]="preview.title"
+            (click)="$event.stopPropagation()">
+
+            <!-- Modal Header -->
+            <div class="flex items-center justify-between gap-3 px-4 sm:px-5 py-3 border-b border-[#E6DDD2] bg-[#FAF6F0]">
+              <div class="flex items-center gap-2 min-w-0">
+                <span
+                  [ngClass]="preview.type === 'video' ? 'bg-[#E7F0EE] text-[#23534D]' : 'bg-[#F5E6DF] text-[#B84E29]'"
+                  class="text-[10px] uppercase tracking-wider font-semibold px-2.5 py-0.5 rounded-full shrink-0">
+                  {{ preview.type }}
+                </span>
+                <h3 class="font-serif-display text-base sm:text-lg leading-tight text-[#1E1B18] truncate">
+                  {{ preview.title }}
+                </h3>
+                @let previewBadge = getModerationBadge(preview.moderation_status);
+                <span
+                  class="hidden sm:inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold border shrink-0"
+                  [ngClass]="previewBadge.classes">
+                  {{ previewBadge.label }}
+                </span>
+              </div>
+
+              <button
+                type="button"
+                (click)="closeMediaPreview()"
+                aria-label="Close preview"
+                class="w-8 h-8 rounded-full bg-[#EFE8DC] hover:bg-[#E6DDD2] text-[#574F47] hover:text-[#1E1B18] flex items-center justify-center transition shrink-0 cursor-pointer">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+
+            <!-- Full Media Stage -->
+            <div class="relative bg-[#141210] flex items-center justify-center min-h-[260px] flex-1 overflow-hidden">
+              @if (preview.type === 'video') {
+                <video
+                  [src]="preview.media_url"
+                  controls
+                  autoplay
+                  playsinline
+                  class="w-full max-h-[72vh] object-contain bg-black">
+                </video>
+              } @else {
+                <img
+                  [src]="preview.media_url"
+                  [alt]="preview.title"
+                  class="w-full max-h-[72vh] object-contain select-none" />
+              }
+
+              @if (viewableMediaList().length > 1) {
+                <button
+                  type="button"
+                  (click)="stepMediaPreview(-1)"
+                  aria-label="Previous media"
+                  class="absolute left-2.5 sm:left-3.5 top-1/2 -translate-y-1/2 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#1E1B18]/65 hover:bg-[#1E1B18]/90 text-[#FFFDF9] backdrop-blur-xs flex items-center justify-center transition cursor-pointer shadow-md">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+                  </svg>
+                </button>
+                <button
+                  type="button"
+                  (click)="stepMediaPreview(1)"
+                  aria-label="Next media"
+                  class="absolute right-2.5 sm:right-3.5 top-1/2 -translate-y-1/2 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#1E1B18]/65 hover:bg-[#1E1B18]/90 text-[#FFFDF9] backdrop-blur-xs flex items-center justify-center transition cursor-pointer shadow-md">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                  </svg>
+                </button>
+              }
+            </div>
+
+            <!-- Footer Metadata & Quick Actions -->
+            <div class="px-4 sm:px-5 py-3 bg-[#FAF6F0] border-t border-[#E6DDD2] flex flex-wrap items-center justify-between gap-2 text-xs text-[#6D655C]">
+              <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+                <span class="inline-flex items-center gap-1.5 text-[#1E1B18] font-medium">
+                  <svg class="w-3.5 h-3.5 text-[#B84E29] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" />
+                  </svg>
+                  <span>{{ formatLetterLocation(preview.location) }}</span>
+                </span>
+                <span class="text-[11px] text-[#8A8177]">
+                  {{ preview.captured_at ? ('Captured ' + formatReadableDate(preview.captured_at)) : formatReadableDate(preview.created_at) }}
+                </span>
+                @if (viewableMediaList().length > 1) {
+                  <span class="text-[11px] font-mono tabular-nums text-[#8A8177]">
+                    {{ expandedMediaIndex() + 1 }} / {{ viewableMediaList().length }}
+                  </span>
+                }
+              </div>
+
+              <div class="flex items-center gap-1.5">
+                @if (preview.moderation_status !== 'rejected') {
+                  <button
+                    type="button"
+                    (click)="closeMediaPreview(); openEditCaption(preview)"
+                    class="px-3 py-1 rounded-full text-[11px] font-medium text-[#1E1B18] bg-[#FFFDF9] hover:bg-[#F5E6DF] hover:text-[#B84E29] border border-[#DFD5C8] transition flex items-center gap-1 cursor-pointer">
+                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                    </svg>
+                    <span>Edit</span>
+                  </button>
+                }
+                <button
+                  type="button"
+                  (click)="closeMediaPreview(); confirmDelete(preview)"
+                  class="px-3 py-1 rounded-full text-[11px] font-medium text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition flex items-center gap-1 cursor-pointer">
+                  <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                  </svg>
+                  <span>Delete</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      }
     </div>
   `
 })
@@ -947,9 +1091,20 @@ export class UserCabinetComponent implements OnInit, OnDestroy {
   // Media
   readonly mediaList = signal<MemoryItem[]>([]);
   readonly isLoadingMedia = signal<boolean>(false);
+  readonly expandedMediaItem = signal<MemoryItem | null>(null);
   readonly itemToDelete = signal<MemoryItem | null>(null);
   readonly isDeleting = signal<boolean>(false);
   readonly deleteSuccess = signal<string | null>(null);
+
+  readonly viewableMediaList = computed(() =>
+    this.mediaList().filter((item) => Boolean(item.media_url))
+  );
+
+  readonly expandedMediaIndex = computed(() => {
+    const active = this.expandedMediaItem();
+    if (!active) return -1;
+    return this.viewableMediaList().findIndex((item) => item.id === active.id);
+  });
 
   // Caption Editing
   readonly editCaptionForm: FormGroup;
@@ -1226,6 +1381,52 @@ export class UserCabinetComponent implements OnInit, OnDestroy {
     } finally {
       this.retryingMemoryId.set(null);
     }
+  }
+
+  @HostListener('window:keydown', ['$event'])
+  onWindowKeydown(event: KeyboardEvent): void {
+    if (!this.expandedMediaItem()) return;
+    if (event.key === 'Escape') {
+      this.closeMediaPreview();
+    } else if (event.key === 'ArrowLeft') {
+      this.stepMediaPreview(-1);
+    } else if (event.key === 'ArrowRight') {
+      this.stepMediaPreview(1);
+    }
+  }
+
+  // Modal backdrop drag-selection guard
+  private backdropPointerDown = false;
+
+  onBackdropPointerDown(event: PointerEvent): void {
+    this.backdropPointerDown = event.target === event.currentTarget;
+  }
+
+  onBackdropClick(event: MouseEvent, modal: 'delete' | 'edit' | 'preview'): void {
+    if (this.backdropPointerDown && event.target === event.currentTarget) {
+      if (modal === 'delete') this.cancelDelete();
+      else if (modal === 'edit') this.cancelEditCaption();
+      else this.closeMediaPreview();
+    }
+    this.backdropPointerDown = false;
+  }
+
+  openMediaPreview(item: MemoryItem): void {
+    if (!item.media_url) return;
+    this.expandedMediaItem.set(item);
+  }
+
+  closeMediaPreview(): void {
+    this.expandedMediaItem.set(null);
+  }
+
+  stepMediaPreview(delta: -1 | 1): void {
+    const list = this.viewableMediaList();
+    if (list.length <= 1) return;
+    const idx = this.expandedMediaIndex();
+    if (idx < 0) return;
+    const nextIdx = (idx + delta + list.length) % list.length;
+    this.expandedMediaItem.set(list[nextIdx]);
   }
 
   confirmDelete(item: MemoryItem): void {
