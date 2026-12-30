@@ -136,7 +136,8 @@ import { AuthModalService } from '../../services/auth-modal.service';
     @if (isAboutOpen()) {
       <div 
         class="fixed inset-0 z-50 bg-[#1E1B18]/55 backdrop-blur-sm flex items-center justify-center p-4 animate-fadeIn"
-        (click)="closeAboutModal()">
+        (pointerdown)="onBackdropPointerDown($event)"
+        (click)="onBackdropClick($event)">
         <div 
           class="bg-[#FFFDF9] rounded-3xl max-w-lg w-full p-6 sm:p-7 space-y-5 shadow-2xl border border-[#E6DDD2] relative max-h-[90vh] overflow-y-auto"
           (click)="$event.stopPropagation()">
@@ -245,6 +246,19 @@ export class TopHeaderComponent {
 
   openAboutModal(): void {
     this.isAboutOpen.set(true);
+  }
+
+  private backdropPointerDown = false;
+
+  onBackdropPointerDown(event: PointerEvent): void {
+    this.backdropPointerDown = event.target === event.currentTarget;
+  }
+
+  onBackdropClick(event: MouseEvent): void {
+    if (this.backdropPointerDown && event.target === event.currentTarget) {
+      this.closeAboutModal();
+    }
+    this.backdropPointerDown = false;
   }
 
   closeAboutModal(): void {

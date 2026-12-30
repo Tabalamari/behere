@@ -234,7 +234,8 @@ import { POPULAR_LOCATIONS_SEED } from '../../../core/constants/geo-data';
     @if (isCreateModalOpen()) {
       <div 
         class="fixed inset-0 z-50 bg-[#1E1B18]/55 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 animate-fadeIn"
-        (click)="closeCreateModal()">
+        (pointerdown)="onBackdropPointerDown($event)"
+        (click)="onBackdropClick($event)">
         <div 
           class="bg-[#FFFDF9] rounded-3xl max-w-lg w-full p-5 sm:p-6 space-y-4 shadow-2xl border border-[#E6DDD2] relative max-h-[92vh] overflow-y-auto"
           (click)="$event.stopPropagation()">
@@ -1319,6 +1320,19 @@ export class ControlsFilterBarComponent {
     });
 
     this.isCreateModalOpen.set(true);
+  }
+
+  private backdropPointerDown = false;
+
+  onBackdropPointerDown(event: PointerEvent): void {
+    this.backdropPointerDown = event.target === event.currentTarget;
+  }
+
+  onBackdropClick(event: MouseEvent): void {
+    if (this.backdropPointerDown && event.target === event.currentTarget) {
+      this.closeCreateModal();
+    }
+    this.backdropPointerDown = false;
   }
 
   closeCreateModal(): void {

@@ -756,7 +756,8 @@ interface CountdownDisplay {
       @if (itemToDelete()) {
         <div
           class="fixed inset-0 z-50 bg-[#1E1B18]/55 backdrop-blur-sm flex items-center justify-center p-4 animate-fadeIn"
-          (click)="cancelDelete()">
+          (pointerdown)="onBackdropPointerDown($event)"
+          (click)="onBackdropClick($event, 'delete')">
           <div
             class="bg-[#FFFDF9] rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl border border-[#E6DDD2]"
             (click)="$event.stopPropagation()">
@@ -804,7 +805,8 @@ interface CountdownDisplay {
       @if (itemToEdit(); as editItem) {
         <div
           class="fixed inset-0 z-50 bg-[#1E1B18]/55 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 animate-fadeIn"
-          (click)="cancelEditCaption()">
+          (pointerdown)="onBackdropPointerDown($event)"
+          (click)="onBackdropClick($event, 'edit')">
           <div
             class="bg-[#FFFDF9] rounded-3xl max-w-md w-full p-5 sm:p-6 space-y-4 shadow-2xl border border-[#E6DDD2] max-h-[90vh] overflow-y-auto"
             role="dialog"
@@ -935,7 +937,8 @@ interface CountdownDisplay {
       @if (expandedMediaItem(); as preview) {
         <div
           class="fixed inset-0 z-50 bg-[#1E1B18]/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5 animate-fadeIn"
-          (click)="closeMediaPreview()">
+          (pointerdown)="onBackdropPointerDown($event)"
+          (click)="onBackdropClick($event, 'preview')">
           <div
             class="bg-[#FFFDF9] rounded-3xl max-w-3xl w-full overflow-hidden shadow-2xl border border-[#E6DDD2] max-h-[94vh] flex flex-col"
             role="dialog"
@@ -1390,6 +1393,22 @@ export class UserCabinetComponent implements OnInit, OnDestroy {
     } else if (event.key === 'ArrowRight') {
       this.stepMediaPreview(1);
     }
+  }
+
+  // Modal backdrop drag-selection guard
+  private backdropPointerDown = false;
+
+  onBackdropPointerDown(event: PointerEvent): void {
+    this.backdropPointerDown = event.target === event.currentTarget;
+  }
+
+  onBackdropClick(event: MouseEvent, modal: 'delete' | 'edit' | 'preview'): void {
+    if (this.backdropPointerDown && event.target === event.currentTarget) {
+      if (modal === 'delete') this.cancelDelete();
+      else if (modal === 'edit') this.cancelEditCaption();
+      else this.closeMediaPreview();
+    }
+    this.backdropPointerDown = false;
   }
 
   openMediaPreview(item: MemoryItem): void {

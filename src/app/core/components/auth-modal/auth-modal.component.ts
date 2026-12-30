@@ -49,6 +49,7 @@ export function passwordMatchValidator(passwordKey: string, confirmPasswordKey: 
     @if (modalService.isOpen()) {
       <div 
         class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/60 backdrop-blur-sm animate-fadeIn"
+        (pointerdown)="onBackdropPointerDown($event)"
         (click)="onBackdropClick($event)"
       >
         <div 
@@ -785,10 +786,17 @@ export class AuthModalComponent {
     this.updatePasswordForm.reset();
   }
 
+  private backdropPointerDown = false;
+
+  onBackdropPointerDown(event: PointerEvent): void {
+    this.backdropPointerDown = event.target === event.currentTarget;
+  }
+
   onBackdropClick(event: MouseEvent): void {
-    if (event.target === event.currentTarget) {
+    if (this.backdropPointerDown && event.target === event.currentTarget) {
       this.closeModal();
     }
+    this.backdropPointerDown = false;
   }
 
   async onResendInModal(email: string): Promise<void> {

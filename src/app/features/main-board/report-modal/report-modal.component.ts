@@ -18,7 +18,8 @@ interface ReportOption {
     @if (isOpen) {
       <div
         class="fixed inset-0 z-[60] bg-black/65 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 animate-fadeIn"
-        (click)="onClose()">
+        (pointerdown)="onBackdropPointerDown($event)"
+        (click)="onBackdropClick($event)">
         <div
           class="bg-white rounded-3xl max-w-md w-full p-5 sm:p-6 space-y-4 shadow-2xl border border-[#E5DDD3] max-h-[90vh] overflow-y-auto"
           role="dialog"
@@ -226,6 +227,19 @@ export class ReportModalComponent implements OnChanges {
     this.errorMessage.set(null);
     this.alreadyReportedWarning.set(null);
     this.submittedSuccess.set(false);
+  }
+
+  private backdropPointerDown = false;
+
+  onBackdropPointerDown(event: PointerEvent): void {
+    this.backdropPointerDown = event.target === event.currentTarget;
+  }
+
+  onBackdropClick(event: MouseEvent): void {
+    if (this.backdropPointerDown && event.target === event.currentTarget) {
+      this.onClose();
+    }
+    this.backdropPointerDown = false;
   }
 
   onClose(): void {

@@ -109,7 +109,8 @@ import { ReportModalComponent } from '../report-modal/report-modal.component';
     @if (isModalOpen()) {
       <div 
         class="fixed inset-0 z-50 bg-[#1E1B18]/55 backdrop-blur-sm flex items-center justify-center p-4 animate-fadeIn"
-        (click)="closeModal()">
+        (pointerdown)="onBackdropPointerDown($event)"
+        (click)="onBackdropClick($event)">
         <div 
           class="bg-[#FFFDF9] rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl border border-[#E6DDD2] relative"
           (click)="$event.stopPropagation()">
@@ -230,6 +231,19 @@ export class WishesPanelComponent {
     this.errorMessage.set(null);
     this.rejectedWishId.set(null);
     this.isModalOpen.set(true);
+  }
+
+  private backdropPointerDown = false;
+
+  onBackdropPointerDown(event: PointerEvent): void {
+    this.backdropPointerDown = event.target === event.currentTarget;
+  }
+
+  onBackdropClick(event: MouseEvent): void {
+    if (this.backdropPointerDown && event.target === event.currentTarget) {
+      this.closeModal();
+    }
+    this.backdropPointerDown = false;
   }
 
   closeModal(): void {
