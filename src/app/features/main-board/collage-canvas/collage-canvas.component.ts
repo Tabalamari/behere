@@ -268,7 +268,8 @@ interface JustifiedRow {
     @if (activeExpandedMemory(); as item) {
       <div 
         class="fixed inset-0 z-50 bg-[#1E1B18]/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 animate-fadeIn"
-        (click)="closeExpandedModal()">
+        (pointerdown)="onBackdropPointerDown($event)"
+        (click)="onBackdropClick($event)">
         
         <div 
           class="bg-[#FFFDF9] rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl border border-[#E6DDD2] max-h-[92vh] flex flex-col"
@@ -958,6 +959,19 @@ export class CollageCanvasComponent implements AfterViewInit, OnDestroy {
 
     const comms = await commentsPromise;
     this.comments.set(comms);
+  }
+
+  private backdropPointerDown = false;
+
+  onBackdropPointerDown(event: PointerEvent): void {
+    this.backdropPointerDown = event.target === event.currentTarget;
+  }
+
+  onBackdropClick(event: MouseEvent): void {
+    if (this.backdropPointerDown && event.target === event.currentTarget) {
+      this.closeExpandedModal();
+    }
+    this.backdropPointerDown = false;
   }
 
   closeExpandedModal(): void {
