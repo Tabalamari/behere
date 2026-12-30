@@ -137,7 +137,7 @@ export class ModerationService {
       return {
         status: 'pending',
         approved: false,
-        error: lastErrorMsg
+        error: this.formatTransientError(lastErrorMsg)
       };
     } catch (err: unknown) {
       this.isModerating.set(false);
@@ -145,9 +145,20 @@ export class ModerationService {
       return {
         status: 'pending',
         approved: false,
-        error: message
+        error: this.formatTransientError(message)
       };
     }
+  }
+
+  private formatTransientError(raw: string): string {
+    const lower = (raw || '').toLowerCase();
+    if (lower.includes('(503)') || lower.includes('unavailable') || lower.includes('high demand')) {
+      return 'AI safety service is temporarily busy (high demand). Please tap Retry Check again in a moment.';
+    }
+    if (lower.includes('(429)') || lower.includes('resource_exhausted') || lower.includes('quota')) {
+      return 'AI safety check reached a temporary rate limit. Please wait a minute and tap Retry Check.';
+    }
+    return raw;
   }
 
   /**
